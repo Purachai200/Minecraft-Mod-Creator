@@ -56,13 +56,13 @@ public class FleetEngineSound extends AbstractTickableSoundInstance {
         if ("ah6_littlebird".equals(id)) return FleetSounds.ROTOR_HELO_LITTLEBIRD.get();
         if ("ah64_apache".equals(id) || "comanche".equals(id)) return FleetSounds.ROTOR_HELO_APACHE.get();
         if ("uh1y_venom".equals(id) || "ah1z_viper".equals(id)) return FleetSounds.ROTOR_HELO_VENOM.get();
-        if ("mi28_havoc".equals(id)) return FleetSounds.ROTOR_HELO_HAVOC.get();
+        if ("mi28_havoc".equals(id) || "mi24_hind".equals(id)) return FleetSounds.ROTOR_HELO_HAVOC.get();
         if ("ec665_tiger".equals(id)) return FleetSounds.ROTOR_HELO_TIGER.get();
         if ("mi17_hip".equals(id) || "mi26_halo".equals(id)) return FleetSounds.ROTOR_HELO_HEAVY.get();
         if ("uh60_blackhawk".equals(id)) return FleetSounds.ROTOR_HELO_LIGHT.get();
-        if ("c17_airlifter".equals(id)) return FleetSounds.ENGINE_JET_HEAVY.get();
-        if ("technical_4x4".equals(id) || "humvee_m1165".equals(id)) return FleetSounds.ENGINE_DIESEL_LIGHT.get();
-        if ("ural_6x6".equals(id) || "recovery_6x6".equals(id)) return FleetSounds.ENGINE_DIESEL_HEAVY.get();
+        if ("c17_airlifter".equals(id) || "jas39_gripen".equals(id)) return FleetSounds.ENGINE_JET_HEAVY.get();
+        if ("technical_4x4".equals(id) || "humvee_m1165".equals(id) || "mrap_4x4".equals(id)) return FleetSounds.ENGINE_DIESEL_LIGHT.get();
+        if ("ural_6x6".equals(id) || "recovery_6x6".equals(id) || "apc_8x8".equals(id)) return FleetSounds.ENGINE_DIESEL_HEAVY.get();
         if ("transport_sub".equals(id)) return FleetSounds.ENGINE_SUBMARINE.get();
         return FleetSounds.ENGINE_SHIP.get();
     }

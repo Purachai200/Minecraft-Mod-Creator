@@ -1,0 +1,71 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.mrap_4x4.idle": {
+   "loop": true,
+   "bones": {}
+  },
+  "animation.mrap_4x4.drive": {
+   "loop": true,
+   "animation_length": 0.4,
+   "bones": {
+    "wheel_fl": {
+     "rotation": {
+      "0.0": [
+       0,
+       0,
+       0
+      ],
+      "0.4": [
+       360,
+       0,
+       0
+      ]
+     }
+    },
+    "wheel_fr": {
+     "rotation": {
+      "0.0": [
+       0,
+       0,
+       0
+      ],
+      "0.4": [
+       360,
+       0,
+       0
+      ]
+     }
+    },
+    "wheel_rl": {
+     "rotation": {
+      "0.0": [
+       0,
+       0,
+       0
+      ],
+      "0.4": [
+       360,
+       0,
+       0
+      ]
+     }
+    },
+    "wheel_rr": {
+     "rotation": {
+      "0.0": [
+       0,
+       0,
+       0
+      ],
+      "0.4": [
+       360,
+       0,
+       0
+      ]
+     }
+    }
+   }
+  }
+ }
+}

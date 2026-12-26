@@ -82,7 +82,7 @@ def freighter():
     house += tier(44, 100, 188, D, 36, [(100, 188, "cabins")], doors_z=(112, 176), front=[(-7, 7, D, D + DOOR_H, "door")],
                   back=[(-7, 7, D, D + DOOR_H, "door")], stair=(-26, -10, 134, 162), ceil_hole=(-26, -10, 134, 162))
     house += tier(38, 112, 188, D + 36, 36, [(112, 188, "stairs")], doors_z=(150,), front=[], back=[(-7, 7, D + 36, D + 36 + DOOR_H, "door")], stair=(6, 22, 130, 158), ceil_hole=(6, 22, 130, 158))
-    house += tier(34, 116, 170, D + 72, 36, [(116, 170, "bridge")], doors_z=(150,), front=[(-30, 30, D + 84, D + 100, "win")], back=[], only=-1)
+    house += tier(34, 116, 170, D + 72, 36, [(116, 170, "bridge")], doors_z=(150,), front=[(-30, 30, D + 80, D + 104, "win")], back=[], only=-1)
     house += [box(-37, D + 108, 118, 37, D + 111, 174, HULL), box(-38, D + 111, 118, 38, D + 112, 175, DARK, up=WALK)]
     for s in (-1, 1):
         house += [box(s * 34, D + 72, 128, s * 68, D + 74, 162, DARK, up=WALK), box(s * 66, D + 74, 128, s * 68, D + 82, 162, HULL)]
@@ -136,7 +136,7 @@ def freighter():
     hook += [tube((0, hk[1] - 2, hk[2]), (0, hk[1] - 60, hk[2]), 1.2, SPIN), box(-4, hk[1] - 68, hk[2] - 3, 4, hk[1] - 60, hk[2] + 3, DARK),
              box(-1.2, hk[1] - 76, hk[2] - 1.2, 1.2, hk[1] - 68, hk[2] + 1.2, SPIN), box(-3, hk[1] - 79, hk[2] - 1.2, 3, hk[1] - 76, hk[2] + 1.2, RED)]
     bones = [bone("root", None, [0, 0, 0], []),
-             bone("hull", "root", [0, 0, 0], hull + house, locators={"bridge_helm": [10, DECK + 72, 140], "gangway": [0, DECK, 212],
+             bone("hull", "root", [0, 0, 0], hull + house, locators={"bridge_helm": [0, 124, 128], "gangway": [0, DECK, 212],
                                                                     "titan_slot_a": [0, WELL_Y, -120], "titan_slot_b": [0, WELL_Y, -20]}),
              bone("cargo_deck", "hull", [0, WELL_Y, -70], []),
              bone("deckhouse_lifeboats", "hull", [0, 60, 140], boats),
@@ -152,7 +152,7 @@ def freighter():
                       "bridge_wings": [[-68, DECK + 74, 128], [68, DECK + 74, 162]], "tier1_floor": [[-42, DECK, 101], [42, DECK, 187]], "tier2_floor": [[-36, DECK + 36, 113], [36, DECK + 36, 187]],
                       "bridge_floor": [[-32, DECK + 72, 125], [32, DECK + 72, 169]], "lower_deck": [[-40, 8, 44], [40, 8, 236]]},
             "interior": ["lower deck (floor y=8): engine room 44..124, stair hatch 124..156 (x 8..22), crew bunks 156..236", "tier 1: cabins, stairs, mess; tier 2: officers; tier 3: bridge with wing doors"],
-            "seats": {"helm": [10, DECK + 72, 140], "titan_slot_a": [0, WELL_Y, -120], "titan_slot_b": [0, WELL_Y, -20]},
+            "seats": {"helm": [0, 124, 128], "titan_slot_a": [0, WELL_Y, -120], "titan_slot_b": [0, WELL_Y, -20]},
             "extra": ["Hull keel y=0; design waterline y~24 (low freeboard 20 px). Coamings are 10 px above the main deck, hold them as solid collider walls.",
                       "Walkable surfaces are decks only - superstructure tiers need their own collider if you want interior access."],
             "scale": 0.52, "bounds_w": 40, "bounds_h": 14, "bounds_off": [0, 4, 0], "view": (35, -25)}

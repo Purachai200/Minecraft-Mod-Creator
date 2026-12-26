@@ -12,12 +12,16 @@ import java.util.*;
 public final class FleetVehicles {
     public static final class Seat { public String name; public double[] pos; }
     public static final class Cargo { public String name; public double[] pos; public String type; }
+    /** Deck-collider pad: top-centre in model px, square size in blocks (SBW gun rings, helidecks, well decks). */
+    public static final class Pad { public String name; public double[] pos; public float size; }
     public static final class Clips { public String idle, move, open, sling, beacon, radar; }
     public static final class Spec {
         public String id, name, kind, payload;
         public int tier, seat_capacity;
+        public boolean plane;                       // fixed-wing flight model (runway take-off) instead of the helicopter one
         public List<Seat> seats = new ArrayList<>();
         public List<Cargo> cargo = new ArrayList<>();
+        public List<Pad> pads = new ArrayList<>();
         public double half_width, height, draft, speed;
         public double[] length = new double[2];
         public int[] rgb = new int[3];
@@ -46,6 +50,8 @@ public final class FleetVehicles {
 
     public static Spec get(String id) { return all().get(id); }
 
-    /** Model px -> vehicle-local blocks (+X left, +Z toward the nose). */
-    public static Vec3 local(double[] px) { return new Vec3(px[0] / 16.0D, px[1] / 16.0D, -px[2] / 16.0D); }
+    /** Model px -> vehicle-local blocks (+X left, +Y up, +Z toward the nose).
+     * GeckoLib transforms (x, y, z) by 180 - yaw, so model +X is rendered at -X world,
+     * and model -Z is rendered at +Z world. Both X and Z must be negated to match model space 1:1. */
+    public static Vec3 local(double[] px) { return new Vec3(-px[0] / 16.0D, px[1] / 16.0D, -px[2] / 16.0D); }
 }

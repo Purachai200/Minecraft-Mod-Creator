@@ -163,6 +163,23 @@ public class ModEntities {
             ENTITY_TYPES.register("repair_truck", () -> EntityType.Builder.of(com.titancombat.entity.transport.TitanRepairTruckEntity::new, MobCategory.MISC)
                     .sized(3.0F, 3.1F).clientTrackingRange(16).updateInterval(2).build("repair_truck"));
 
+    // --- Eastern Transport Fleet Package ---
+    public static final RegistryObject<EntityType<com.titancombat.entity.transport.TitanMi26HaloEntity>> MI26_HALO =
+            ENTITY_TYPES.register("mi26_halo", () -> EntityType.Builder.of(com.titancombat.entity.transport.TitanMi26HaloEntity::new, MobCategory.MISC)
+                    .sized(9.5F, 5.0F).clientTrackingRange(16).updateInterval(2).build("mi26_halo"));
+
+    public static final RegistryObject<EntityType<com.titancombat.entity.transport.TitanMi17HipEntity>> MI17_HIP =
+            ENTITY_TYPES.register("mi17_hip", () -> EntityType.Builder.of(com.titancombat.entity.transport.TitanMi17HipEntity::new, MobCategory.MISC)
+                    .sized(6.5F, 3.8F).clientTrackingRange(16).updateInterval(2).build("mi17_hip"));
+
+    public static final RegistryObject<EntityType<com.titancombat.entity.transport.TitanMi24HindEntity>> MI24_HIND =
+            ENTITY_TYPES.register("mi24_hind", () -> EntityType.Builder.of(com.titancombat.entity.transport.TitanMi24HindEntity::new, MobCategory.MISC)
+                    .sized(6.8F, 3.6F).clientTrackingRange(16).updateInterval(2).build("mi24_hind"));
+
+    public static final RegistryObject<EntityType<com.titancombat.entity.transport.TitanZ20EagleEntity>> Z20_EAGLE =
+            ENTITY_TYPES.register("z20_eagle", () -> EntityType.Builder.of(com.titancombat.entity.transport.TitanZ20EagleEntity::new, MobCategory.MISC)
+                    .sized(6.2F, 3.6F).clientTrackingRange(16).updateInterval(2).build("z20_eagle"));
+
     public static final RegistryObject<EntityType<com.titancombat.entity.transport.DeckColliderEntity>> DECK_COLLIDER =
             ENTITY_TYPES.register("deck_collider", () -> EntityType.Builder.<com.titancombat.entity.transport.DeckColliderEntity>of(com.titancombat.entity.transport.DeckColliderEntity::new, MobCategory.MISC)
                     .sized(1.0F, 1.0F).noSave().noSummon().clientTrackingRange(16).updateInterval(1).build("deck_collider"));

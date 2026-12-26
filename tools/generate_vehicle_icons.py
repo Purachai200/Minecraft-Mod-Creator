@@ -47,6 +47,8 @@ def render_icon(bones, tex, yaw=-45, pitch=-22, size=64):
                     px = o[0] + k[0] * s[0]
                     py = o[1] + k[1] * s[1]
                     pz = o[2] + k[2] * s[2]
+                    if 'rotation' in c:   # cube rotation about its pivot (rotor blades, wheels, tilted tubes)
+                        px, py, pz = F.O.about((px, py, pz), c['pivot'], c['rotation'])
                     rx = px * cy - pz * sy
                     rz = px * sy + pz * cy
                     ry = py * cp - rz * sp
@@ -113,7 +115,7 @@ def render_icon(bones, tex, yaw=-45, pitch=-22, size=64):
 
 def main():
     t0 = time.time()
-    out_dir = r'c:\Users\Purachai\Desktop\Minecraft Mode Creator\minecraft_mod_creator\Vehicle Fleet\src\main\resources\assets\vehiclefleet\textures\item'
+    out_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'Vehicle Fleet', 'src', 'main', 'resources', 'assets', 'vehiclefleet', 'textures', 'item')
     os.makedirs(out_dir, exist_ok=True)
     reg = F.registry()
 

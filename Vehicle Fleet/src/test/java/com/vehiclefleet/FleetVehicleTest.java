@@ -14,7 +14,7 @@ public class FleetVehicleTest {
     void testAllVehiclesLoad() {
         Map<String, FleetVehicles.Spec> all = FleetVehicles.all();
         assertFalse(all.isEmpty(), "Fleet vehicles table should not be empty");
-        assertEquals(14, all.size(), "Expected 14 vehicles in fleet table");
+        assertEquals(20, all.size(), "Expected 20 vehicles in fleet table");
     }
 
     @Test
@@ -46,6 +46,15 @@ public class FleetVehicleTest {
                     String.format("Vehicle %s driver eye (%.2f) must be above seat cushion (%.2f)",
                             spec.id, eyeY, cushionY));
         }
+    }
+
+    @Test
+    void testGeckoLibVsToWorldMath() {
+        var rot = com.mojang.math.Axis.YP.rotationDegrees(90.0F);
+        org.joml.Vector3f v = new org.joml.Vector3f(0, 0, 1).rotate(rot);
+        System.out.println("Rotated (0, 0, 1) by Axis.YP(90): " + v);
+        org.joml.Vector3f vx = new org.joml.Vector3f(1, 0, 0).rotate(rot);
+        System.out.println("Rotated (1, 0, 0) by Axis.YP(90): " + vx);
     }
 
     @Test

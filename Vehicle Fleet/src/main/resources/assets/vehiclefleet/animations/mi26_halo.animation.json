@@ -25,14 +25,7 @@
       0
      ]
     },
-    "clamshell_door_left": {
-     "rotation": [
-      0,
-      0,
-      0
-     ]
-    },
-    "clamshell_door_right": {
+    "rear_ramp": {
      "rotation": [
       0,
       0,
@@ -206,14 +199,7 @@
       0
      ]
     },
-    "clamshell_door_left": {
-     "rotation": [
-      0,
-      0,
-      0
-     ]
-    },
-    "clamshell_door_right": {
+    "rear_ramp": {
      "rotation": [
       0,
       0,
@@ -366,14 +352,7 @@
       -7
      ]
     },
-    "clamshell_door_left": {
-     "rotation": [
-      0,
-      0,
-      0
-     ]
-    },
-    "clamshell_door_right": {
+    "rear_ramp": {
      "rotation": [
       0,
       0,
@@ -427,17 +406,10 @@
       0
      ]
     },
-    "clamshell_door_left": {
+    "rear_ramp": {
      "rotation": [
+      30,
       0,
-      110,
-      0
-     ]
-    },
-    "clamshell_door_right": {
-     "rotation": [
-      0,
-      -110,
       0
      ]
     }

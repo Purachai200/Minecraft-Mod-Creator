@@ -1,851 +1,4163 @@
 [
-  {
-    "id": "technical_4x4",
-    "name": "Heavy Tactical Technical 4x4",
-    "tier": 1,
-    "kind": "ground",
-    "payload": "1 Obsolete Exoframe only",
-    "seat_capacity": 2,
-    "seats": [
-      {
-        "name": "driver",
-        "pos": [
-          7.5,
-          26.0,
-          -13.8
-        ]
-      },
-      {
-        "name": "passenger",
-        "pos": [
-          -7.5,
-          26.0,
-          -13.8
-        ]
-      }
+ {
+  "id": "technical_4x4",
+  "name": "Heavy Tactical Technical 4x4",
+  "tier": 1,
+  "kind": "ground",
+  "payload": "1 Obsolete Exoframe only",
+  "plane": false,
+  "seat_capacity": 2,
+  "seats": [
+   {
+    "name": "driver",
+    "pos": [
+     7.5,
+     29,
+     -13.5
+    ]
+   },
+   {
+    "name": "passenger",
+    "pos": [
+     -7.5,
+     29,
+     -13.5
+    ]
+   }
+  ],
+  "cargo": [],
+  "pads": [
+   {
+    "name": "cargo_deck_0_0",
+    "pos": [
+     0.0,
+     24,
+     19.0
     ],
-    "cargo": [],
-    "half_width": 21.8,
-    "length": [
-      -58,
-      66
+    "size": 1.75
+   },
+   {
+    "name": "cargo_deck_0_1",
+    "pos": [
+     0.0,
+     24,
+     41.0
     ],
-    "height": 85.6,
-    "draft": 0,
-    "rgb": [
-      150,
-      132,
-      98
-    ],
-    "clips": {
-      "idle": "idle",
-      "move": "drive",
-      "open": "tailgate_open",
-      "sling": null,
-      "beacon": null,
-      "radar": null
-    },
-    "speed": 0.34
+    "size": 1.75
+   }
+  ],
+  "half_width": 21.8,
+  "length": [
+   -58,
+   66
+  ],
+  "height": 85.6,
+  "draft": 0,
+  "rgb": [
+   150,
+   132,
+   98
+  ],
+  "clips": {
+   "idle": "idle",
+   "move": "drive",
+   "open": "tailgate_open",
+   "sling": null,
+   "beacon": null,
+   "radar": null
   },
-  {
-    "id": "ural_6x6",
-    "name": "Heavy 6x6 Off-Road Hauler",
-    "tier": 2,
-    "kind": "ground",
-    "payload": "1 kneeling Titan or 2 Exoframes",
-    "seat_capacity": 3,
-    "seats": [
-      {
-        "name": "driver",
-        "pos": [
-          10.0,
-          47.0,
-          -25.5
-        ]
-      },
-      {
-        "name": "passenger",
-        "pos": [
-          -10.0,
-          47.0,
-          -25.5
-        ]
-      },
-      {
-        "name": "centre",
-        "pos": [
-          0.0,
-          47.0,
-          -25.5
-        ]
-      }
+  "speed": 0.34
+ },
+ {
+  "id": "ural_6x6",
+  "name": "Heavy 6x6 Off-Road Hauler",
+  "tier": 2,
+  "kind": "ground",
+  "payload": "1 kneeling Titan or 2 Exoframes",
+  "plane": false,
+  "seat_capacity": 3,
+  "seats": [
+   {
+    "name": "driver",
+    "pos": [
+     -10,
+     47,
+     -25
+    ]
+   },
+   {
+    "name": "passenger",
+    "pos": [
+     10,
+     47,
+     -25
+    ]
+   },
+   {
+    "name": "centre",
+    "pos": [
+     0,
+     47,
+     -25
+    ]
+   }
+  ],
+  "cargo": [],
+  "pads": [
+   {
+    "name": "cargo_deck_0_0",
+    "pos": [
+     0.0,
+     32,
+     12.0
     ],
-    "cargo": [],
-    "half_width": 28.5,
-    "length": [
-      -78,
-      84.1
+    "size": 2.375
+   },
+   {
+    "name": "cargo_deck_0_1",
+    "pos": [
+     0.0,
+     32,
+     50.0
     ],
-    "height": 124.6,
-    "draft": 0,
-    "rgb": [
-      92,
-      104,
-      72
-    ],
-    "clips": {
-      "idle": "idle",
-      "move": "drive",
-      "open": "deck_open",
-      "sling": null,
-      "beacon": null,
-      "radar": null
-    },
-    "speed": 0.31000000000000005
+    "size": 2.375
+   }
+  ],
+  "half_width": 28.5,
+  "length": [
+   -78,
+   84.1
+  ],
+  "height": 124.6,
+  "draft": 0,
+  "rgb": [
+   92,
+   104,
+   72
+  ],
+  "clips": {
+   "idle": "idle",
+   "move": "drive",
+   "open": "deck_open",
+   "sling": null,
+   "beacon": null,
+   "radar": null
   },
-  {
-    "id": "mi17_hip",
-    "name": "Mil Mi-17 Hip Heavy Tactical Transport",
-    "tier": 2,
-    "kind": "air",
-    "payload": "1 Titan or 2 Exoframes, underslung on the ventral rig (also walkable troop hold)",
-    "seat_capacity": 2,
-    "seats": [
-      {
-        "name": "pilot",
-        "pos": [
-          8.0,
-          40.0,
-          -70.0
-        ]
-      },
-      {
-        "name": "copilot",
-        "pos": [
-          -8.0,
-          40.0,
-          -70.0
-        ]
-      }
+  "speed": 0.31000000000000005
+ },
+ {
+  "id": "mi17_hip",
+  "name": "Mil Mi-17 Hip Heavy Tactical Transport",
+  "tier": 2,
+  "kind": "air",
+  "payload": "1 Titan or 2 Exoframes, underslung on the ventral rig (also walkable troop hold)",
+  "plane": false,
+  "seat_capacity": 14,
+  "seats": [
+   {
+    "name": "pilot",
+    "pos": [
+     -8,
+     50.4,
+     -70
+    ]
+   },
+   {
+    "name": "copilot",
+    "pos": [
+     8,
+     50.4,
+     -70
+    ]
+   }
+  ],
+  "cargo": [
+   {
+    "name": "titan_hang_point",
+    "pos": [
+     0,
+     -60,
+     0
     ],
-    "cargo": [
-      {
-        "name": "titan_hang_point",
-        "pos": [
-          0,
-          -60,
-          0
-        ],
-        "type": "titan"
-      }
+    "type": "titan"
+   }
+  ],
+  "pads": [
+   {
+    "name": "cabin_deck_0_0",
+    "pos": [
+     0.0,
+     34,
+     -19.0
     ],
-    "half_width": 152,
-    "length": [
-      -114.0,
-      200.0
+    "size": 2.25
+   },
+   {
+    "name": "cabin_deck_0_1",
+    "pos": [
+     0.0,
+     34,
+     13.0
     ],
-    "height": 170.0,
-    "draft": 0,
-    "rgb": [
-      98,
-      112,
-      80
+    "size": 2.25
+   },
+   {
+    "name": "cabin_deck_0_2",
+    "pos": [
+     0.0,
+     34,
+     45.0
     ],
-    "clips": {
-      "idle": "idle",
-      "move": "fly",
-      "open": "cargo_open",
-      "sling": "sling",
-      "beacon": null,
-      "radar": null
-    },
-    "speed": 0.75
+    "size": 2.25
+   },
+   {
+    "name": "flight_deck_0_0",
+    "pos": [
+     0.0,
+     34,
+     -83.0
+    ],
+    "size": 1.625
+   },
+   {
+    "name": "flight_deck_0_1",
+    "pos": [
+     0.0,
+     34,
+     -67.0
+    ],
+    "size": 1.625
+   },
+   {
+    "name": "flight_deck_0_2",
+    "pos": [
+     0.0,
+     34,
+     -51.0
+    ],
+    "size": 1.625
+   }
+  ],
+  "half_width": 152,
+  "length": [
+   -114.0,
+   200.0
+  ],
+  "height": 170.0,
+  "draft": 0,
+  "rgb": [
+   98,
+   112,
+   80
+  ],
+  "clips": {
+   "idle": "idle",
+   "move": "fly",
+   "open": "cargo_open",
+   "sling": "sling",
+   "beacon": null,
+   "radar": null
   },
-  {
-    "id": "coaster_freighter",
-    "name": "Civilian Coaster Tramp Freighter",
-    "tier": 3,
-    "kind": "ship",
-    "payload": "2 Titans in the well, or 4-6 Exoframes (well + walkable deck perimeter)",
-    "seat_capacity": 1,
-    "seats": [
-      {
-        "name": "helm",
-        "pos": [
-          0.0,
-          96.0,
-          140.0
-        ]
-      }
+  "speed": 0.75
+ },
+ {
+  "id": "coaster_freighter",
+  "name": "Civilian Coaster Tramp Freighter",
+  "tier": 3,
+  "kind": "ship",
+  "payload": "2 Titans in the well, or 4-6 Exoframes (well + walkable deck perimeter)",
+  "plane": false,
+  "seat_capacity": 4,
+  "seats": [
+   {
+    "name": "helm",
+    "pos": [
+     0.0,
+     161.2,
+     166.4
+    ]
+   }
+  ],
+  "cargo": [
+   {
+    "name": "titan_slot_a",
+    "pos": [
+     0.0,
+     36.4,
+     -156.0
     ],
-    "cargo": [
-      {
-        "name": "titan_slot_a",
-        "pos": [
-          0,
-          28,
-          -120
-        ],
-        "type": "titan"
-      },
-      {
-        "name": "titan_slot_b",
-        "pos": [
-          0,
-          28,
-          -20
-        ],
-        "type": "titan"
-      }
+    "type": "titan"
+   },
+   {
+    "name": "titan_slot_b",
+    "pos": [
+     0.0,
+     36.4,
+     -26.0
     ],
-    "half_width": 68.6,
-    "length": [
-      -260,
-      258
+    "type": "titan"
+   }
+  ],
+  "pads": [
+   {
+    "name": "well_floor_0_0",
+    "pos": [
+     -5.3,
+     36.4,
+     -180.8
     ],
-    "height": 254.6,
-    "draft": 24,
-    "rgb": [
-      84,
-      96,
-      108
+    "size": 6.0
+   },
+   {
+    "name": "well_floor_0_1",
+    "pos": [
+     -5.3,
+     36.4,
+     -91.0
     ],
-    "clips": {
-      "idle": "idle",
-      "move": null,
-      "open": null,
-      "sling": null,
-      "beacon": null,
-      "radar": "radar_spin"
-    },
-    "speed": 0.24
+    "size": 6.0
+   },
+   {
+    "name": "well_floor_0_2",
+    "pos": [
+     -5.3,
+     36.4,
+     -1.2
+    ],
+    "size": 6.0
+   },
+   {
+    "name": "well_floor_1_0",
+    "pos": [
+     5.3,
+     36.4,
+     -180.8
+    ],
+    "size": 6.0
+   },
+   {
+    "name": "well_floor_1_1",
+    "pos": [
+     5.3,
+     36.4,
+     -91.0
+    ],
+    "size": 6.0
+   },
+   {
+    "name": "well_floor_1_2",
+    "pos": [
+     5.3,
+     36.4,
+     -1.2
+    ],
+    "size": 6.0
+   },
+   {
+    "name": "main_deck_port_walkway_0_4",
+    "pos": [
+     67.0,
+     57.2,
+     -179.5
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "main_deck_port_walkway_0_5",
+    "pos": [
+     67.0,
+     57.2,
+     -162.7
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "main_deck_port_walkway_0_6",
+    "pos": [
+     67.0,
+     57.2,
+     -146.0
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "main_deck_port_walkway_0_7",
+    "pos": [
+     67.0,
+     57.2,
+     -129.3
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "main_deck_port_walkway_0_8",
+    "pos": [
+     67.0,
+     57.2,
+     -112.6
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "main_deck_port_walkway_0_9",
+    "pos": [
+     67.0,
+     57.2,
+     -95.8
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "main_deck_port_walkway_0_10",
+    "pos": [
+     67.0,
+     57.2,
+     -79.1
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "main_deck_port_walkway_0_11",
+    "pos": [
+     67.0,
+     57.2,
+     -62.4
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "main_deck_port_walkway_0_12",
+    "pos": [
+     67.0,
+     57.2,
+     -45.7
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "main_deck_port_walkway_0_13",
+    "pos": [
+     67.0,
+     57.2,
+     -29.0
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "main_deck_port_walkway_0_14",
+    "pos": [
+     67.0,
+     57.2,
+     -12.2
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "main_deck_port_walkway_0_15",
+    "pos": [
+     67.0,
+     57.2,
+     4.5
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "main_deck_port_walkway_0_16",
+    "pos": [
+     67.0,
+     57.2,
+     21.2
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "main_deck_port_walkway_0_17",
+    "pos": [
+     67.0,
+     57.2,
+     37.9
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "main_deck_port_walkway_0_18",
+    "pos": [
+     67.0,
+     57.2,
+     54.7
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "main_deck_port_walkway_0_19",
+    "pos": [
+     67.0,
+     57.2,
+     71.4
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "main_deck_port_walkway_0_20",
+    "pos": [
+     67.0,
+     57.2,
+     88.1
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "main_deck_port_walkway_0_21",
+    "pos": [
+     67.0,
+     57.2,
+     104.8
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "main_deck_port_walkway_0_22",
+    "pos": [
+     67.0,
+     57.2,
+     121.5
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "main_deck_starboard_walkway_0_4",
+    "pos": [
+     -67.0,
+     57.2,
+     -179.5
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "main_deck_starboard_walkway_0_5",
+    "pos": [
+     -67.0,
+     57.2,
+     -162.7
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "main_deck_starboard_walkway_0_6",
+    "pos": [
+     -67.0,
+     57.2,
+     -146.0
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "main_deck_starboard_walkway_0_7",
+    "pos": [
+     -67.0,
+     57.2,
+     -129.3
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "main_deck_starboard_walkway_0_8",
+    "pos": [
+     -67.0,
+     57.2,
+     -112.6
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "main_deck_starboard_walkway_0_9",
+    "pos": [
+     -67.0,
+     57.2,
+     -95.8
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "main_deck_starboard_walkway_0_10",
+    "pos": [
+     -67.0,
+     57.2,
+     -79.1
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "main_deck_starboard_walkway_0_11",
+    "pos": [
+     -67.0,
+     57.2,
+     -62.4
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "main_deck_starboard_walkway_0_12",
+    "pos": [
+     -67.0,
+     57.2,
+     -45.7
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "main_deck_starboard_walkway_0_13",
+    "pos": [
+     -67.0,
+     57.2,
+     -29.0
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "main_deck_starboard_walkway_0_14",
+    "pos": [
+     -67.0,
+     57.2,
+     -12.2
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "main_deck_starboard_walkway_0_15",
+    "pos": [
+     -67.0,
+     57.2,
+     4.5
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "main_deck_starboard_walkway_0_16",
+    "pos": [
+     -67.0,
+     57.2,
+     21.2
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "main_deck_starboard_walkway_0_17",
+    "pos": [
+     -67.0,
+     57.2,
+     37.9
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "main_deck_starboard_walkway_0_18",
+    "pos": [
+     -67.0,
+     57.2,
+     54.7
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "main_deck_starboard_walkway_0_19",
+    "pos": [
+     -67.0,
+     57.2,
+     71.4
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "main_deck_starboard_walkway_0_20",
+    "pos": [
+     -67.0,
+     57.2,
+     88.1
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "main_deck_starboard_walkway_0_21",
+    "pos": [
+     -67.0,
+     57.2,
+     104.8
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "main_deck_starboard_walkway_0_22",
+    "pos": [
+     -67.0,
+     57.2,
+     121.5
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "forecastle_0_0",
+    "pos": [
+     -15.6,
+     75.4,
+     -299.0
+    ],
+    "size": 4.55
+   },
+   {
+    "name": "forecastle_1_0",
+    "pos": [
+     15.6,
+     75.4,
+     -299.0
+    ],
+    "size": 4.55
+   },
+   {
+    "name": "poop_deck_0_0",
+    "pos": [
+     -15.6,
+     57.2,
+     288.6
+    ],
+    "size": 5.2
+   },
+   {
+    "name": "poop_deck_1_0",
+    "pos": [
+     15.6,
+     57.2,
+     288.6
+    ],
+    "size": 5.2
+   },
+   {
+    "name": "bridge_wings_0_0",
+    "pos": [
+     -66.3,
+     153.4,
+     188.5
+    ],
+    "size": 2.762
+   },
+   {
+    "name": "bridge_wings_4_0",
+    "pos": [
+     66.3,
+     153.4,
+     188.5
+    ],
+    "size": 2.762
+   },
+   {
+    "name": "tier1_floor_0_0",
+    "pos": [
+     -6.6,
+     57.2,
+     179.3
+    ],
+    "size": 6.0
+   },
+   {
+    "name": "tier1_floor_0_1",
+    "pos": [
+     -6.6,
+     57.2,
+     195.1
+    ],
+    "size": 6.0
+   },
+   {
+    "name": "tier1_floor_1_0",
+    "pos": [
+     6.6,
+     57.2,
+     179.3
+    ],
+    "size": 6.0
+   },
+   {
+    "name": "tier1_floor_1_1",
+    "pos": [
+     6.6,
+     57.2,
+     195.1
+    ],
+    "size": 6.0
+   },
+   {
+    "name": "tier2_floor_0_0",
+    "pos": [
+     0.0,
+     104.0,
+     193.7
+    ],
+    "size": 5.85
+   },
+   {
+    "name": "tier2_floor_0_1",
+    "pos": [
+     0.0,
+     104.0,
+     196.3
+    ],
+    "size": 5.85
+   },
+   {
+    "name": "bridge_floor_0_0",
+    "pos": [
+     -13.0,
+     150.8,
+     191.1
+    ],
+    "size": 3.575
+   },
+   {
+    "name": "lower_deck_0_0",
+    "pos": [
+     -4.0,
+     10.4,
+     105.2
+    ],
+    "size": 6.0
+   },
+   {
+    "name": "lower_deck_0_1",
+    "pos": [
+     -4.0,
+     10.4,
+     182.0
+    ],
+    "size": 6.0
+   },
+   {
+    "name": "lower_deck_0_2",
+    "pos": [
+     -4.0,
+     10.4,
+     258.8
+    ],
+    "size": 6.0
+   },
+   {
+    "name": "lower_deck_1_0",
+    "pos": [
+     4.0,
+     10.4,
+     105.2
+    ],
+    "size": 6.0
+   },
+   {
+    "name": "lower_deck_1_1",
+    "pos": [
+     4.0,
+     10.4,
+     182.0
+    ],
+    "size": 6.0
+   },
+   {
+    "name": "lower_deck_1_2",
+    "pos": [
+     4.0,
+     10.4,
+     258.8
+    ],
+    "size": 6.0
+   }
+  ],
+  "half_width": 89.2,
+  "length": [
+   -338.0,
+   335.4
+  ],
+  "height": 331.0,
+  "draft": 31,
+  "rgb": [
+   84,
+   96,
+   108
+  ],
+  "clips": {
+   "idle": "idle",
+   "move": null,
+   "open": null,
+   "sling": null,
+   "beacon": null,
+   "radar": "radar_spin"
   },
-  {
-    "id": "mi26_halo",
-    "name": "Mil Mi-26 Halo Strategic Heavy-Lift",
-    "tier": 3,
-    "kind": "air",
-    "payload": "up to 3 Titans (or 2 Titans + 2 Exoframes) on the ventral spreader bar; hold fits 12 troops",
-    "seat_capacity": 3,
-    "seats": [
-      {
-        "name": "pilot",
-        "pos": [
-          12.0,
-          60.0,
-          -105.0
-        ]
-      },
-      {
-        "name": "copilot",
-        "pos": [
-          -12.0,
-          60.0,
-          -105.0
-        ]
-      },
-      {
-        "name": "flight_engineer",
-        "pos": [
-          -14.0,
-          60.0,
-          -96.0
-        ]
-      }
+  "speed": 0.24
+ },
+ {
+  "id": "mi26_halo",
+  "name": "Mil Mi-26 Halo Strategic Heavy-Lift",
+  "tier": 3,
+  "kind": "air",
+  "payload": "up to 3 Titans (or 2 Titans + 2 Exoframes) on ventral spreader bar; giant walkable cargo hold fits vehicles",
+  "plane": false,
+  "seat_capacity": 28,
+  "seats": [
+   {
+    "name": "pilot",
+    "pos": [
+     -14.4,
+     64.2,
+     -144.0
+    ]
+   },
+   {
+    "name": "copilot",
+    "pos": [
+     14.4,
+     64.2,
+     -144.0
+    ]
+   },
+   {
+    "name": "flight_engineer",
+    "pos": [
+     -14.4,
+     64.2,
+     -122.4
+    ]
+   }
+  ],
+  "cargo": [
+   {
+    "name": "titan_hang_a",
+    "pos": [
+     0.0,
+     -141.6,
+     -100.8
     ],
-    "cargo": [
-      {
-        "name": "titan_hang_a",
-        "pos": [
-          0,
-          -118,
-          -84
-        ],
-        "type": "titan"
-      },
-      {
-        "name": "titan_hang_b",
-        "pos": [
-          0,
-          -118,
-          0
-        ],
-        "type": "titan"
-      },
-      {
-        "name": "titan_hang_c",
-        "pos": [
-          0,
-          -118,
-          84
-        ],
-        "type": "titan"
-      }
+    "type": "titan"
+   },
+   {
+    "name": "titan_hang_b",
+    "pos": [
+     0.0,
+     -141.6,
+     0.0
     ],
-    "half_width": 214,
-    "length": [
-      -171.0,
-      300.0
+    "type": "titan"
+   },
+   {
+    "name": "titan_hang_c",
+    "pos": [
+     0.0,
+     -141.6,
+     100.8
     ],
-    "height": 255.0,
-    "draft": 0,
-    "rgb": [
-      112,
-      120,
-      88
+    "type": "titan"
+   }
+  ],
+  "pads": [
+   {
+    "name": "cabin_deck_0_0",
+    "pos": [
+     0.0,
+     31.2,
+     -40.8
     ],
-    "clips": {
-      "idle": "idle",
-      "move": "fly",
-      "open": "cargo_open",
-      "sling": "sling",
-      "beacon": null,
-      "radar": null
-    },
-    "speed": 0.6000000000000001
+    "size": 3.9
+   },
+   {
+    "name": "cabin_deck_0_1",
+    "pos": [
+     0.0,
+     31.2,
+     21.0
+    ],
+    "size": 3.9
+   },
+   {
+    "name": "cabin_deck_0_2",
+    "pos": [
+     0.0,
+     31.2,
+     82.8
+    ],
+    "size": 3.9
+   },
+   {
+    "name": "flight_deck_0_0",
+    "pos": [
+     0.0,
+     45.6,
+     -139.2
+    ],
+    "size": 3.0
+   },
+   {
+    "name": "flight_deck_0_1",
+    "pos": [
+     0.0,
+     45.6,
+     -138.0
+    ],
+    "size": 3.0
+   }
+  ],
+  "half_width": 256.8,
+  "length": [
+   -199.2,
+   328.8
+  ],
+  "height": 226.8,
+  "draft": 0,
+  "rgb": [
+   112,
+   120,
+   88
+  ],
+  "clips": {
+   "idle": "idle",
+   "move": "fly",
+   "open": "cargo_open",
+   "sling": "sling",
+   "beacon": null,
+   "radar": null
   },
-  {
-    "id": "recovery_6x6",
-    "name": "Heavy 6x6 Recovery Truck",
-    "tier": 2,
-    "kind": "ground",
-    "payload": "recovers downed Titans/vehicles with a 40-degree lattice crane + front winch; carries no deck cargo",
-    "seat_capacity": 3,
-    "seats": [
-      {
-        "name": "driver",
-        "pos": [
-          10.0,
-          47.0,
-          -25.5
-        ]
-      },
-      {
-        "name": "passenger",
-        "pos": [
-          -10.0,
-          47.0,
-          -25.5
-        ]
-      },
-      {
-        "name": "centre",
-        "pos": [
-          0.0,
-          47.0,
-          -25.5
-        ]
-      }
+  "speed": 0.6000000000000001
+ },
+ {
+  "id": "recovery_6x6",
+  "name": "Heavy 6x6 Recovery Truck",
+  "tier": 2,
+  "kind": "ground",
+  "payload": "recovers downed Titans/vehicles with a 40-degree lattice crane + front winch; carries no deck cargo",
+  "plane": false,
+  "seat_capacity": 3,
+  "seats": [
+   {
+    "name": "driver",
+    "pos": [
+     -10,
+     47,
+     -25
+    ]
+   },
+   {
+    "name": "passenger",
+    "pos": [
+     10,
+     47,
+     -25
+    ]
+   },
+   {
+    "name": "centre",
+    "pos": [
+     0,
+     47,
+     -25
+    ]
+   }
+  ],
+  "cargo": [],
+  "pads": [
+   {
+    "name": "subframe_deck_0_0",
+    "pos": [
+     0.0,
+     31.5,
+     11.0
     ],
-    "cargo": [],
-    "half_width": 28.5,
-    "length": [
-      -88,
-      122.0
+    "size": 2.375
+   },
+   {
+    "name": "subframe_deck_0_1",
+    "pos": [
+     0.0,
+     31.5,
+     31.0
     ],
-    "height": 167.9,
-    "draft": 0,
-    "rgb": [
-      200,
-      124,
-      40
+    "size": 2.375
+   },
+   {
+    "name": "subframe_deck_0_2",
+    "pos": [
+     0.0,
+     31.5,
+     51.0
     ],
-    "clips": {
-      "idle": "idle",
-      "move": "drive",
-      "open": null,
-      "sling": null,
-      "beacon": "beacon",
-      "radar": null
-    },
-    "speed": 0.31000000000000005
+    "size": 2.375
+   }
+  ],
+  "half_width": 28.5,
+  "length": [
+   -88,
+   122.0
+  ],
+  "height": 167.9,
+  "draft": 0,
+  "rgb": [
+   200,
+   124,
+   40
+  ],
+  "clips": {
+   "idle": "idle",
+   "move": "drive",
+   "open": null,
+   "sling": null,
+   "beacon": "beacon",
+   "radar": null
   },
-  {
-    "id": "humvee_m1165",
-    "name": "M1165 Up-Armoured Humvee",
-    "tier": 1,
-    "kind": "ground",
-    "payload": "1 Obsolete Exoframe (short bed)",
-    "seat_capacity": 4,
-    "seats": [
-      {
-        "name": "driver",
-        "pos": [
-          7.0,
-          26.4,
-          -12.0
-        ]
-      },
-      {
-        "name": "passenger",
-        "pos": [
-          -7.0,
-          26.4,
-          -12.0
-        ]
-      },
-      {
-        "name": "rear_left",
-        "pos": [
-          7.0,
-          26.4,
-          6.0
-        ]
-      },
-      {
-        "name": "rear_right",
-        "pos": [
-          -7.0,
-          26.4,
-          6.0
-        ]
-      }
+  "speed": 0.31000000000000005
+ },
+ {
+  "id": "humvee_m1165",
+  "name": "M1165 Up-Armoured Humvee",
+  "tier": 1,
+  "kind": "ground",
+  "payload": "1 Obsolete Exoframe (short bed)",
+  "plane": false,
+  "seat_capacity": 4,
+  "seats": [
+   {
+    "name": "driver",
+    "pos": [
+     -7,
+     29,
+     -12
+    ]
+   },
+   {
+    "name": "passenger",
+    "pos": [
+     7,
+     29,
+     -12
+    ]
+   },
+   {
+    "name": "rear_left",
+    "pos": [
+     -7,
+     29,
+     6
+    ]
+   },
+   {
+    "name": "rear_right",
+    "pos": [
+     7,
+     29,
+     6
+    ]
+   }
+  ],
+  "cargo": [],
+  "pads": [
+   {
+    "name": "cargo_deck_0_0",
+    "pos": [
+     -1.0,
+     24,
+     30.0
     ],
-    "cargo": [],
-    "half_width": 22.6,
-    "length": [
-      -52,
-      47
+    "size": 1.625
+   },
+   {
+    "name": "cargo_deck_1_0",
+    "pos": [
+     1.0,
+     24,
+     30.0
     ],
-    "height": 86.4,
-    "draft": 0,
-    "rgb": [
-      84,
-      92,
-      62
-    ],
-    "clips": {
-      "idle": "idle",
-      "move": "drive",
-      "open": "tailgate_open",
-      "sling": null,
-      "beacon": null,
-      "radar": null
-    },
-    "speed": 0.34
+    "size": 1.625
+   }
+  ],
+  "half_width": 22.6,
+  "length": [
+   -52,
+   47
+  ],
+  "height": 64.7,
+  "draft": 0,
+  "rgb": [
+   84,
+   92,
+   62
+  ],
+  "clips": {
+   "idle": "idle",
+   "move": "drive",
+   "open": "tailgate_open",
+   "sling": null,
+   "beacon": null,
+   "radar": null
   },
-  {
-    "id": "uh60_blackhawk",
-    "name": "UH-60 Black Hawk Utility Helicopter",
-    "tier": 1,
-    "kind": "air",
-    "payload": "1 Obsolete Exoframe on the ventral hook (Titan is too heavy); cabin seats 8 troops",
-    "seat_capacity": 2,
-    "seats": [
-      {
-        "name": "pilot",
-        "pos": [
-          6.4,
-          32.0,
-          -56.0
-        ]
-      },
-      {
-        "name": "copilot",
-        "pos": [
-          -6.4,
-          32.0,
-          -56.0
-        ]
-      }
+  "speed": 0.34
+ },
+ {
+  "id": "uh60_blackhawk",
+  "name": "UH-60 Black Hawk Utility Helicopter",
+  "tier": 1,
+  "kind": "air",
+  "payload": "1 Obsolete Exoframe on the ventral hook (Titan is too heavy); cabin seats 4 troops",
+  "plane": false,
+  "seat_capacity": 6,
+  "seats": [
+   {
+    "name": "pilot",
+    "pos": [
+     8.5,
+     19.0,
+     -78
+    ]
+   },
+   {
+    "name": "copilot",
+    "pos": [
+     -8.5,
+     19.0,
+     -78
+    ]
+   },
+   {
+    "name": "pax_a",
+    "pos": [
+     -10,
+     19.0,
+     -10
+    ]
+   },
+   {
+    "name": "pax_b",
+    "pos": [
+     -10,
+     19.0,
+     16
+    ]
+   },
+   {
+    "name": "pax_c",
+    "pos": [
+     10,
+     19.0,
+     -10
+    ]
+   },
+   {
+    "name": "pax_d",
+    "pos": [
+     10,
+     19.0,
+     16
+    ]
+   }
+  ],
+  "cargo": [
+   {
+    "name": "exo_hang",
+    "pos": [
+     0,
+     -60,
+     0
     ],
-    "cargo": [
-      {
-        "name": "exo_hang",
-        "pos": [
-          0,
-          -60,
-          0
-        ],
-        "type": "exo"
-      }
+    "type": "exo"
+   }
+  ],
+  "pads": [
+   {
+    "name": "cabin_deck_0_0",
+    "pos": [
+     0.0,
+     8,
+     -36.0
     ],
-    "half_width": 131,
-    "length": [
-      -91.2,
-      160.0
+    "size": 1.75
+   },
+   {
+    "name": "cabin_deck_0_1",
+    "pos": [
+     0.0,
+     8,
+     -16.7
     ],
-    "height": 136.0,
-    "draft": 0,
-    "rgb": [
-      74,
-      82,
-      62
+    "size": 1.75
+   },
+   {
+    "name": "cabin_deck_0_2",
+    "pos": [
+     0.0,
+     8,
+     2.7
     ],
-    "clips": {
-      "idle": "idle",
-      "move": "fly",
-      "open": null,
-      "sling": "sling",
-      "beacon": null,
-      "radar": null
-    },
-    "speed": 0.9
+    "size": 1.75
+   },
+   {
+    "name": "cabin_deck_0_3",
+    "pos": [
+     0.0,
+     8,
+     22.0
+    ],
+    "size": 1.75
+   }
+  ],
+  "half_width": 138,
+  "length": [
+   -126,
+   134
+  ],
+  "height": 87.0,
+  "draft": 0,
+  "rgb": [
+   74,
+   82,
+   62
+  ],
+  "clips": {
+   "idle": "idle",
+   "move": "fly",
+   "open": null,
+   "sling": "sling",
+   "beacon": null,
+   "radar": null
   },
-  {
-    "id": "fac_patrol",
-    "name": "Fast Attack Patrol Craft",
-    "tier": 1,
-    "kind": "ship",
-    "payload": "crew only; 4 gun hard-points (2 large, 2 pintle)",
-    "seat_capacity": 2,
-    "seats": [
-      {
-        "name": "helm",
-        "pos": [
-          0.0,
-          48.0,
-          28.0
-        ]
-      },
-      {
-        "name": "co_helm",
-        "pos": [
-          -6.0,
-          48.0,
-          36.0
-        ]
-      }
+  "speed": 0.9
+ },
+ {
+  "id": "fac_patrol",
+  "name": "Fast Attack Patrol Craft",
+  "tier": 1,
+  "kind": "ship",
+  "payload": "crew only; 3 SBW gun rings (2 medium for HPJ-11 / Type 63, 1 light on the pilothouse roof)",
+  "plane": false,
+  "seat_capacity": 6,
+  "seats": [
+   {
+    "name": "helm",
+    "pos": [
+     -10.4,
+     57.2,
+     36.4
+    ]
+   },
+   {
+    "name": "co_helm",
+    "pos": [
+     -10.4,
+     57.2,
+     52.0
+    ]
+   }
+  ],
+  "cargo": [],
+  "pads": [
+   {
+    "name": "mount_bow",
+    "pos": [
+     0.0,
+     57.2,
+     -85.8
     ],
-    "cargo": [],
-    "half_width": 30,
-    "length": [
-      -140,
-      141.2
+    "size": 3.738
+   },
+   {
+    "name": "mount_stern",
+    "pos": [
+     0.0,
+     57.2,
+     148.2
     ],
-    "height": 154.6,
-    "draft": 18,
-    "rgb": [
-      120,
-      128,
-      136
+    "size": 3.738
+   },
+   {
+    "name": "mount_roof",
+    "pos": [
+     0.0,
+     119.6,
+     59.8
     ],
-    "clips": {
-      "idle": "idle",
-      "move": null,
-      "open": null,
-      "sling": null,
-      "beacon": null,
-      "radar": "radar_spin"
-    },
-    "speed": 0.42
+    "size": 1.625
+   },
+   {
+    "name": "foredeck_0_0",
+    "pos": [
+     -4.5,
+     62.4,
+     -139.8
+    ],
+    "size": 1.706
+   },
+   {
+    "name": "foredeck_1_0",
+    "pos": [
+     4.5,
+     62.4,
+     -139.8
+    ],
+    "size": 1.706
+   },
+   {
+    "name": "foredeck_main_0_0",
+    "pos": [
+     0.0,
+     57.2,
+     -97.5
+    ],
+    "size": 3.25
+   },
+   {
+    "name": "foredeck_main_0_1",
+    "pos": [
+     0.0,
+     57.2,
+     -57.8
+    ],
+    "size": 3.25
+   },
+   {
+    "name": "foredeck_main_0_2",
+    "pos": [
+     0.0,
+     57.2,
+     -18.2
+    ],
+    "size": 3.25
+   },
+   {
+    "name": "stern_deck_0_0",
+    "pos": [
+     0.0,
+     57.2,
+     114.4
+    ],
+    "size": 3.575
+   },
+   {
+    "name": "stern_deck_0_1",
+    "pos": [
+     0.0,
+     57.2,
+     145.6
+    ],
+    "size": 3.575
+   },
+   {
+    "name": "pilothouse_floor_0_0",
+    "pos": [
+     0.0,
+     57.2,
+     33.8
+    ],
+    "size": 2.763
+   },
+   {
+    "name": "pilothouse_floor_0_1",
+    "pos": [
+     0.0,
+     57.2,
+     49.4
+    ],
+    "size": 2.763
+   },
+   {
+    "name": "pilothouse_roof_0_0",
+    "pos": [
+     0.0,
+     119.6,
+     36.4
+    ],
+    "size": 2.6
+   },
+   {
+    "name": "pilothouse_roof_0_1",
+    "pos": [
+     0.0,
+     119.6,
+     46.8
+    ],
+    "size": 2.6
+   },
+   {
+    "name": "lower_deck_0_0",
+    "pos": [
+     0.0,
+     10.4,
+     -40.3
+    ],
+    "size": 2.112
+   },
+   {
+    "name": "lower_deck_0_1",
+    "pos": [
+     0.0,
+     10.4,
+     -12.1
+    ],
+    "size": 2.112
+   },
+   {
+    "name": "lower_deck_0_2",
+    "pos": [
+     0.0,
+     10.4,
+     16.0
+    ],
+    "size": 2.112
+   },
+   {
+    "name": "lower_deck_0_3",
+    "pos": [
+     0.0,
+     10.4,
+     44.2
+    ],
+    "size": 2.112
+   },
+   {
+    "name": "lower_deck_0_4",
+    "pos": [
+     0.0,
+     10.4,
+     72.4
+    ],
+    "size": 2.112
+   },
+   {
+    "name": "lower_deck_0_5",
+    "pos": [
+     0.0,
+     10.4,
+     100.5
+    ],
+    "size": 2.112
+   },
+   {
+    "name": "lower_deck_0_6",
+    "pos": [
+     0.0,
+     10.4,
+     128.7
+    ],
+    "size": 2.112
+   }
+  ],
+  "half_width": 40.2,
+  "length": [
+   -197.6,
+   183.6
+  ],
+  "height": 201.0,
+  "draft": 23,
+  "rgb": [
+   120,
+   128,
+   136
+  ],
+  "clips": {
+   "idle": "idle",
+   "move": null,
+   "open": null,
+   "sling": null,
+   "beacon": null,
+   "radar": "radar_spin"
   },
-  {
-    "id": "opv_cutter",
-    "name": "Offshore Patrol Vessel",
-    "tier": 2,
-    "kind": "ship",
-    "payload": "crew + 1 helicopter on the helideck (Mi-17 / UH-60 can land); 5 gun hard-points",
-    "seat_capacity": 3,
-    "seats": [
-      {
-        "name": "helm",
-        "pos": [
-          0.0,
-          84.0,
-          -50.0
-        ]
-      },
-      {
-        "name": "co_helm",
-        "pos": [
-          -10.0,
-          84.0,
-          -50.0
-        ]
-      },
-      {
-        "name": "captain",
-        "pos": [
-          0.0,
-          84.0,
-          -30.0
-        ]
-      }
+  "speed": 0.42
+ },
+ {
+  "id": "opv_cutter",
+  "name": "Offshore Patrol Vessel",
+  "tier": 2,
+  "kind": "ship",
+  "payload": "crew + 1 helicopter on the helideck (Mi-17 / UH-60 can land); 5 SBW gun rings (2 medium, 3 light)",
+  "plane": false,
+  "seat_capacity": 6,
+  "seats": [
+   {
+    "name": "helm",
+    "pos": [
+     13.0,
+     104.0,
+     -65.0
+    ]
+   },
+   {
+    "name": "co_helm",
+    "pos": [
+     -13.0,
+     104.0,
+     -65.0
+    ]
+   },
+   {
+    "name": "captain",
+    "pos": [
+     0.0,
+     104.0,
+     -39.0
+    ]
+   }
+  ],
+  "cargo": [],
+  "pads": [
+   {
+    "name": "mount_bow",
+    "pos": [
+     0.0,
+     75.4,
+     -182.0
     ],
-    "cargo": [],
-    "half_width": 56.6,
-    "length": [
-      -210,
-      211.2
+    "size": 3.738
+   },
+   {
+    "name": "mount_hangar",
+    "pos": [
+     0.0,
+     104.0,
+     83.2
     ],
-    "height": 178.4,
-    "draft": 18,
-    "rgb": [
-      206,
-      210,
-      214
+    "size": 3.738
+   },
+   {
+    "name": "mount_waist_l",
+    "pos": [
+     31.2,
+     57.2,
+     39.0
     ],
-    "clips": {
-      "idle": "idle",
-      "move": null,
-      "open": null,
-      "sling": null,
-      "beacon": null,
-      "radar": "radar_spin"
-    },
-    "speed": 0.32999999999999996
+    "size": 1.625
+   },
+   {
+    "name": "mount_waist_r",
+    "pos": [
+     -31.2,
+     57.2,
+     39.0
+    ],
+    "size": 1.625
+   },
+   {
+    "name": "mount_bridge",
+    "pos": [
+     0.0,
+     153.4,
+     -72.8
+    ],
+    "size": 1.625
+   },
+   {
+    "name": "forecastle_0_0",
+    "pos": [
+     0.0,
+     75.4,
+     -221.0
+    ],
+    "size": 4.225
+   },
+   {
+    "name": "forecastle_0_1",
+    "pos": [
+     0.0,
+     75.4,
+     -158.6
+    ],
+    "size": 4.225
+   },
+   {
+    "name": "main_deck_0_0",
+    "pos": [
+     0.0,
+     57.2,
+     -83.2
+    ],
+    "size": 4.55
+   },
+   {
+    "name": "main_deck_0_1",
+    "pos": [
+     0.0,
+     57.2,
+     -36.4
+    ],
+    "size": 4.55
+   },
+   {
+    "name": "main_deck_0_2",
+    "pos": [
+     0.0,
+     57.2,
+     10.4
+    ],
+    "size": 4.55
+   },
+   {
+    "name": "helideck_0_0",
+    "pos": [
+     0.0,
+     57.2,
+     158.6
+    ],
+    "size": 5.525
+   },
+   {
+    "name": "helideck_0_1",
+    "pos": [
+     0.0,
+     57.2,
+     221.0
+    ],
+    "size": 5.525
+   },
+   {
+    "name": "tier1_floor_0_0",
+    "pos": [
+     0.0,
+     57.2,
+     -71.5
+    ],
+    "size": 4.55
+   },
+   {
+    "name": "tier1_floor_0_1",
+    "pos": [
+     0.0,
+     57.2,
+     -48.1
+    ],
+    "size": 4.55
+   },
+   {
+    "name": "bridge_floor_0_0",
+    "pos": [
+     0.0,
+     104.0,
+     -54.6
+    ],
+    "size": 3.737
+   },
+   {
+    "name": "bridge_floor_0_1",
+    "pos": [
+     0.0,
+     104.0,
+     -49.4
+    ],
+    "size": 3.737
+   },
+   {
+    "name": "bridge_wings_0_0",
+    "pos": [
+     -39.0,
+     106.6,
+     -52.0
+    ],
+    "size": 4.225
+   },
+   {
+    "name": "bridge_wings_2_0",
+    "pos": [
+     39.0,
+     106.6,
+     -52.0
+    ],
+    "size": 4.225
+   },
+   {
+    "name": "bridge_roof_0_0",
+    "pos": [
+     0.0,
+     153.4,
+     -58.5
+    ],
+    "size": 3.737
+   },
+   {
+    "name": "bridge_roof_0_1",
+    "pos": [
+     0.0,
+     153.4,
+     -45.5
+    ],
+    "size": 3.737
+   },
+   {
+    "name": "hangar_floor_0_0",
+    "pos": [
+     -1.3,
+     57.2,
+     83.2
+    ],
+    "size": 3.737
+   },
+   {
+    "name": "hangar_floor_1_0",
+    "pos": [
+     1.3,
+     57.2,
+     83.2
+    ],
+    "size": 3.737
+   },
+   {
+    "name": "lower_deck_0_0",
+    "pos": [
+     0.0,
+     10.4,
+     -163.8
+    ],
+    "size": 3.9
+   },
+   {
+    "name": "lower_deck_0_1",
+    "pos": [
+     0.0,
+     10.4,
+     -110.8
+    ],
+    "size": 3.9
+   },
+   {
+    "name": "lower_deck_0_2",
+    "pos": [
+     0.0,
+     10.4,
+     -57.7
+    ],
+    "size": 3.9
+   },
+   {
+    "name": "lower_deck_0_3",
+    "pos": [
+     0.0,
+     10.4,
+     -4.7
+    ],
+    "size": 3.9
+   },
+   {
+    "name": "lower_deck_0_4",
+    "pos": [
+     0.0,
+     10.4,
+     48.4
+    ],
+    "size": 3.9
+   },
+   {
+    "name": "lower_deck_0_5",
+    "pos": [
+     0.0,
+     10.4,
+     101.4
+    ],
+    "size": 3.9
+   }
+  ],
+  "half_width": 73.5,
+  "length": [
+   -288.6,
+   274.6
+  ],
+  "height": 231.9,
+  "draft": 23,
+  "rgb": [
+   206,
+   210,
+   214
+  ],
+  "clips": {
+   "idle": "idle",
+   "move": null,
+   "open": null,
+   "sling": null,
+   "beacon": null,
+   "radar": "radar_spin"
   },
-  {
-    "id": "corvette_stealth",
-    "name": "Stealth Corvette",
-    "tier": 3,
-    "kind": "ship",
-    "payload": "crew + 1 helicopter on the helideck; 5 gun hard-points incl. a main gun on the foredeck",
-    "seat_capacity": 3,
-    "seats": [
-      {
-        "name": "helm",
-        "pos": [
-          0.0,
-          84.0,
-          -40.0
-        ]
-      },
-      {
-        "name": "co_helm",
-        "pos": [
-          -10.0,
-          84.0,
-          -40.0
-        ]
-      },
-      {
-        "name": "captain",
-        "pos": [
-          0.0,
-          84.0,
-          -20.0
-        ]
-      }
+  "speed": 0.32999999999999996
+ },
+ {
+  "id": "corvette_stealth",
+  "name": "Stealth Corvette",
+  "tier": 3,
+  "kind": "ship",
+  "payload": "crew + 1 helicopter on the helideck; 5 SBW gun rings: Mk 42 main gun ring on the foredeck, 2 HPJ-11 CIWS rings, 2 light",
+  "plane": false,
+  "seat_capacity": 8,
+  "seats": [
+   {
+    "name": "helm",
+    "pos": [
+     13.0,
+     104.0,
+     -52.0
+    ]
+   },
+   {
+    "name": "co_helm",
+    "pos": [
+     -13.0,
+     104.0,
+     -52.0
+    ]
+   },
+   {
+    "name": "captain",
+    "pos": [
+     0.0,
+     104.0,
+     -26.0
+    ]
+   }
+  ],
+  "cargo": [],
+  "pads": [
+   {
+    "name": "mount_bow_main",
+    "pos": [
+     0.0,
+     67.6,
+     -247.0
     ],
-    "cargo": [],
-    "half_width": 44.4,
-    "length": [
-      -260,
-      261.2
+    "size": 4.55
+   },
+   {
+    "name": "mount_ciws_fwd",
+    "pos": [
+     0.0,
+     153.4,
+     -49.4
     ],
-    "height": 199,
-    "draft": 18,
-    "rgb": [
-      112,
-      120,
-      128
+    "size": 3.738
+   },
+   {
+    "name": "mount_ciws_aft",
+    "pos": [
+     0.0,
+     104.0,
+     166.4
     ],
-    "clips": {
-      "idle": "idle",
-      "move": null,
-      "open": null,
-      "sling": null,
-      "beacon": null,
-      "radar": "radar_spin"
-    },
-    "speed": 0.24
+    "size": 3.738
+   },
+   {
+    "name": "mount_aux_l",
+    "pos": [
+     33.8,
+     57.2,
+     -128.7
+    ],
+    "size": 1.625
+   },
+   {
+    "name": "mount_aux_r",
+    "pos": [
+     -33.8,
+     57.2,
+     -128.7
+    ],
+    "size": 1.625
+   },
+   {
+    "name": "foredeck_0_0",
+    "pos": [
+     0.0,
+     67.6,
+     -273.0
+    ],
+    "size": 4.55
+   },
+   {
+    "name": "foredeck_0_1",
+    "pos": [
+     0.0,
+     67.6,
+     -239.2
+    ],
+    "size": 4.55
+   },
+   {
+    "name": "vls_deck_0_0",
+    "pos": [
+     0.0,
+     59.8,
+     -171.6
+    ],
+    "size": 3.25
+   },
+   {
+    "name": "vls_deck_0_1",
+    "pos": [
+     0.0,
+     59.8,
+     -166.4
+    ],
+    "size": 3.25
+   },
+   {
+    "name": "helideck_0_0",
+    "pos": [
+     0.0,
+     57.2,
+     244.4
+    ],
+    "size": 5.85
+   },
+   {
+    "name": "helideck_0_1",
+    "pos": [
+     0.0,
+     57.2,
+     286.0
+    ],
+    "size": 5.85
+   },
+   {
+    "name": "tier1_floor_0_0",
+    "pos": [
+     0.0,
+     57.2,
+     -79.3
+    ],
+    "size": 4.55
+   },
+   {
+    "name": "tier1_floor_0_1",
+    "pos": [
+     0.0,
+     57.2,
+     -19.5
+    ],
+    "size": 4.55
+   },
+   {
+    "name": "tier1_floor_0_2",
+    "pos": [
+     0.0,
+     57.2,
+     40.3
+    ],
+    "size": 4.55
+   },
+   {
+    "name": "bridge_floor_0_0",
+    "pos": [
+     0.0,
+     104.0,
+     -63.7
+    ],
+    "size": 3.25
+   },
+   {
+    "name": "bridge_floor_0_1",
+    "pos": [
+     0.0,
+     104.0,
+     -35.1
+    ],
+    "size": 3.25
+   },
+   {
+    "name": "bridge_roof_0_0",
+    "pos": [
+     0.0,
+     153.4,
+     -65.0
+    ],
+    "size": 3.575
+   },
+   {
+    "name": "bridge_roof_0_1",
+    "pos": [
+     0.0,
+     153.4,
+     -33.8
+    ],
+    "size": 3.575
+   },
+   {
+    "name": "hangar_floor_0_0",
+    "pos": [
+     -1.3,
+     57.2,
+     166.4
+    ],
+    "size": 3.738
+   },
+   {
+    "name": "hangar_floor_1_0",
+    "pos": [
+     1.3,
+     57.2,
+     166.4
+    ],
+    "size": 3.738
+   },
+   {
+    "name": "lower_deck_0_0",
+    "pos": [
+     0.0,
+     10.4,
+     -158.6
+    ],
+    "size": 4.875
+   },
+   {
+    "name": "lower_deck_0_1",
+    "pos": [
+     0.0,
+     10.4,
+     -84.5
+    ],
+    "size": 4.875
+   },
+   {
+    "name": "lower_deck_0_2",
+    "pos": [
+     0.0,
+     10.4,
+     -10.4
+    ],
+    "size": 4.875
+   },
+   {
+    "name": "lower_deck_0_3",
+    "pos": [
+     0.0,
+     10.4,
+     63.7
+    ],
+    "size": 4.875
+   },
+   {
+    "name": "lower_deck_0_4",
+    "pos": [
+     0.0,
+     10.4,
+     137.8
+    ],
+    "size": 4.875
+   }
+  ],
+  "half_width": 55.8,
+  "length": [
+   -353.6,
+   339.6
+  ],
+  "height": 258.7,
+  "draft": 23,
+  "rgb": [
+   112,
+   120,
+   128
+  ],
+  "clips": {
+   "idle": "idle",
+   "move": null,
+   "open": null,
+   "sling": null,
+   "beacon": null,
+   "radar": "radar_spin"
   },
-  {
-    "id": "lpd_assault",
-    "name": "LPD Amphibious Assault Ship",
-    "tier": 3,
-    "kind": "ship",
-    "payload": "well deck dock for 3+ Titans / 8 Exoframes (stern gate opens to a ramp); flight deck for 2 helicopters (Mi-26 fits)",
-    "seat_capacity": 3,
-    "seats": [
-      {
-        "name": "helm",
-        "pos": [
-          0.0,
-          128.0,
-          -24.0
-        ]
-      },
-      {
-        "name": "co_helm",
-        "pos": [
-          -10.0,
-          128.0,
-          -24.0
-        ]
-      },
-      {
-        "name": "captain",
-        "pos": [
-          0.0,
-          128.0,
-          -10.0
-        ]
-      }
+  "speed": 0.24
+ },
+ {
+  "id": "frigate_ffg",
+  "name": "Guided-Missile Frigate",
+  "tier": 3,
+  "kind": "ship",
+  "payload": "crew + 1 helicopter; 8 SBW gun rings: A (Mk 42) and B (Mle 1934 / Mk 42) forward, 2 HPJ-11 CIWS, 4 light",
+  "plane": false,
+  "seat_capacity": 8,
+  "seats": [
+   {
+    "name": "helm",
+    "pos": [
+     13.0,
+     104.0,
+     -52.0
+    ]
+   },
+   {
+    "name": "co_helm",
+    "pos": [
+     -13.0,
+     104.0,
+     -52.0
+    ]
+   },
+   {
+    "name": "captain",
+    "pos": [
+     0.0,
+     104.0,
+     -26.0
+    ]
+   }
+  ],
+  "cargo": [],
+  "pads": [
+   {
+    "name": "mount_a",
+    "pos": [
+     0.0,
+     70.2,
+     -306.8
     ],
-    "cargo": [],
-    "half_width": 52,
-    "length": [
-      -280,
-      281.0
+    "size": 4.55
+   },
+   {
+    "name": "mount_b",
+    "pos": [
+     0.0,
+     70.2,
+     -218.4
     ],
-    "height": 228.4,
-    "draft": 22,
-    "rgb": [
-      118,
-      124,
-      130
+    "size": 6.013
+   },
+   {
+    "name": "mount_ciws_fwd",
+    "pos": [
+     0.0,
+     153.4,
+     -49.4
     ],
-    "clips": {
-      "idle": "idle",
-      "move": null,
-      "open": "gate_open",
-      "sling": null,
-      "beacon": null,
-      "radar": "radar_spin"
-    },
-    "speed": 0.24
+    "size": 3.738
+   },
+   {
+    "name": "mount_ciws_aft",
+    "pos": [
+     0.0,
+     104.0,
+     195.0
+    ],
+    "size": 3.738
+   },
+   {
+    "name": "mount_waist_l",
+    "pos": [
+     44.2,
+     57.2,
+     109.2
+    ],
+    "size": 1.625
+   },
+   {
+    "name": "mount_waist_r",
+    "pos": [
+     -44.2,
+     57.2,
+     109.2
+    ],
+    "size": 1.625
+   },
+   {
+    "name": "mount_roof_l",
+    "pos": [
+     18.2,
+     104.0,
+     149.5
+    ],
+    "size": 1.625
+   },
+   {
+    "name": "mount_roof_r",
+    "pos": [
+     -18.2,
+     104.0,
+     149.5
+    ],
+    "size": 1.625
+   },
+   {
+    "name": "forecastle_0_0",
+    "pos": [
+     0.0,
+     70.2,
+     -327.6
+    ],
+    "size": 3.9
+   },
+   {
+    "name": "forecastle_0_1",
+    "pos": [
+     0.0,
+     70.2,
+     -286.0
+    ],
+    "size": 3.9
+   },
+   {
+    "name": "forecastle_0_2",
+    "pos": [
+     0.0,
+     70.2,
+     -244.4
+    ],
+    "size": 3.9
+   },
+   {
+    "name": "forecastle_0_3",
+    "pos": [
+     0.0,
+     70.2,
+     -202.8
+    ],
+    "size": 3.9
+   },
+   {
+    "name": "helideck_0_0",
+    "pos": [
+     0.0,
+     57.2,
+     275.6
+    ],
+    "size": 5.85
+   },
+   {
+    "name": "helideck_0_1",
+    "pos": [
+     0.0,
+     57.2,
+     353.6
+    ],
+    "size": 5.85
+   },
+   {
+    "name": "tier1_floor_0_0",
+    "pos": [
+     0.0,
+     57.2,
+     -79.3
+    ],
+    "size": 4.55
+   },
+   {
+    "name": "tier1_floor_0_1",
+    "pos": [
+     0.0,
+     57.2,
+     -19.5
+    ],
+    "size": 4.55
+   },
+   {
+    "name": "tier1_floor_0_2",
+    "pos": [
+     0.0,
+     57.2,
+     40.3
+    ],
+    "size": 4.55
+   },
+   {
+    "name": "bridge_floor_0_0",
+    "pos": [
+     0.0,
+     104.0,
+     -63.7
+    ],
+    "size": 3.25
+   },
+   {
+    "name": "bridge_floor_0_1",
+    "pos": [
+     0.0,
+     104.0,
+     -35.1
+    ],
+    "size": 3.25
+   },
+   {
+    "name": "bridge_roof_0_0",
+    "pos": [
+     0.0,
+     153.4,
+     -65.0
+    ],
+    "size": 3.575
+   },
+   {
+    "name": "bridge_roof_0_1",
+    "pos": [
+     0.0,
+     153.4,
+     -33.8
+    ],
+    "size": 3.575
+   },
+   {
+    "name": "hangar_floor_0_0",
+    "pos": [
+     0.0,
+     57.2,
+     167.7
+    ],
+    "size": 3.9
+   },
+   {
+    "name": "hangar_floor_0_1",
+    "pos": [
+     0.0,
+     57.2,
+     196.3
+    ],
+    "size": 3.9
+   },
+   {
+    "name": "lower_deck_0_0",
+    "pos": [
+     0.0,
+     10.4,
+     -158.6
+    ],
+    "size": 4.875
+   },
+   {
+    "name": "lower_deck_0_1",
+    "pos": [
+     0.0,
+     10.4,
+     -84.5
+    ],
+    "size": 4.875
+   },
+   {
+    "name": "lower_deck_0_2",
+    "pos": [
+     0.0,
+     10.4,
+     -10.4
+    ],
+    "size": 4.875
+   },
+   {
+    "name": "lower_deck_0_3",
+    "pos": [
+     0.0,
+     10.4,
+     63.7
+    ],
+    "size": 4.875
+   },
+   {
+    "name": "lower_deck_0_4",
+    "pos": [
+     0.0,
+     10.4,
+     137.8
+    ],
+    "size": 4.875
+   }
+  ],
+  "half_width": 61.0,
+  "length": [
+   -431.6,
+   417.6
+  ],
+  "height": 271.7,
+  "draft": 23,
+  "rgb": [
+   128,
+   134,
+   140
+  ],
+  "clips": {
+   "idle": "idle",
+   "move": null,
+   "open": null,
+   "sling": null,
+   "beacon": null,
+   "radar": "radar_spin"
   },
-  {
-    "id": "transport_sub",
-    "name": "Transport Submarine",
-    "tier": 2,
-    "kind": "ship",
-    "payload": "2 Exoframes in the stores bay (kneeling); 1 deck gun",
-    "seat_capacity": 3,
-    "seats": [
-      {
-        "name": "helm",
-        "pos": [
-          0.0,
-          20.0,
-          30.0
-        ]
-      },
-      {
-        "name": "co_helm",
-        "pos": [
-          12.0,
-          20.0,
-          30.0
-        ]
-      },
-      {
-        "name": "captain",
-        "pos": [
-          -12.0,
-          20.0,
-          30.0
-        ]
-      }
+  "speed": 0.24
+ },
+ {
+  "id": "lcu_landing",
+  "name": "Landing Craft Utility",
+  "tier": 2,
+  "kind": "ship",
+  "payload": "2-3 ground vehicles on the well deck (4 x 17 blocks, bow ramp); 2 light SBW gun rings on the aft deck",
+  "plane": false,
+  "seat_capacity": 4,
+  "seats": [
+   {
+    "name": "helm",
+    "pos": [
+     -10.4,
+     59.8,
+     187.2
+    ]
+   },
+   {
+    "name": "co_helm",
+    "pos": [
+     -10.4,
+     59.8,
+     205.4
+    ]
+   }
+  ],
+  "cargo": [],
+  "pads": [
+   {
+    "name": "mount_aft_l",
+    "pos": [
+     44.2,
+     59.8,
+     143.0
     ],
-    "cargo": [
-      {
-        "name": "exo_a",
-        "pos": [
-          0,
-          16,
-          90
-        ],
-        "type": "exo"
-      },
-      {
-        "name": "exo_b",
-        "pos": [
-          0,
-          16,
-          140
-        ],
-        "type": "exo"
-      }
+    "size": 1.625
+   },
+   {
+    "name": "mount_aft_r",
+    "pos": [
+     -44.2,
+     59.8,
+     143.0
     ],
-    "half_width": 54,
-    "length": [
-      -260.0,
-      270
+    "size": 1.625
+   },
+   {
+    "name": "well_deck_0_0",
+    "pos": [
+     0.0,
+     18.2,
+     -197.6
     ],
-    "height": 173.0,
-    "draft": 60,
-    "rgb": [
-      52,
-      60,
-      70
+    "size": 4.875
+   },
+   {
+    "name": "well_deck_0_1",
+    "pos": [
+     0.0,
+     18.2,
+     -137.8
     ],
-    "clips": {
-      "idle": "idle",
-      "move": "swim",
-      "open": null,
-      "sling": null,
-      "beacon": null,
-      "radar": null
-    },
-    "speed": 0.32999999999999996
+    "size": 4.875
+   },
+   {
+    "name": "well_deck_0_2",
+    "pos": [
+     0.0,
+     18.2,
+     -78.0
+    ],
+    "size": 4.875
+   },
+   {
+    "name": "well_deck_0_3",
+    "pos": [
+     0.0,
+     18.2,
+     -18.2
+    ],
+    "size": 4.875
+   },
+   {
+    "name": "well_deck_0_4",
+    "pos": [
+     0.0,
+     18.2,
+     41.6
+    ],
+    "size": 4.875
+   },
+   {
+    "name": "aft_deck_0_0",
+    "pos": [
+     -44.2,
+     59.8,
+     143.0
+    ],
+    "size": 1.95
+   },
+   {
+    "name": "aft_deck_1_0",
+    "pos": [
+     -14.7,
+     59.8,
+     143.0
+    ],
+    "size": 1.95
+   },
+   {
+    "name": "aft_deck_2_0",
+    "pos": [
+     14.7,
+     59.8,
+     143.0
+    ],
+    "size": 1.95
+   },
+   {
+    "name": "aft_deck_3_0",
+    "pos": [
+     44.2,
+     59.8,
+     143.0
+    ],
+    "size": 1.95
+   },
+   {
+    "name": "wing_wall_l_0_0",
+    "pos": [
+     51.3,
+     59.8,
+     -215.2
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "wing_wall_l_0_1",
+    "pos": [
+     51.3,
+     59.8,
+     -198.6
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "wing_wall_l_0_2",
+    "pos": [
+     51.3,
+     59.8,
+     -182.0
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "wing_wall_l_0_3",
+    "pos": [
+     51.3,
+     59.8,
+     -165.4
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "wing_wall_l_0_4",
+    "pos": [
+     51.3,
+     59.8,
+     -148.9
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "wing_wall_l_0_5",
+    "pos": [
+     51.3,
+     59.8,
+     -132.3
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "wing_wall_l_0_6",
+    "pos": [
+     51.3,
+     59.8,
+     -115.7
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "wing_wall_l_0_7",
+    "pos": [
+     51.3,
+     59.8,
+     -99.1
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "wing_wall_l_0_8",
+    "pos": [
+     51.3,
+     59.8,
+     -82.6
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "wing_wall_l_0_9",
+    "pos": [
+     51.3,
+     59.8,
+     -66.0
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "wing_wall_l_0_10",
+    "pos": [
+     51.3,
+     59.8,
+     -49.4
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "wing_wall_l_0_11",
+    "pos": [
+     51.3,
+     59.8,
+     -32.8
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "wing_wall_l_0_12",
+    "pos": [
+     51.3,
+     59.8,
+     -16.2
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "wing_wall_l_0_13",
+    "pos": [
+     51.3,
+     59.8,
+     0.3
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "wing_wall_l_0_14",
+    "pos": [
+     51.3,
+     59.8,
+     16.9
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "wing_wall_l_0_15",
+    "pos": [
+     51.3,
+     59.8,
+     33.5
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "wing_wall_l_0_16",
+    "pos": [
+     51.3,
+     59.8,
+     50.0
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "wing_wall_l_0_17",
+    "pos": [
+     51.3,
+     59.8,
+     66.6
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "wing_wall_l_0_18",
+    "pos": [
+     51.3,
+     59.8,
+     83.2
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "wing_wall_l_0_19",
+    "pos": [
+     51.3,
+     59.8,
+     99.8
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "wing_wall_l_0_20",
+    "pos": [
+     51.3,
+     59.8,
+     116.3
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "wing_wall_r_0_0",
+    "pos": [
+     -51.3,
+     59.8,
+     -215.2
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "wing_wall_r_0_1",
+    "pos": [
+     -51.3,
+     59.8,
+     -198.6
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "wing_wall_r_0_2",
+    "pos": [
+     -51.3,
+     59.8,
+     -182.0
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "wing_wall_r_0_3",
+    "pos": [
+     -51.3,
+     59.8,
+     -165.4
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "wing_wall_r_0_4",
+    "pos": [
+     -51.3,
+     59.8,
+     -148.9
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "wing_wall_r_0_5",
+    "pos": [
+     -51.3,
+     59.8,
+     -132.3
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "wing_wall_r_0_6",
+    "pos": [
+     -51.3,
+     59.8,
+     -115.7
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "wing_wall_r_0_7",
+    "pos": [
+     -51.3,
+     59.8,
+     -99.1
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "wing_wall_r_0_8",
+    "pos": [
+     -51.3,
+     59.8,
+     -82.6
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "wing_wall_r_0_9",
+    "pos": [
+     -51.3,
+     59.8,
+     -66.0
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "wing_wall_r_0_10",
+    "pos": [
+     -51.3,
+     59.8,
+     -49.4
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "wing_wall_r_0_11",
+    "pos": [
+     -51.3,
+     59.8,
+     -32.8
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "wing_wall_r_0_12",
+    "pos": [
+     -51.3,
+     59.8,
+     -16.2
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "wing_wall_r_0_13",
+    "pos": [
+     -51.3,
+     59.8,
+     0.3
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "wing_wall_r_0_14",
+    "pos": [
+     -51.3,
+     59.8,
+     16.9
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "wing_wall_r_0_15",
+    "pos": [
+     -51.3,
+     59.8,
+     33.5
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "wing_wall_r_0_16",
+    "pos": [
+     -51.3,
+     59.8,
+     50.0
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "wing_wall_r_0_17",
+    "pos": [
+     -51.3,
+     59.8,
+     66.6
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "wing_wall_r_0_18",
+    "pos": [
+     -51.3,
+     59.8,
+     83.2
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "wing_wall_r_0_19",
+    "pos": [
+     -51.3,
+     59.8,
+     99.8
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "wing_wall_r_0_20",
+    "pos": [
+     -51.3,
+     59.8,
+     116.3
+    ],
+    "size": 1.056
+   },
+   {
+    "name": "pilothouse_floor_0_0",
+    "pos": [
+     0.0,
+     59.8,
+     189.8
+    ],
+    "size": 3.25
+   },
+   {
+    "name": "pilothouse_floor_0_1",
+    "pos": [
+     0.0,
+     59.8,
+     200.2
+    ],
+    "size": 3.25
+   }
+  ],
+  "half_width": 66.3,
+  "length": [
+   -244.9,
+   242.6
+  ],
+  "height": 194.7,
+  "draft": 13,
+  "rgb": [
+   110,
+   118,
+   124
+  ],
+  "clips": {
+   "idle": "idle",
+   "move": null,
+   "open": "ramp_open",
+   "sling": null,
+   "beacon": null,
+   "radar": "radar_spin"
   },
-  {
-    "id": "c17_airlifter",
-    "name": "C-17 Style Strategic Airlifter",
-    "tier": 3,
-    "kind": "air",
-    "payload": "2 Titans (standing) or up to 4 Exoframes on the cargo deck; 24 jump seats",
-    "seat_capacity": 3,
-    "seats": [
-      {
-        "name": "pilot",
-        "pos": [
-          12.0,
-          46.0,
-          -296.0
-        ]
-      },
-      {
-        "name": "copilot",
-        "pos": [
-          -12.0,
-          46.0,
-          -296.0
-        ]
-      },
-      {
-        "name": "loadmaster",
-        "pos": [
-          0.0,
-          40.0,
-          -200.0
-        ]
-      }
+  "speed": 0.32999999999999996
+ },
+ {
+  "id": "apc_8x8",
+  "name": "8x8 Wheeled Armoured Personnel Carrier",
+  "tier": 2,
+  "kind": "ground",
+  "payload": "driver + commander (head-out hatches) and 4 seats on the troop benches; rear ramp; 1 light SBW gun ring on the roof",
+  "plane": false,
+  "seat_capacity": 6,
+  "seats": [
+   {
+    "name": "driver",
+    "pos": [
+     10.35,
+     44.85,
+     -24.15
+    ]
+   },
+   {
+    "name": "commander",
+    "pos": [
+     -8.05,
+     44.85,
+     -18.4
+    ]
+   },
+   {
+    "name": "rear_l1",
+    "pos": [
+     18.4,
+     31.05,
+     16.1
+    ]
+   },
+   {
+    "name": "rear_r1",
+    "pos": [
+     -18.4,
+     31.05,
+     16.1
+    ]
+   },
+   {
+    "name": "rear_l2",
+    "pos": [
+     18.4,
+     31.05,
+     39.1
+    ]
+   },
+   {
+    "name": "rear_r2",
+    "pos": [
+     -18.4,
+     31.05,
+     39.1
+    ]
+   }
+  ],
+  "cargo": [],
+  "pads": [
+   {
+    "name": "mount_roof",
+    "pos": [
+     0.0,
+     52.9,
+     16.1
     ],
-    "cargo": [
-      {
-        "name": "titan_slot_a",
-        "pos": [
-          0,
-          40,
-          -60
-        ],
-        "type": "titan"
-      },
-      {
-        "name": "titan_slot_b",
-        "pos": [
-          0,
-          40,
-          100
-        ],
-        "type": "titan"
-      }
+    "size": 1.438
+   },
+   {
+    "name": "troop_bay_0_0",
+    "pos": [
+     0.0,
+     16.1,
+     16.1
     ],
-    "half_width": 356,
-    "length": [
-      -334,
-      340
+    "size": 1.725
+   },
+   {
+    "name": "troop_bay_0_1",
+    "pos": [
+     0.0,
+     16.1,
+     31.6
     ],
-    "height": 272,
-    "draft": 0,
-    "rgb": [
-      108,
-      116,
-      122
+    "size": 1.725
+   },
+   {
+    "name": "troop_bay_0_2",
+    "pos": [
+     0.0,
+     16.1,
+     47.2
     ],
-    "clips": {
-      "idle": "idle",
-      "move": "taxi",
-      "open": "ramp_open",
-      "sling": null,
-      "beacon": null,
-      "radar": null
-    },
-    "speed": 0.6000000000000001
-  }
+    "size": 1.725
+   }
+  ],
+  "half_width": 30.6,
+  "length": [
+   -66.0,
+   66.2
+  ],
+  "height": 92.1,
+  "draft": 0,
+  "rgb": [
+   86,
+   94,
+   66
+  ],
+  "clips": {
+   "idle": "idle",
+   "move": "drive",
+   "open": "ramp_open",
+   "sling": null,
+   "beacon": null,
+   "radar": null
+  },
+  "speed": 0.31000000000000005
+ },
+ {
+  "id": "mrap_4x4",
+  "name": "4x4 Mine-Resistant Patrol Vehicle",
+  "tier": 1,
+  "kind": "ground",
+  "payload": "4 crew; 1 light SBW gun ring on the roof",
+  "plane": false,
+  "seat_capacity": 4,
+  "seats": [
+   {
+    "name": "driver",
+    "pos": [
+     -10.35,
+     37.95,
+     -3.45
+    ]
+   },
+   {
+    "name": "passenger",
+    "pos": [
+     10.35,
+     37.95,
+     -3.45
+    ]
+   },
+   {
+    "name": "rear_left",
+    "pos": [
+     10.35,
+     37.95,
+     19.55
+    ]
+   },
+   {
+    "name": "rear_right",
+    "pos": [
+     -10.35,
+     37.95,
+     19.55
+    ]
+   }
+  ],
+  "cargo": [],
+  "pads": [
+   {
+    "name": "mount_roof",
+    "pos": [
+     0.0,
+     64.4,
+     13.8
+    ],
+    "size": 1.438
+   },
+   {
+    "name": "roof_deck_0_0",
+    "pos": [
+     0.0,
+     64.4,
+     -1.1
+    ],
+    "size": 2.444
+   },
+   {
+    "name": "roof_deck_0_1",
+    "pos": [
+     0.0,
+     64.4,
+     28.8
+    ],
+    "size": 2.444
+   }
+  ],
+  "half_width": 29.0,
+  "length": [
+   -75.2,
+   60.3
+  ],
+  "height": 103.6,
+  "draft": 0,
+  "rgb": [
+   98,
+   104,
+   84
+  ],
+  "clips": {
+   "idle": "idle",
+   "move": "drive",
+   "open": null,
+   "sling": null,
+   "beacon": null,
+   "radar": null
+  },
+  "speed": 0.34
+ },
+ {
+  "id": "mi24_hind",
+  "name": "Mil Mi-24 Hind Assault Gunship",
+  "tier": 2,
+  "kind": "air",
+  "payload": "pilot + weapons officer in tandem cockpits, 4 troops in the cabin",
+  "plane": false,
+  "seat_capacity": 6,
+  "seats": [
+   {
+    "name": "pilot",
+    "pos": [
+     0,
+     34,
+     -68
+    ]
+   },
+   {
+    "name": "gunner",
+    "pos": [
+     0,
+     24,
+     -94
+    ]
+   },
+   {
+    "name": "pax_a",
+    "pos": [
+     6,
+     18,
+     -40
+    ]
+   },
+   {
+    "name": "pax_b",
+    "pos": [
+     -6,
+     18,
+     -40
+    ]
+   },
+   {
+    "name": "pax_c",
+    "pos": [
+     6,
+     18,
+     -8
+    ]
+   },
+   {
+    "name": "pax_d",
+    "pos": [
+     -6,
+     18,
+     -8
+    ]
+   }
+  ],
+  "cargo": [],
+  "pads": [
+   {
+    "name": "cabin_deck_0_0",
+    "pos": [
+     0.0,
+     10,
+     -44.0
+    ],
+    "size": 1.5
+   },
+   {
+    "name": "cabin_deck_0_1",
+    "pos": [
+     0.0,
+     10,
+     -27.3
+    ],
+    "size": 1.5
+   },
+   {
+    "name": "cabin_deck_0_2",
+    "pos": [
+     0.0,
+     10,
+     -10.7
+    ],
+    "size": 1.5
+   },
+   {
+    "name": "cabin_deck_0_3",
+    "pos": [
+     0.0,
+     10,
+     6.0
+    ],
+    "size": 1.5
+   }
+  ],
+  "half_width": 138,
+  "length": [
+   -140,
+   164.0
+  ],
+  "height": 116.3,
+  "draft": 0,
+  "rgb": [
+   98,
+   106,
+   74
+  ],
+  "clips": {
+   "idle": "idle",
+   "move": "fly",
+   "open": null,
+   "sling": null,
+   "beacon": null,
+   "radar": null
+  },
+  "speed": 0.75
+ },
+ {
+  "id": "jas39_gripen",
+  "name": "JAS 39 Gripen Multirole Fighter",
+  "tier": 1,
+  "kind": "air",
+  "payload": "pilot only (single-seat fighter; stores are decorative)",
+  "plane": true,
+  "seat_capacity": 1,
+  "seats": [
+   {
+    "name": "pilot",
+    "pos": [
+     0,
+     36,
+     -60
+    ]
+   }
+  ],
+  "cargo": [],
+  "pads": [],
+  "half_width": 74.5,
+  "length": [
+   -116.4,
+   121
+  ],
+  "height": 93.0,
+  "draft": 0,
+  "rgb": [
+   112,
+   118,
+   126
+  ],
+  "clips": {
+   "idle": "idle",
+   "move": "fly",
+   "open": null,
+   "sling": null,
+   "beacon": null,
+   "radar": null
+  },
+  "speed": 0.9
+ },
+ {
+  "id": "lpd_assault",
+  "name": "LPD Amphibious Assault Ship",
+  "tier": 3,
+  "kind": "ship",
+  "payload": "well deck dock for 3+ Titans / 8 Exoframes (stern gate opens to a ramp); flight deck for 2 helicopters (Mi-26 fits)",
+  "plane": false,
+  "seat_capacity": 10,
+  "seats": [
+   {
+    "name": "helm",
+    "pos": [
+     13.0,
+     161.2,
+     -31.2
+    ]
+   },
+   {
+    "name": "co_helm",
+    "pos": [
+     -13.0,
+     161.2,
+     -31.2
+    ]
+   },
+   {
+    "name": "captain",
+    "pos": [
+     0.0,
+     161.2,
+     -13.0
+    ]
+   }
+  ],
+  "cargo": [],
+  "pads": [
+   {
+    "name": "mount_bow",
+    "pos": [
+     0.0,
+     68.9,
+     -247.0
+    ],
+    "size": 4.55
+   },
+   {
+    "name": "mount_island",
+    "pos": [
+     0.0,
+     208.0,
+     -41.6
+    ],
+    "size": 1.625
+   },
+   {
+    "name": "mount_aft_l",
+    "pos": [
+     36.4,
+     161.2,
+     340.6
+    ],
+    "size": 1.625
+   },
+   {
+    "name": "mount_aft_r",
+    "pos": [
+     -36.4,
+     161.2,
+     340.6
+    ],
+    "size": 1.625
+   },
+   {
+    "name": "foredeck_0_0",
+    "pos": [
+     0.0,
+     67.6,
+     -280.8
+    ],
+    "size": 3.9
+   },
+   {
+    "name": "foredeck_0_1",
+    "pos": [
+     0.0,
+     67.6,
+     -236.6
+    ],
+    "size": 3.9
+   },
+   {
+    "name": "foredeck_0_2",
+    "pos": [
+     0.0,
+     67.6,
+     -192.4
+    ],
+    "size": 3.9
+   },
+   {
+    "name": "foredeck_0_3",
+    "pos": [
+     0.0,
+     67.6,
+     -148.2
+    ],
+    "size": 3.9
+   },
+   {
+    "name": "island_walkway_l_0_0",
+    "pos": [
+     50.0,
+     67.6,
+     -53.9
+    ],
+    "size": 1.706
+   },
+   {
+    "name": "island_walkway_l_0_1",
+    "pos": [
+     50.0,
+     67.6,
+     -31.8
+    ],
+    "size": 1.706
+   },
+   {
+    "name": "island_walkway_l_0_2",
+    "pos": [
+     50.0,
+     67.6,
+     -9.8
+    ],
+    "size": 1.706
+   },
+   {
+    "name": "island_walkway_l_0_3",
+    "pos": [
+     50.0,
+     67.6,
+     12.3
+    ],
+    "size": 1.706
+   },
+   {
+    "name": "island_walkway_r_0_0",
+    "pos": [
+     -50.0,
+     67.6,
+     -53.9
+    ],
+    "size": 1.706
+   },
+   {
+    "name": "island_walkway_r_0_1",
+    "pos": [
+     -50.0,
+     67.6,
+     -31.8
+    ],
+    "size": 1.706
+   },
+   {
+    "name": "island_walkway_r_0_2",
+    "pos": [
+     -50.0,
+     67.6,
+     -9.8
+    ],
+    "size": 1.706
+   },
+   {
+    "name": "island_walkway_r_0_3",
+    "pos": [
+     -50.0,
+     67.6,
+     12.3
+    ],
+    "size": 1.706
+   },
+   {
+    "name": "tier1_floor_0_0",
+    "pos": [
+     0.0,
+     67.6,
+     -32.5
+    ],
+    "size": 4.225
+   },
+   {
+    "name": "tier1_floor_0_1",
+    "pos": [
+     0.0,
+     67.6,
+     -14.3
+    ],
+    "size": 4.225
+   },
+   {
+    "name": "tier2_floor_0_0",
+    "pos": [
+     0.0,
+     114.4,
+     -29.9
+    ],
+    "size": 3.9
+   },
+   {
+    "name": "tier2_floor_0_1",
+    "pos": [
+     0.0,
+     114.4,
+     -16.9
+    ],
+    "size": 3.9
+   },
+   {
+    "name": "bridge_floor_0_0",
+    "pos": [
+     0.0,
+     161.2,
+     -27.3
+    ],
+    "size": 3.575
+   },
+   {
+    "name": "bridge_floor_0_1",
+    "pos": [
+     0.0,
+     161.2,
+     -19.5
+    ],
+    "size": 3.575
+   },
+   {
+    "name": "flight_deck_0_0",
+    "pos": [
+     -4.0,
+     161.2,
+     74.0
+    ],
+    "size": 6.0
+   },
+   {
+    "name": "flight_deck_0_1",
+    "pos": [
+     -4.0,
+     161.2,
+     153.8
+    ],
+    "size": 6.0
+   },
+   {
+    "name": "flight_deck_0_2",
+    "pos": [
+     -4.0,
+     161.2,
+     233.6
+    ],
+    "size": 6.0
+   },
+   {
+    "name": "flight_deck_0_3",
+    "pos": [
+     -4.0,
+     161.2,
+     313.4
+    ],
+    "size": 6.0
+   },
+   {
+    "name": "flight_deck_1_0",
+    "pos": [
+     4.0,
+     161.2,
+     74.0
+    ],
+    "size": 6.0
+   },
+   {
+    "name": "flight_deck_1_1",
+    "pos": [
+     4.0,
+     161.2,
+     153.8
+    ],
+    "size": 6.0
+   },
+   {
+    "name": "flight_deck_1_2",
+    "pos": [
+     4.0,
+     161.2,
+     233.6
+    ],
+    "size": 6.0
+   },
+   {
+    "name": "flight_deck_1_3",
+    "pos": [
+     4.0,
+     161.2,
+     313.4
+    ],
+    "size": 6.0
+   },
+   {
+    "name": "well_floor_0_0",
+    "pos": [
+     0.0,
+     26.0,
+     72.8
+    ],
+    "size": 5.525
+   },
+   {
+    "name": "well_floor_0_1",
+    "pos": [
+     0.0,
+     26.0,
+     154.3
+    ],
+    "size": 5.525
+   },
+   {
+    "name": "well_floor_0_2",
+    "pos": [
+     0.0,
+     26.0,
+     235.7
+    ],
+    "size": 5.525
+   },
+   {
+    "name": "well_floor_0_3",
+    "pos": [
+     0.0,
+     26.0,
+     317.2
+    ],
+    "size": 5.525
+   },
+   {
+    "name": "lower_deck_0_0",
+    "pos": [
+     0.0,
+     10.4,
+     -215.8
+    ],
+    "size": 4.875
+   },
+   {
+    "name": "lower_deck_0_1",
+    "pos": [
+     0.0,
+     10.4,
+     -148.2
+    ],
+    "size": 4.875
+   },
+   {
+    "name": "lower_deck_0_2",
+    "pos": [
+     0.0,
+     10.4,
+     -80.6
+    ],
+    "size": 4.875
+   },
+   {
+    "name": "lower_deck_0_3",
+    "pos": [
+     0.0,
+     10.4,
+     -13.0
+    ],
+    "size": 4.875
+   }
+  ],
+  "half_width": 67.6,
+  "length": [
+   -364.0,
+   370.6
+  ],
+  "height": 296.9,
+  "draft": 29,
+  "rgb": [
+   118,
+   124,
+   130
+  ],
+  "clips": {
+   "idle": "idle",
+   "move": null,
+   "open": "gate_open",
+   "sling": null,
+   "beacon": null,
+   "radar": "radar_spin"
+  },
+  "speed": 0.24
+ },
+ {
+  "id": "transport_sub",
+  "name": "Transport Submarine",
+  "tier": 2,
+  "kind": "ship",
+  "payload": "2 Exoframes in the stores bay (kneeling); 1 light SBW gun ring on the casing",
+  "plane": false,
+  "seat_capacity": 14,
+  "seats": [
+   {
+    "name": "helm",
+    "pos": [
+     0.0,
+     20.8,
+     39.0
+    ]
+   },
+   {
+    "name": "co_helm",
+    "pos": [
+     20.8,
+     20.8,
+     39.0
+    ]
+   },
+   {
+    "name": "captain",
+    "pos": [
+     -20.8,
+     20.8,
+     39.0
+    ]
+   }
+  ],
+  "cargo": [
+   {
+    "name": "exo_a",
+    "pos": [
+     0.0,
+     20.8,
+     117.0
+    ],
+    "type": "exo"
+   },
+   {
+    "name": "exo_b",
+    "pos": [
+     0.0,
+     20.8,
+     182.0
+    ],
+    "type": "exo"
+   }
+  ],
+  "pads": [
+   {
+    "name": "mount_deck",
+    "pos": [
+     0.0,
+     117.78,
+     -169.0
+    ],
+    "size": 1.625
+   },
+   {
+    "name": "interior_floor_0_0",
+    "pos": [
+     0.0,
+     20.8,
+     -180.7
+    ],
+    "size": 5.037
+   },
+   {
+    "name": "interior_floor_0_1",
+    "pos": [
+     0.0,
+     20.8,
+     -108.4
+    ],
+    "size": 5.037
+   },
+   {
+    "name": "interior_floor_0_2",
+    "pos": [
+     0.0,
+     20.8,
+     -36.1
+    ],
+    "size": 5.037
+   },
+   {
+    "name": "interior_floor_0_3",
+    "pos": [
+     0.0,
+     20.8,
+     36.1
+    ],
+    "size": 5.037
+   },
+   {
+    "name": "interior_floor_0_4",
+    "pos": [
+     0.0,
+     20.8,
+     108.4
+    ],
+    "size": 5.037
+   },
+   {
+    "name": "interior_floor_0_5",
+    "pos": [
+     0.0,
+     20.8,
+     180.7
+    ],
+    "size": 5.037
+   },
+   {
+    "name": "casing_deck_fore_0_0",
+    "pos": [
+     0.0,
+     117.78,
+     -210.6
+    ],
+    "size": 1.3
+   },
+   {
+    "name": "casing_deck_fore_0_1",
+    "pos": [
+     0.0,
+     117.78,
+     -189.8
+    ],
+    "size": 1.3
+   },
+   {
+    "name": "casing_deck_fore_0_2",
+    "pos": [
+     0.0,
+     117.78,
+     -169.0
+    ],
+    "size": 1.3
+   },
+   {
+    "name": "casing_deck_fore_0_3",
+    "pos": [
+     0.0,
+     117.78,
+     -148.2
+    ],
+    "size": 1.3
+   },
+   {
+    "name": "casing_deck_fore_0_4",
+    "pos": [
+     0.0,
+     117.78,
+     -127.4
+    ],
+    "size": 1.3
+   },
+   {
+    "name": "casing_deck_fore_0_5",
+    "pos": [
+     0.0,
+     117.78,
+     -106.6
+    ],
+    "size": 1.3
+   },
+   {
+    "name": "casing_deck_fore_0_6",
+    "pos": [
+     0.0,
+     117.78,
+     -85.8
+    ],
+    "size": 1.3
+   }
+  ],
+  "half_width": 70.2,
+  "length": [
+   -338.0,
+   351.0
+  ],
+  "height": 224.9,
+  "draft": 78,
+  "rgb": [
+   52,
+   60,
+   70
+  ],
+  "clips": {
+   "idle": "idle",
+   "move": "swim",
+   "open": null,
+   "sling": null,
+   "beacon": null,
+   "radar": null
+  },
+  "speed": 0.32999999999999996
+ },
+ {
+  "id": "c17_airlifter",
+  "name": "C-17 Style Strategic Airlifter",
+  "tier": 3,
+  "kind": "air",
+  "payload": "2 Titans (standing) or up to 4 Exoframes on the cargo deck; 24 jump seats",
+  "plane": true,
+  "seat_capacity": 27,
+  "seats": [
+   {
+    "name": "pilot",
+    "pos": [
+     -14.4,
+     67.68,
+     -355.2
+    ]
+   },
+   {
+    "name": "copilot",
+    "pos": [
+     14.4,
+     67.68,
+     -355.2
+    ]
+   },
+   {
+    "name": "loadmaster",
+    "pos": [
+     0.0,
+     48.0,
+     -240.0
+    ]
+   }
+  ],
+  "cargo": [
+   {
+    "name": "titan_slot_a",
+    "pos": [
+     0.0,
+     48.0,
+     -72.0
+    ],
+    "type": "titan"
+   },
+   {
+    "name": "titan_slot_b",
+    "pos": [
+     0.0,
+     48.0,
+     120.0
+    ],
+    "type": "titan"
+   }
+  ],
+  "pads": [
+   {
+    "name": "flight_deck_0_0",
+    "pos": [
+     0.0,
+     48.0,
+     -364.8
+    ],
+    "size": 3.6
+   },
+   {
+    "name": "flight_deck_0_1",
+    "pos": [
+     0.0,
+     48.0,
+     -331.2
+    ],
+    "size": 3.6
+   },
+   {
+    "name": "crew_rest_0_0",
+    "pos": [
+     -4.8,
+     48.0,
+     -264.0
+    ],
+    "size": 4.2
+   },
+   {
+    "name": "crew_rest_1_0",
+    "pos": [
+     4.8,
+     48.0,
+     -264.0
+    ],
+    "size": 4.2
+   },
+   {
+    "name": "cargo_deck_0_0",
+    "pos": [
+     0.0,
+     48.0,
+     -177.6
+    ],
+    "size": 6.0
+   },
+   {
+    "name": "cargo_deck_0_1",
+    "pos": [
+     0.0,
+     48.0,
+     -86.9
+    ],
+    "size": 6.0
+   },
+   {
+    "name": "cargo_deck_0_2",
+    "pos": [
+     0.0,
+     48.0,
+     3.8
+    ],
+    "size": 6.0
+   },
+   {
+    "name": "cargo_deck_0_3",
+    "pos": [
+     0.0,
+     48.0,
+     94.6
+    ],
+    "size": 6.0
+   },
+   {
+    "name": "cargo_deck_0_4",
+    "pos": [
+     0.0,
+     48.0,
+     185.3
+    ],
+    "size": 6.0
+   },
+   {
+    "name": "cargo_deck_0_5",
+    "pos": [
+     0.0,
+     48.0,
+     276.0
+    ],
+    "size": 6.0
+   }
+  ],
+  "half_width": 427.2,
+  "length": [
+   -400.8,
+   408.0
+  ],
+  "height": 326.4,
+  "draft": 0,
+  "rgb": [
+   108,
+   116,
+   122
+  ],
+  "clips": {
+   "idle": "idle",
+   "move": "taxi",
+   "open": "ramp_open",
+   "sling": null,
+   "beacon": null,
+   "radar": null
+  },
+  "speed": 0.6000000000000001
+ }
 ]

@@ -37,7 +37,7 @@ public class FleetModel extends GeoModel<FleetVehicleEntity> {
 
         // 1. Dynamic Hull Tilt (pitch & roll from acceleration, waves, and aerodynamic banking)
         float roll = vehicle.getHullRoll();
-        float pitch = vehicle.getHullPitch();
+        float pitch = -vehicle.getHullPitch(); // entity: +pitch = nose down; GeckoLib rotX + = nose up (nose is -Z)
         getBone("body").ifPresent(b -> {
             b.setRotZ(roll);
             b.setRotX(pitch);
@@ -51,10 +51,18 @@ public class FleetModel extends GeoModel<FleetVehicleEntity> {
             b.setRotX(pitch);
         });
 
+        // Hide non-functional turret on Humvee per user request
+        if ("humvee_m1165".equals(vehicle.spec.id)) {
+            getBone("turret").ifPresent(b -> {
+                b.setHidden(true);
+                b.setChildrenHidden(true);
+            });
+        }
+
         // 2. Ground vehicles: Steering wheels and rolling wheels
         if (vehicle.spec.isGround()) {
             float maxSteerRad = (float) Math.toRadians(34.0D);
-            float steerAngle = -vehicle.steer * maxSteerRad; // Negative Y turns left in GeckoLib
+            float steerAngle = vehicle.steer * maxSteerRad;
             if (steerAngle == 0.0F && Math.abs(vehicle.visSpeed) > 0.02F) {
                 float wheelbase = vehicle.spec.id.contains("technical") ? 3.2F : (vehicle.spec.id.contains("humvee") ? 3.6F : 5.8F);
                 steerAngle = -Mth.clamp((float) Math.atan(vehicle.visYawRate * Mth.DEG_TO_RAD * wheelbase / vehicle.visSpeed), -maxSteerRad, maxSteerRad);

@@ -336,15 +336,16 @@ public abstract class BaseTransportVehicleEntity extends PathfinderMob implement
         }
 
         // 2. Repair Vehicle Hull
-        if (held.is(Items.IRON_INGOT) || held.is(Items.IRON_BLOCK)) {
+        if (held.is(Items.IRON_INGOT) || held.is(Items.IRON_BLOCK) || held.is(Items.NETHERITE_INGOT)) {
             if (this.getHealth() < this.getMaxHealth() || getPropulsionDamage() > 0.0F) {
                 if (!this.level().isClientSide) {
-                    float healAmount = held.is(Items.IRON_BLOCK) ? 250.0F : 35.0F;
+                    float healAmount = held.is(Items.NETHERITE_INGOT) ? 2000.0F : (held.is(Items.IRON_BLOCK) ? 500.0F : 50.0F);
+                    float repairPropulsion = held.is(Items.NETHERITE_INGOT) ? 1.0F : (held.is(Items.IRON_BLOCK) ? 0.60F : 0.15F);
                     this.heal(healAmount);
-                    setPropulsionDamage(getPropulsionDamage() - (held.is(Items.IRON_BLOCK) ? 1.0F : 0.15F));
+                    setPropulsionDamage(Math.max(0.0F, getPropulsionDamage() - repairPropulsion));
                     if (!player.getAbilities().instabuild) held.shrink(1);
                     this.level().playSound(null, this.blockPosition(), SoundEvents.ANVIL_USE, SoundSource.PLAYERS, 1.0F, 1.2F);
-                    player.sendSystemMessage(Component.literal("§a[MAINTENANCE] Transport hull repaired: " + (int) this.getHealth() + " / " + (int) this.getMaxHealth() + " HP"));
+                    player.displayClientMessage(Component.literal("§a[MAINTENANCE] Transport hull repaired: " + (int) this.getHealth() + " / " + (int) this.getMaxHealth() + " HP"), true);
                 }
                 return InteractionResult.sidedSuccess(this.level().isClientSide);
             }
@@ -374,6 +375,11 @@ public abstract class BaseTransportVehicleEntity extends PathfinderMob implement
     }
 
     private boolean collidersSpawned = false;
+    protected final List<DeckColliderEntity> deckColliders = new java.util.ArrayList<>();
+
+    public List<DeckColliderEntity> getDeckColliders() {
+        return deckColliders;
+    }
 
     /** Ships and hovercraft override this to lay walkable deck tiles (see DeckColliderEntity); whatever stands on them rides along. */
     protected void spawnDeckColliders() {
@@ -460,6 +466,8 @@ public abstract class BaseTransportVehicleEntity extends PathfinderMob implement
         if (this.hasCargo() != hasTitan && !this.level().isClientSide) {
             setHasCargo(hasTitan);
         }
+
+        tickAboardEntities();
 
         if (!this.level().isClientSide) {
             updateLampsBlockLight();
@@ -764,17 +772,51 @@ public abstract class BaseTransportVehicleEntity extends PathfinderMob implement
         }
     }
 
+    public static boolean isBulletOrProjectile(DamageSource src) {
+        if (src.is(net.minecraft.tags.DamageTypeTags.IS_PROJECTILE)) {
+            return true;
+        }
+        String msgId = src.getMsgId();
+        if (msgId != null) {
+            String lower = msgId.toLowerCase(java.util.Locale.ROOT);
+            if (lower.contains("bullet") || lower.contains("gun") || lower.contains("tacz")
+                    || lower.contains("shot") || lower.contains("firearm") || lower.contains("ammo")
+                    || lower.contains("projectile")) {
+                return true;
+            }
+        }
+        Entity direct = src.getDirectEntity();
+        if (direct != null) {
+            if (direct instanceof net.minecraft.world.entity.projectile.Projectile) {
+                return true;
+            }
+            String className = direct.getClass().getName().toLowerCase(java.util.Locale.ROOT);
+            if (className.contains("bullet") || className.contains("projectile")
+                    || className.contains("ammo") || className.contains("kinetic")
+                    || className.contains("tacz") || className.contains("shot")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     @Override
     public boolean hurt(DamageSource source, float amount) {
+        float modifiedAmount = amount;
+        if (isBulletOrProjectile(source)) {
+            // Military ballistic armor: 85-97% damage reduction against TACZ bullets & projectiles
+            float mult = (this instanceof com.titancombat.entity.transport.BaseShipEntity) ? 0.03F : (isAircraft() ? 0.15F : 0.10F);
+            modifiedAmount *= mult;
+        }
         // Vehicle acts as heavy armor for the mounted Titan; absorbs damage
-        boolean hurt = super.hurt(source, amount);
+        boolean hurt = super.hurt(source, modifiedAmount);
         if (hurt && !this.level().isClientSide && !source.is(net.minecraft.tags.DamageTypeTags.IS_FALL)) {
             Vec3 hitPos = source.getSourcePosition();
             float share;
             if (source.is(net.minecraft.tags.DamageTypeTags.IS_EXPLOSION)) {
-                share = amount / (this.getMaxHealth() * 0.35F); // blasts shred rotors and tyres wherever they land
+                share = modifiedAmount / (this.getMaxHealth() * 0.35F); // blasts shred rotors and tyres wherever they land
             } else if (hitPos != null && isPropulsionHit(hitPos)) {
-                share = amount / (this.getMaxHealth() * 0.2F);
+                share = modifiedAmount / (this.getMaxHealth() * 0.2F);
             } else {
                 share = 0.0F;
             }
@@ -993,15 +1035,168 @@ public abstract class BaseTransportVehicleEntity extends PathfinderMob implement
         }
     }
 
+    private final java.util.Map<java.util.UUID, Vec3> anchoredEntities = new java.util.HashMap<>();
+    private final java.util.Set<java.util.UUID> noGravityEntities = new java.util.HashSet<>();
+    private final java.util.Map<java.util.UUID, Entity> knownAboardEntities = new java.util.HashMap<>();
+
+    public boolean isAnchored(java.util.UUID uuid) {
+        return anchoredEntities.containsKey(uuid);
+    }
+
+    public static boolean isWeaponOrVehicle(Entity e) {
+        if (e == null) return false;
+        var key = net.minecraftforge.registries.ForgeRegistries.ENTITY_TYPES.getKey(e.getType());
+        String id = key != null ? key.toString().toLowerCase(java.util.Locale.ROOT) : "";
+        String cls = e.getClass().getSimpleName().toLowerCase(java.util.Locale.ROOT);
+        return id.contains("titan") || id.contains("mech") || id.contains("heli")
+                || id.contains("aircraft") || id.contains("plane") || id.contains("vehicle")
+                || id.contains("sbw") || id.contains("turret") || id.contains("cannon")
+                || cls.contains("titan") || cls.contains("mech") || cls.contains("heli")
+                || cls.contains("vehicle") || cls.contains("turret") || cls.contains("cannon");
+    }
+
+    public static boolean isFixedWeapon(Entity e) {
+        if (e == null) return false;
+        var key = net.minecraftforge.registries.ForgeRegistries.ENTITY_TYPES.getKey(e.getType());
+        String id = key != null ? key.toString().toLowerCase(java.util.Locale.ROOT) : "";
+        String cls = e.getClass().getSimpleName().toLowerCase(java.util.Locale.ROOT);
+        return id.contains("sbw") || id.contains("turret") || id.contains("cannon")
+                || id.contains("artillery") || id.contains("mortar") || id.contains("howitzer")
+                || cls.contains("turret") || cls.contains("cannon") || cls.contains("artillery")
+                || cls.contains("mortar") || cls.contains("howitzer");
+    }
+
+    /**
+     * Ticks unpiloted vehicles, titans, mechs, and aircraft parked on deck or inside hull.
+     * Physically anchors them to their local coordinates to eliminate wobbling, jittering, or sliding to the center.
+     */
+    protected void tickAboardEntities() {
+        var col = com.titancombat.entity.transport.collision.VehicleCollisionManager.getCollision(getVehicleTypeId());
+        if (col.getStaticBoxes().isEmpty()) return;
+
+        net.minecraft.world.phys.AABB searchBox = this.getBoundingBox().inflate(8.0D, 6.0D, 8.0D);
+        java.util.List<Entity> list = this.level().getEntitiesOfClass(Entity.class, searchBox,
+                e -> e != this && e.isAlive() && !this.hasPassenger(e) && !e.isPassenger()
+                        && !(e instanceof DeckColliderEntity) && !(e instanceof Player));
+
+        float turnDelta = this.yawDelta != 0.0F ? this.yawDelta : Mth.wrapDegrees(this.getYRot() - this.yRotO);
+        java.util.Set<java.util.UUID> currentUuids = new java.util.HashSet<>();
+
+        for (Entity e : list) {
+            Entity pilot = e.getControllingPassenger();
+            if (pilot == null && !e.getPassengers().isEmpty()) {
+                for (Entity rider : e.getPassengers()) {
+                    if (rider instanceof Player) { pilot = rider; break; }
+                }
+            }
+            boolean isWeapon = isFixedWeapon(e);
+            if (!isWeapon && pilot instanceof Player p && (!level().isClientSide || !p.isLocalPlayer())) {
+                continue;
+            }
+
+            Vec3 local = worldToLocal(e.position());
+            Double groundY = col.standY(local.x, local.z, local.y);
+            boolean inside = isInsideInterior(e.position());
+            boolean onDeck = groundY != null && Math.abs(local.y - groundY) <= 1.8D;
+
+            if (isWeapon || isWeaponOrVehicle(e) || (pilot == null && (onDeck || inside))) {
+                java.util.UUID id = e.getUUID();
+                currentUuids.add(id);
+                knownAboardEntities.put(id, e);
+
+                boolean isNew = !anchoredEntities.containsKey(id);
+                Vec3 targetLocal = anchoredEntities.get(id);
+                if (targetLocal == null || (groundY != null && Math.abs(targetLocal.y - groundY) > 0.5D)) {
+                    double anchorY = groundY != null ? groundY : local.y;
+                    targetLocal = new Vec3(local.x, anchorY, local.z);
+                    anchoredEntities.put(id, targetLocal);
+                }
+
+                Vec3 world = localToWorld(targetLocal);
+                double oldX = isNew || e.distanceToSqr(world) > 16.0D ? world.x : e.getX();
+                double oldY = isNew || e.distanceToSqr(world) > 16.0D ? world.y : e.getY();
+                double oldZ = isNew || e.distanceToSqr(world) > 16.0D ? world.z : e.getZ();
+
+                e.setPos(world.x, world.y, world.z);
+                e.xo = e.xOld = oldX;
+                e.yo = e.yOld = oldY;
+                e.zo = e.zOld = oldZ;
+
+                if (Math.abs(turnDelta) > 0.001F) {
+                    float oldYaw = e.getYRot();
+                    e.setYRot(oldYaw + turnDelta);
+                    e.yRotO = oldYaw;
+                    if (e instanceof LivingEntity living) {
+                        float oldHead = living.getYHeadRot();
+                        living.setYHeadRot(oldHead + turnDelta);
+                        living.yHeadRotO = oldHead;
+                        float oldBody = living.yBodyRot;
+                        living.setYBodyRot(oldBody + turnDelta);
+                        living.yBodyRotO = oldBody;
+                    }
+                }
+
+                e.setDeltaMovement(Vec3.ZERO);
+                e.fallDistance = 0.0F;
+                e.setOnGround(true);
+                e.hasImpulse = false;
+                if (!e.isNoGravity()) {
+                    e.setNoGravity(true);
+                    noGravityEntities.add(id);
+                }
+            }
+        }
+
+        // Restore gravity for entities that left or were removed
+        for (java.util.UUID unanchoredId : new java.util.ArrayList<>(noGravityEntities)) {
+            if (!currentUuids.contains(unanchoredId)) {
+                noGravityEntities.remove(unanchoredId);
+                Entity old = knownAboardEntities.remove(unanchoredId);
+                if (old != null && old.isAlive()) {
+                    old.setNoGravity(false);
+                }
+            }
+        }
+
+        anchoredEntities.keySet().removeIf(id -> !currentUuids.contains(id));
+        knownAboardEntities.keySet().removeIf(id -> !currentUuids.contains(id));
+    }
+
     @Override
     public void remove(RemovalReason reason) {
         super.remove(reason);
+        for (DeckColliderEntity c : deckColliders) {
+            c.discard();
+        }
+        deckColliders.clear();
+        for (java.util.UUID id : noGravityEntities) {
+            Entity old = knownAboardEntities.get(id);
+            if (old != null && old.isAlive()) {
+                old.setNoGravity(false);
+            }
+        }
+        noGravityEntities.clear();
+        knownAboardEntities.clear();
+        anchoredEntities.clear();
         cleanupLightBlocks();
     }
 
     @Override
     public void onRemovedFromWorld() {
         super.onRemovedFromWorld();
+        for (DeckColliderEntity c : deckColliders) {
+            c.discard();
+        }
+        deckColliders.clear();
+        for (java.util.UUID id : noGravityEntities) {
+            Entity old = knownAboardEntities.get(id);
+            if (old != null && old.isAlive()) {
+                old.setNoGravity(false);
+            }
+        }
+        noGravityEntities.clear();
+        knownAboardEntities.clear();
+        anchoredEntities.clear();
         cleanupLightBlocks();
     }
 

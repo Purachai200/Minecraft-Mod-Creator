@@ -1,0 +1,61 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.jas39_gripen.idle": {
+   "loop": true,
+   "bones": {}
+  },
+  "animation.jas39_gripen.fly": {
+   "loop": true,
+   "bones": {}
+  },
+  "animation.jas39_gripen.taxi": {
+   "loop": true,
+   "animation_length": 0.4,
+   "bones": {
+    "wheel_nose": {
+     "rotation": {
+      "0.0": [
+       0,
+       0,
+       0
+      ],
+      "0.4": [
+       360,
+       0,
+       0
+      ]
+     }
+    },
+    "wheel_l": {
+     "rotation": {
+      "0.0": [
+       0,
+       0,
+       0
+      ],
+      "0.4": [
+       360,
+       0,
+       0
+      ]
+     }
+    },
+    "wheel_r": {
+     "rotation": {
+      "0.0": [
+       0,
+       0,
+       0
+      ],
+      "0.4": [
+       360,
+       0,
+       0
+      ]
+     }
+    }
+   }
+  }
+ }
+}

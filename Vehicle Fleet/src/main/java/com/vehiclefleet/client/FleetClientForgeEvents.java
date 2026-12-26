@@ -8,6 +8,12 @@ import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.client.event.InputEvent;
 import net.minecraftforge.client.event.ViewportEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -48,6 +54,33 @@ public final class FleetClientForgeEvents {
         while (FleetKeys.RELEASE.consumeClick()) FleetNet.CHANNEL.sendToServer(new FleetNet.Action(FleetNet.ACT_RELEASE));
         while (FleetKeys.HORN.consumeClick()) FleetNet.CHANNEL.sendToServer(new FleetNet.Action(FleetNet.ACT_HORN));
         if (!mc.isPaused()) AboardHandler.tick(mc, p);
+    }
+
+    /** Right click with a block places it in the vehicle's own grid; left click on such a block removes it. */
+    @SubscribeEvent
+    public static void onClick(InputEvent.InteractionKeyMappingTriggered e) {
+        if (!e.isUseItem() && !e.isAttack()) return;
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer p = mc.player;
+        if (p == null || mc.level == null || p.isPassenger() || mc.screen != null) return;
+        boolean place = e.isUseItem();
+        if (place && !(p.getItemInHand(e.getHand()).getItem() instanceof BlockItem bi && !(bi.getBlock() instanceof EntityBlock))) return;
+
+        Vec3 eye = p.getEyePosition(), look = p.getViewVector(1.0F);
+        FleetVehicleEntity best = null;
+        FleetVehicleEntity.Pick pick = null;
+        for (Entity en : mc.level.entitiesForRendering()) {
+            if (!(en instanceof FleetVehicleEntity v) || !v.nearHull(eye, 8.0D)) continue;
+            FleetVehicleEntity.Pick pk = v.pick(eye, look, 5.5D);
+            if (pk != null && (pick == null || pk.dist() < pick.dist())) { best = v; pick = pk; }
+        }
+        if (pick == null || (!place && !pick.block())) return;
+        if (mc.hitResult != null && mc.hitResult.getType() == HitResult.Type.BLOCK && mc.hitResult.getLocation().distanceTo(eye) < pick.dist() - 0.1D) return;
+
+        if (place) FleetNet.CHANNEL.sendToServer(new FleetNet.ShipBlock(best.getId(), pick.px(), pick.py(), pick.pz(), true));
+        else FleetNet.CHANNEL.sendToServer(new FleetNet.ShipBlock(best.getId(), pick.x(), pick.y(), pick.z(), false));
+        e.setSwingHand(true);
+        e.setCanceled(true);
     }
 
     @SubscribeEvent
