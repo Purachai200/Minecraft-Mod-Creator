@@ -72,6 +72,10 @@ public class ClientSetup {
         event.registerEntityRenderer(ModEntities.C130_HERCULES.get(), TransportVehicleRenderer::new);
         event.registerEntityRenderer(ModEntities.REPAIR_TRUCK.get(), TransportVehicleRenderer::new);
         event.registerEntityRenderer(ModEntities.MOBILE_SUIT_TRAILER.get(), TransportVehicleRenderer::new);
+        event.registerEntityRenderer(ModEntities.MI26_HALO.get(), TransportVehicleRenderer::new);
+        event.registerEntityRenderer(ModEntities.MI17_HIP.get(), TransportVehicleRenderer::new);
+        event.registerEntityRenderer(ModEntities.MI24_HIND.get(), TransportVehicleRenderer::new);
+        event.registerEntityRenderer(ModEntities.Z20_EAGLE.get(), TransportVehicleRenderer::new);
     }
 
     @SubscribeEvent
