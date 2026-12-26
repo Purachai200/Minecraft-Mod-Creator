@@ -2170,6 +2170,64 @@ public final class ClientAutoTest {
         return steps.toArray(Step[]::new);
     }
 
+    private static Step[] v180;
+
+    private static Step[] buildV180Steps() {
+        return new Step[] {
+                new Step(20, mc -> serverLevel(mc, (p, level) -> {
+                    level.setDayTime(6000L);
+                    var recipes = level.getRecipeManager().getAllRecipesFor(com.obsolete.recipe.ModRecipeTypes.MECH_ASSEMBLY.get());
+                    if (recipes.size() < 100) {
+                        throw new AssertionError("Expected >=100 mech_assembly recipes, got " + recipes.size());
+                    }
+                    ExoframeEntity exo = ModEntities.EXOFRAME.get().create(level);
+                    if (exo == null) throw new AssertionError("Failed to create ExoframeEntity");
+                    exo.moveTo(p.getX(), p.getY(), p.getZ() + 3.0D, 0.0F, 0.0F);
+                    for (int t = 0; t <= 3; t++) {
+                        exo.setFrameTier(t);
+                        exo.setHealth(exo.getMaxHealth());
+                        if (Math.abs(exo.getMaxHealth() - ExoframeEntity.getTierMaxHealth(t)) > 0.01D) {
+                            throw new AssertionError("Tier " + t + " maxHealth mismatch: " + exo.getMaxHealth());
+                        }
+                        if (Math.abs(exo.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR) - ExoframeEntity.getTierArmor(t)) > 0.01D) {
+                            throw new AssertionError("Tier " + t + " armor mismatch");
+                        }
+                    }
+                    // Downgrade clamp check (Tier 3 260HP -> Tier 0 120HP must clamp health to 120)
+                    exo.setFrameTier(0);
+                    if (exo.getHealth() > 120.01F) {
+                        throw new AssertionError("Downgrade did not clamp health: " + exo.getHealth());
+                    }
+                    exo.setFrameTier(3);
+                    exo.setHealth(exo.getMaxHealth());
+                    loadout(exo, ModItems.EXOFRAME_ASSAULT_RIFLE.get());
+                    level.addFreshEntity(exo);
+                    exoframeId = exo.getId();
+                    p.startRiding(exo, true);
+                    ObsoleteMod.LOGGER.info("[autotest] V180 tier & recipe checks passed (recipes={})", recipes.size());
+                })),
+                new Step(45, mc -> {
+                    mc.options.setCameraType(CameraType.FIRST_PERSON);
+                    if (mc.player != null) mc.player.setXRot(55.0F);
+                    com.obsolete.client.ExoframeClientConfig.FIRST_PERSON_ARMOR_VIEW.set(false);
+                }),
+                new Step(55, mc -> shot(mc, "v180_fp_armor_off")),
+                new Step(60, mc -> {
+                    com.obsolete.client.ExoframeClientConfig.FIRST_PERSON_ARMOR_VIEW.set(true);
+                    if (mc.player != null) mc.player.setXRot(55.0F);
+                }),
+                new Step(70, mc -> shot(mc, "v180_fp_armor_on")),
+                new Step(75, mc -> {
+                    com.obsolete.client.ExoframeClientConfig.FIRST_PERSON_ARMOR_VIEW.set(false);
+                    int clientRecipes = mc.level != null
+                            ? mc.level.getRecipeManager().getAllRecipesFor(com.obsolete.recipe.ModRecipeTypes.MECH_ASSEMBLY.get()).size()
+                            : 0;
+                    ObsoleteMod.LOGGER.info("[autotest] V180_ALL_PASSED clientRecipes={}", clientRecipes);
+                    mc.stop();
+                })
+        };
+    }
+
     private static void loadout(ExoframeEntity exo, net.minecraft.world.item.Item weapon) {
         var inv = exo.getModularInventory();
         inv.setStackInSlot(ExoframeArmorSlot.HEAD.getIndex(), new ItemStack(ModItems.ARMOR_SAND_HEAD.get()));
@@ -2236,6 +2294,8 @@ public final class ClientAutoTest {
             activeSteps = (mobility != null ? mobility : (mobility = buildMobilitySteps()));
         } else if (NAME.equals("gameplay") || NAME.equals("terrain")) {
             activeSteps = (gameplay != null ? gameplay : (gameplay = buildGameplaySteps()));
+        } else if (NAME.equals("v180")) {
+            activeSteps = (v180 != null ? v180 : (v180 = buildV180Steps()));
         } else {
             activeSteps = SHOWCASE;
         }

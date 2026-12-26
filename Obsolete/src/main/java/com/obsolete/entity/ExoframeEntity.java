@@ -291,12 +291,96 @@ public class ExoframeEntity extends PathfinderMob implements GeoEntity, MenuProv
         this.entityData.set(DATA_IS_BOOSTING, boosting);
     }
 
+    public static double getTierMaxHealth(int tier) {
+        return switch (Math.max(0, Math.min(3, tier))) {
+            case 0 -> 120.0D;
+            case 1 -> 160.0D;
+            case 2 -> 210.0D;
+            default -> 260.0D;
+        };
+    }
+
+    public static double getTierMoveSpeed(int tier) {
+        return switch (Math.max(0, Math.min(3, tier))) {
+            case 0 -> 0.28D;
+            case 1 -> 0.32D;
+            case 2 -> 0.36D;
+            default -> 0.40D;
+        };
+    }
+
+    public static double getTierArmor(int tier) {
+        return switch (Math.max(0, Math.min(3, tier))) {
+            case 0 -> 10.0D;
+            case 1 -> 14.0D;
+            case 2 -> 18.0D;
+            default -> 22.0D;
+        };
+    }
+
+    public static double getTierArmorToughness(int tier) {
+        return switch (Math.max(0, Math.min(3, tier))) {
+            case 0 -> 4.0D;
+            case 1 -> 8.0D;
+            case 2 -> 10.0D;
+            default -> 12.0D;
+        };
+    }
+
+    public static double getTierAttackDamage(int tier) {
+        return switch (Math.max(0, Math.min(3, tier))) {
+            case 0 -> 14.0D;
+            case 1 -> 18.0D;
+            case 2 -> 22.0D;
+            default -> 26.0D;
+        };
+    }
+
+    public static double getTierRadarRange(int tier) {
+        return switch (Math.max(0, Math.min(3, tier))) {
+            case 0 -> 16.0D;
+            case 1 -> 28.0D;
+            case 2 -> 40.0D;
+            default -> 54.0D;
+        };
+    }
+
+    public static String getTierDisplayName(int tier) {
+        return switch (Math.max(0, Math.min(3, tier))) {
+            case 0 -> "Salvage Militia (Tier 0)";
+            case 1 -> "Standard Military (Tier 1)";
+            case 2 -> "Advanced Special Forces (Tier 2)";
+            default -> "Elite Spec-Ops (Tier 3)";
+        };
+    }
+
     public int getFrameTier() {
         return this.entityData.get(DATA_FRAME_TIER);
     }
 
     public void setFrameTier(int tier) {
-        this.entityData.set(DATA_FRAME_TIER, Math.max(0, Math.min(3, tier)));
+        int clamped = Math.max(0, Math.min(3, tier));
+        this.entityData.set(DATA_FRAME_TIER, clamped);
+        applyTierAttributes(clamped);
+    }
+
+    private void applyTierAttributes(int tier) {
+        setBaseAttr(Attributes.MAX_HEALTH, getTierMaxHealth(tier));
+        setBaseAttr(Attributes.MOVEMENT_SPEED, getTierMoveSpeed(tier));
+        setBaseAttr(Attributes.ARMOR, getTierArmor(tier));
+        setBaseAttr(Attributes.ARMOR_TOUGHNESS, getTierArmorToughness(tier));
+        setBaseAttr(Attributes.ATTACK_DAMAGE, getTierAttackDamage(tier));
+        float newMax = this.getMaxHealth();
+        if (this.getHealth() > newMax) {
+            this.setHealth(newMax);
+        }
+    }
+
+    private void setBaseAttr(net.minecraft.world.entity.ai.attributes.Attribute attr, double value) {
+        var inst = this.getAttribute(attr);
+        if (inst != null) {
+            inst.setBaseValue(value);
+        }
     }
 
     public boolean isAiming() {
@@ -1088,13 +1172,7 @@ public class ExoframeEntity extends PathfinderMob implements GeoEntity, MenuProv
 
         // Radar scout pulse every 60 ticks
         if (!this.level().isClientSide && this.tickCount % 60 == 0 && hasItemEquipped(ModItems.MODULE_SEARCH_RADAR.get())) {
-            int tier = getFrameTier();
-            double range = switch (tier) {
-                case 0 -> 16.0D;
-                case 1 -> 28.0D;
-                case 2 -> 40.0D;
-                default -> 54.0D;
-            };
+            double range = getTierRadarRange(getFrameTier());
             AABB radarBox = this.getBoundingBox().inflate(range);
             List<net.minecraft.world.entity.monster.Monster> monsters = this.level().getEntitiesOfClass(net.minecraft.world.entity.monster.Monster.class, radarBox,
                     m -> m.isAlive() && !this.isAlliedTo(m));
@@ -1196,10 +1274,14 @@ public class ExoframeEntity extends PathfinderMob implements GeoEntity, MenuProv
         // Kit Item chassis re-tiering
         if (held.getItem() instanceof com.obsolete.item.ExoframeKitItem kit) {
             if (!this.level().isClientSide) {
+                float oldMax = this.getMaxHealth();
                 this.setFrameTier(kit.getFrameTier());
+                float hpGain = this.getMaxHealth() - oldMax;
+                if (hpGain > 0.0F) {
+                    this.setHealth(Math.min(this.getMaxHealth(), this.getHealth() + hpGain));
+                }
                 this.level().playSound(null, this.blockPosition(), ModSounds.EXOFRAME_SERVO.get(), SoundSource.PLAYERS, 2.0F, 0.9F);
-                String[] tierNames = {"Salvage Militia (Tier 0)", "Standard Military (Tier 1)", "Advanced Special Forces (Tier 2)", "Elite Spec-Ops (Tier 3)"};
-                player.displayClientMessage(Component.literal("§6[Chassis Kit Applied] §fFrame upgraded to " + tierNames[kit.getFrameTier()]), true);
+                player.displayClientMessage(Component.literal("§6[Chassis Kit Applied] §fFrame upgraded to " + getTierDisplayName(kit.getFrameTier())), true);
                 if (!player.getAbilities().instabuild) held.shrink(1);
             }
             return InteractionResult.sidedSuccess(this.level().isClientSide);

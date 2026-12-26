@@ -38,7 +38,8 @@ public final class CamoTextures {
         try (InputStream in = Minecraft.getInstance().getResourceManager().open(base)) {
             NativeImage img = NativeImage.read(in);
             paint(img, PALETTES[camo], camo);
-            out = new ResourceLocation(TitanCombatMod.MODID, "camo/" + base.getPath().replace('/', '_').replace(".png", "") + "_" + camo);
+            // Keep .png suffix so GeckoLib AutoGlowingGeoLayer.appendToPath() finds '.' and doesn't crash
+            out = new ResourceLocation(TitanCombatMod.MODID, "camo/" + base.getPath().replace('/', '_').replace(".png", "") + "_" + camo + ".png");
             Minecraft.getInstance().getTextureManager().register(out, new DynamicTexture(img));
         } catch (Exception e) {
             TitanCombatMod.LOGGER.warn("Camo texture failed for {}: {}", base, e.toString());

@@ -39,10 +39,13 @@ public class TransportVehicleModel<T extends BaseTransportVehicleEntity> extends
         return new ResourceLocation(TitanCombatMod.MODID, "geo/" + getVehicleType(animatable) + ".geo.json");
     }
 
+    public ResourceLocation getBaseTextureResource(T animatable) {
+        return new ResourceLocation(TitanCombatMod.MODID, "textures/entity/transport/" + getVehicleType(animatable) + ".png");
+    }
+
     @Override
     public ResourceLocation getTextureResource(T animatable) {
-        return com.titancombat.client.CamoTextures.get(
-                new ResourceLocation(TitanCombatMod.MODID, "textures/entity/transport/" + getVehicleType(animatable) + ".png"), animatable.getCamo());
+        return com.titancombat.client.CamoTextures.get(getBaseTextureResource(animatable), animatable.getCamo());
     }
 
     @Override

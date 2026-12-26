@@ -215,6 +215,10 @@ public abstract class BaseMechEntity extends PathfinderMob {
         }
     }
 
+    protected float getDashRegenMultiplier() {
+        return 1.0F;
+    }
+
     public boolean activateCoreOverdrive(@Nullable Player pilot) {
         if (getCoreCharge() < 100.0F || isOverdriveActive()) {
             return false;
@@ -360,7 +364,7 @@ public abstract class BaseMechEntity extends PathfinderMob {
                 }
 
                 if (getDashCharge() < 100.0F) {
-                    setDashCharge(getDashCharge() + 3.2F); // ~6 seconds for full recovery
+                    setDashCharge(getDashCharge() + 3.2F * getDashRegenMultiplier()); // ~6 seconds for full recovery
                 }
 
                 // Passive Core charge buildup when piloted and not in Overdrive (+1.25% per second)

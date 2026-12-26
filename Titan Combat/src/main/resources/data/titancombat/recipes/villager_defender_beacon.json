@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " E ",
+    "EBE",
+    " I "
+  ],
+  "key": {
+    "E": { "item": "minecraft:emerald" },
+    "B": { "item": "titancombat:trooper_beacon" },
+    "I": { "item": "minecraft:iron_block" }
+  },
+  "result": {
+    "item": "titancombat:villager_defender_beacon",
+    "count": 1
+  }
+}

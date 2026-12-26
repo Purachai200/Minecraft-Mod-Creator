@@ -417,7 +417,26 @@ public class MechCockpitHudOverlay {
         }
 
         // status line
-        if (overdrive) {
+        if (mech instanceof com.titancombat.entity.BaseTitanEntity titan
+                && titan.getTitanClass() == com.titancombat.entity.TitanClass.MONARCH) {
+            int stage = titan.getUpgradeCoreStage();
+            String stageTag = switch (stage) {
+                case 1 -> "UPGRADE [I: ARC]";
+                case 2 -> "UPGRADE [II: REARM]";
+                case 3 -> "UPGRADE [III: CHASSIS]";
+                default -> "UPGRADE [STAGE 0]";
+            };
+            if (overdrive) {
+                textCenter(g, font, overdriveText, cx, H - 44, GOLD, 0.75F + 0.25F * pulse, true);
+            } else if (ready) {
+                float sinceReady = now - coreReadyTick;
+                float s = sinceReady < 8.0F ? 1.0F + 0.5F * (1.0F - sinceReady / 8.0F) : 1.0F;
+                String readyLbl = stage < 3 ? "UPGRADE CORE READY  [STAGE " + (stage + 1) + "]" : coreReadyText;
+                textScaled(g, font, readyLbl, cx, H - 44 - (s - 1.0F) * 4.0F, s, 0.5F, WHITE, 0.6F + 0.4F * pulse, true);
+            } else {
+                textCenter(g, font, stageTag, cx, H - 44, stage > 0 ? GOLD : CYAN, 0.75F, false);
+            }
+        } else if (overdrive) {
             textCenter(g, font, overdriveText, cx, H - 44, GOLD, 0.75F + 0.25F * pulse, true);
         } else if (ready) {
             float sinceReady = now - coreReadyTick;

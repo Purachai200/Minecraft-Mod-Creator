@@ -191,8 +191,24 @@ public class PilotLicenseItem extends Item {
                 executeRecallWarp(serverLevel, player, stack, target, yaw);
             }
             return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
+        } else {
+            // Normal Right-Click in air: cycle linked Titan's Auto-Titan AI (STANDBY / FOLLOW / GUARD)
+            if (!level.isClientSide && level instanceof ServerLevel serverLevel) {
+                CompoundTag tag = stack.getTag();
+                if (tag != null && tag.contains("TitanUUID")) {
+                    BaseTitanEntity titan = TitanWarpHelper.findTitan(serverLevel.getServer(), tag.getUUID("TitanUUID"),
+                            player, tag.getString("Dimension"), tag.getLong("LastPos"));
+                    if (titan != null && titan.level() == level && titan.distanceToSqr(player) <= 64.0D * 64.0D) {
+                        titan.cycleAutoMode(player);
+                    } else {
+                        player.displayClientMessage(Component.translatable("message.titancombat.auto_no_titan"), true);
+                    }
+                } else {
+                    player.displayClientMessage(Component.translatable("message.titancombat.device_unpaired"), true);
+                }
+            }
+            return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
         }
-        return super.use(level, player, hand);
     }
 
     private boolean executeRecallWarp(ServerLevel serverLevel, Player player, ItemStack stack, Vec3 target, float yaw) {
@@ -236,6 +252,8 @@ public class PilotLicenseItem extends Item {
                 .append(Component.literal("Unbind & release neural link").withStyle(ChatFormatting.WHITE)));
         tooltip.add(Component.literal("Shift + Look UP + Right-Click: ").withStyle(ChatFormatting.DARK_RED)
                 .append(Component.literal("Wipe / Reset device pairing").withStyle(ChatFormatting.WHITE)));
+        tooltip.add(Component.literal("Right-Click Air: ").withStyle(ChatFormatting.GREEN)
+                .append(Component.literal("Cycle Auto-Titan AI (Follow / Guard / Standby)").withStyle(ChatFormatting.WHITE)));
         tooltip.add(Component.literal("Shift + Right-Click Ground/Air: ").withStyle(ChatFormatting.AQUA)
                 .append(Component.literal("Tactical Warp Recall Titan (Max 250m, Dome Shield Active)").withStyle(ChatFormatting.WHITE)));
         super.appendHoverText(stack, level, tooltip, flag);

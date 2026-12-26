@@ -23,6 +23,8 @@ public class ModCreativeTabs {
                         output.accept(ModItems.TITAN_DROP_BEACON.get());
                         output.accept(ModItems.TROOPER_BEACON.get());
                         output.accept(ModItems.BULWARK_BEACON.get());
+                        output.accept(ModItems.PILLAGER_RAIDER_BEACON.get());
+                        output.accept(ModItems.VILLAGER_DEFENDER_BEACON.get());
                         output.accept(ModItems.EXO_FRAME_BEACON.get());
                         output.accept(ModItems.TITAN_EXO_BEACON.get());
                         output.accept(ModItems.SERVO_OVERDRIVE_MODULE.get());

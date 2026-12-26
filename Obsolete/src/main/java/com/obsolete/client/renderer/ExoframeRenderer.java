@@ -91,12 +91,18 @@ public class ExoframeRenderer extends GeoEntityRenderer<ExoframeEntity> {
 
     private boolean shouldHideCubesInFirstPerson(String name) {
         if (name == null) return false;
-        if (name.equals("head") || name.equals("torso") || name.equals("pelvis")
-                || name.equals("upper_back_seat") || name.equals("backpack")) {
+        // Always hide head/canopy/sensor bones that sit directly in front of the pilot's eye camera
+        if (name.equals("head") || name.equals("upper_back_seat")
+                || name.startsWith("canopy_") || name.startsWith("armor_head_") || name.startsWith("sensor_")) {
             return true;
         }
-        if (name.startsWith("canopy_") || name.startsWith("armor_chest_") || name.startsWith("armor_head_")
-                || name.startsWith("sensor_") || name.startsWith("backpack_")) {
+        if (com.obsolete.client.ExoframeClientConfig.FIRST_PERSON_ARMOR_VIEW.get()) {
+            return false;
+        }
+        if (name.equals("torso") || name.equals("pelvis") || name.equals("backpack")) {
+            return true;
+        }
+        if (name.startsWith("armor_chest_") || name.startsWith("backpack_")) {
             return true;
         }
         if (name.contains("thigh") || name.contains("shin") || name.contains("foot") || name.contains("leg")) {

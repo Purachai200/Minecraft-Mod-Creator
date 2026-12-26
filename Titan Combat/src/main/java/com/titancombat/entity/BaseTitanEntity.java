@@ -117,6 +117,20 @@ public abstract class BaseTitanEntity extends BaseMechEntity implements GeoEntit
             SynchedEntityData.defineId(BaseTitanEntity.class, EntityDataSerializers.INT);
     public static final EntityDataAccessor<Boolean> DATA_IS_FLYING =
             SynchedEntityData.defineId(BaseTitanEntity.class, EntityDataSerializers.BOOLEAN);
+    /** Auto-Titan AI mode: 0 = STANDBY, 1 = FOLLOW, 2 = GUARD. */
+    public static final EntityDataAccessor<Byte> DATA_AUTO_MODE =
+            SynchedEntityData.defineId(BaseTitanEntity.class, EntityDataSerializers.BYTE);
+    /** Autonomous faction NPC role: 0 = PLAYER, 1 = PILLAGER_RAIDER, 2 = VILLAGER_DEFENDER. */
+    public static final EntityDataAccessor<Byte> DATA_NPC_ROLE =
+            SynchedEntityData.defineId(BaseTitanEntity.class, EntityDataSerializers.BYTE);
+
+    public static final byte AUTO_STANDBY = 0;
+    public static final byte AUTO_FOLLOW = 1;
+    public static final byte AUTO_GUARD = 2;
+
+    public static final byte NPC_PLAYER = 0;
+    public static final byte NPC_PILLAGER_RAIDER = 1;
+    public static final byte NPC_VILLAGER_DEFENDER = 2;
 
     // Entity events (server -> clients) for one-shot client effects: camera shake, muzzle flash, thrusters.
     public static final byte EVENT_MELEE_IMPACT = 70;
@@ -189,6 +203,11 @@ public abstract class BaseTitanEntity extends BaseMechEntity implements GeoEntit
     private int navStuckTicks = 0;
     private TerrainHazard cachedHazard = TerrainHazard.NONE;
     private int lastHazardCheckTick = -10;
+    @Nullable
+    private BlockPos guardAnchor = null;
+    @Nullable
+    private LivingEntity autoTarget = null;
+    private int autoScanCooldown = 0;
 
     public BaseTitanEntity(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
@@ -237,7 +256,155 @@ public abstract class BaseTitanEntity extends BaseMechEntity implements GeoEntit
         this.entityData.define(DATA_ROCKET_AMMO, 0);
         this.entityData.define(DATA_FLIGHT_MODULE, -1);
         this.entityData.define(DATA_IS_FLYING, false);
+        this.entityData.define(DATA_AUTO_MODE, AUTO_STANDBY);
+        this.entityData.define(DATA_NPC_ROLE, NPC_PLAYER);
     }
+
+    public byte getNpcRole() {
+        return this.entityData.get(DATA_NPC_ROLE);
+    }
+
+    public void setNpcRole(byte role) {
+        byte clamped = (role == NPC_PILLAGER_RAIDER || role == NPC_VILLAGER_DEFENDER) ? role : NPC_PLAYER;
+        this.entityData.set(DATA_NPC_ROLE, clamped);
+    }
+
+    public boolean isNpcTitan() {
+        return getNpcRole() != NPC_PLAYER;
+    }
+
+    public boolean isPillagerRaider() {
+        return getNpcRole() == NPC_PILLAGER_RAIDER;
+    }
+
+    public boolean isVillagerDefender() {
+        return getNpcRole() == NPC_VILLAGER_DEFENDER;
+    }
+
+    /** Configures a freshly created Titan as an armed Pillager Raider or Village Defender NPC unit. */
+    public static void configureAsNpc(BaseTitanEntity titan, byte role, @Nullable TitanWeapon weapon) {
+        titan.setNpcRole(role);
+        titan.setSitting(false);
+        titan.setStandbyMode(false);
+        titan.setMechState(MechState.IDLE);
+        titan.setEnergy(titan.getMaxEnergy());
+
+        if (role == NPC_PILLAGER_RAIDER) {
+            titan.setFaction(MechFaction.CRIMSON_LEGION);
+            titan.setPrimaryColor(0x3B1A22);
+            titan.setCustomName(Component.literal("Pillager Raider " + titan.getTitanClass().getDisplayName()));
+            titan.setAutoMode(AUTO_FOLLOW);
+        } else if (role == NPC_VILLAGER_DEFENDER) {
+            titan.setFaction(MechFaction.APEX_VANGUARD);
+            titan.setPrimaryColor(0x235FA8);
+            titan.setCustomName(Component.literal("Village Defender " + titan.getTitanClass().getDisplayName()));
+            titan.setAutoMode(AUTO_GUARD);
+        }
+
+        TitanWeapon chosen = weapon != null ? weapon : defaultNpcWeapon(titan.getTitanClass());
+        if (chosen != null) {
+            titan.getTitanInventory().setItem(TitanMenu.WEAPON_SLOT,
+                    new ItemStack(com.titancombat.item.ModItems.WEAPON_MODULES.get(chosen).get()));
+            titan.getTitanInventory().setItem(TitanMenu.AMMO_SLOT_1,
+                    new ItemStack(com.titancombat.item.ModItems.WEAPON_MAGAZINES.get(chosen).get(), 4));
+            titan.entityData.set(DATA_WEAPON, chosen.ordinal());
+            titan.entityData.set(DATA_MAGAZINE, chosen.getMagazineSize());
+        }
+        titan.getTitanInventory().setItem(TitanMenu.BATTERY_SLOT,
+                new ItemStack(com.titancombat.item.ModItems.TITAN_BATTERY.get()));
+    }
+
+    private static TitanWeapon defaultNpcWeapon(TitanClass c) {
+        return switch (c) {
+            case ION -> TitanWeapon.SPLITTER_RIFLE;
+            case SCORCH -> TitanWeapon.THERMITE_LAUNCHER;
+            case RONIN -> TitanWeapon.LEADWALL;
+            case TONE -> TitanWeapon.TRACKER_CANNON;
+            case LEGION -> TitanWeapon.PREDATOR_CANNON;
+            case MONARCH -> TitanWeapon.XO16_CHAINGUN;
+            case NORTHSTAR -> TitanWeapon.PLASMA_RAILGUN;
+            case BULWARK -> TitanWeapon.ROTARY_MACHINE_GUN;
+            default -> TitanWeapon.HEAVY_ASSAULT_RIFLE;
+        };
+    }
+
+    @Override
+    public boolean isAlliedTo(Entity other) {
+        byte role = getNpcRole();
+        if (role == NPC_PILLAGER_RAIDER) {
+            if (other instanceof net.minecraft.world.entity.raid.Raider) return true;
+            if (other instanceof BaseTitanEntity otherTitan) return otherTitan.isPillagerRaider();
+            return false;
+        }
+        if (role == NPC_VILLAGER_DEFENDER) {
+            if (other instanceof Player || other instanceof net.minecraft.world.entity.npc.AbstractVillager
+                    || other instanceof net.minecraft.world.entity.animal.IronGolem) {
+                return true;
+            }
+            if (other instanceof BaseTitanEntity otherTitan) return !otherTitan.isPillagerRaider();
+            return false;
+        }
+        // Player-owned / neutral Titan is never allied with hostile Pillager Raider Titans
+        if (other instanceof BaseTitanEntity otherTitan) {
+            if (otherTitan.isPillagerRaider()) return false;
+            if (otherTitan.isVillagerDefender()) return true;
+        }
+        return super.isAlliedTo(other);
+    }
+
+    public byte getAutoMode() {
+        return this.entityData.get(DATA_AUTO_MODE);
+    }
+
+    public void setAutoMode(byte mode) {
+        byte clamped = (mode == AUTO_FOLLOW || mode == AUTO_GUARD) ? mode : AUTO_STANDBY;
+        this.entityData.set(DATA_AUTO_MODE, clamped);
+        if (clamped == AUTO_GUARD) {
+            this.guardAnchor = this.blockPosition();
+        }
+        if (clamped == AUTO_STANDBY) {
+            this.autoTarget = null;
+            this.getNavigation().stop();
+        } else if (!this.isVehicle()) {
+            setStandbyMode(false);
+            if (isSitting()) setSitting(false);
+        }
+    }
+
+    public void cycleAutoMode(Player player) {
+        if (this.level().isClientSide) return;
+        String owner = getOwnerUUID();
+        if (!owner.isEmpty() && !player.getUUID().toString().equals(owner)) {
+            player.sendSystemMessage(Component.translatable("message.titancombat.access_denied", getOwnerName()));
+            this.level().playSound(null, this.blockPosition(), SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 1.2F, 0.6F);
+            return;
+        }
+        if (owner.isEmpty()) {
+            setOwner(player);
+        }
+        byte next = switch (getAutoMode()) {
+            case AUTO_STANDBY -> AUTO_FOLLOW;
+            case AUTO_FOLLOW -> AUTO_GUARD;
+            default -> AUTO_STANDBY;
+        };
+        setAutoMode(next);
+        String key = switch (next) {
+            case AUTO_FOLLOW -> "message.titancombat.auto_follow";
+            case AUTO_GUARD -> "message.titancombat.auto_guard";
+            default -> "message.titancombat.auto_standby";
+        };
+        player.displayClientMessage(Component.translatable(key, getTitanClass().getDisplayName()), true);
+        this.level().playSound(null, this.blockPosition(), SoundEvents.NOTE_BLOCK_CHIME.get(), SoundSource.PLAYERS, 1.2F, 1.0F + next * 0.25F);
+    }
+
+    /** Virtual upgrade hooks (used by Monarch's 3-stage Upgrade Core). */
+    public int getUpgradeCoreStage() { return 0; }
+    protected double getBonusMaxHealth() { return 0.0D; }
+    protected float getShieldBonusMultiplier() { return 1.0F; }
+    protected float getWeaponDamageMultiplier() { return 1.0F; }
+    protected float getFireCooldownMultiplier() { return 1.0F; }
+    protected float getReloadTimeMultiplier() { return 1.0F; }
+    protected float getEnergySiphonAmount() { return 2.0F; }
 
     public TitanFlightModule getFlightModule() {
         int id = this.entityData.get(DATA_FLIGHT_MODULE);
@@ -1142,6 +1309,7 @@ public abstract class BaseTitanEntity extends BaseMechEntity implements GeoEntit
             if (this.tickCount % 20 == 1) applyConfigStats();
             tickHowitzer();
             tickEjectSequence();
+            tickAutoTitan();
             // Pilot boarded a parked titan: the hatch seals, then the chassis rises on its own.
             if (this.boardingTicks == this.standUpAtTick) {
                 this.standUpAtTick = -1;
@@ -1286,8 +1454,8 @@ public abstract class BaseTitanEntity extends BaseMechEntity implements GeoEntit
                 }
             }
 
-            // 4. Anti-stuck watchdog during AI remote walk
-            if (this.tickCount % 5 == 0 && !this.isVehicle() && !this.getNavigation().isDone()) {
+        // 4. Anti-stuck watchdog during AI remote walk
+        if (this.tickCount % 5 == 0 && !this.isVehicle() && !this.getNavigation().isDone()) {
                 if (this.position().distanceToSqr(this.lastNavPos) < 0.04D) {
                     this.navStuckTicks += 5;
                     if (this.navStuckTicks > 60) {
@@ -1313,6 +1481,241 @@ public abstract class BaseTitanEntity extends BaseMechEntity implements GeoEntit
                 }
             }
         }
+    }
+
+    /**
+     * Autonomous Auto-Titan AI (FOLLOW / GUARD): follows its bonded pilot and engages hostile mobs
+     * using its equipped primary weapon or melee stomp, while respecting hazard detection and owner safety.
+     */
+    private void tickAutoTitan() {
+        byte mode = getAutoMode();
+        if (mode == AUTO_STANDBY || this.isVehicle() || !this.isAlive() || this.isEmergencyEjecting
+                || getMechState() != MechState.IDLE || isSitting() || isStandbyMode() || getEnergy() <= 0) {
+            if (this.autoTarget != null && (this.isVehicle() || mode == AUTO_STANDBY)) {
+                this.autoTarget = null;
+            }
+            return;
+        }
+
+        Player owner = findOnlineOwner();
+        if (mode == AUTO_GUARD && this.guardAnchor == null) {
+            this.guardAnchor = this.blockPosition();
+        }
+
+        // 1. Validate current target or scan for nearest hostile mob within 28 blocks
+        if (this.autoTarget != null && !isValidAutoTarget(this.autoTarget, owner, mode)) {
+            this.autoTarget = null;
+        }
+        if (--this.autoScanCooldown <= 0) {
+            this.autoScanCooldown = 10;
+            if (this.autoTarget == null) {
+                AABB search = this.getBoundingBox().inflate(28.0D, 12.0D, 28.0D);
+                List<LivingEntity> candidates = this.level().getEntitiesOfClass(LivingEntity.class, search,
+                        e -> isValidAutoTarget(e, owner, mode));
+                LivingEntity best = null;
+                double bestScore = Double.MAX_VALUE;
+                for (LivingEntity c : candidates) {
+                    double d2 = this.distanceToSqr(c);
+                    // Strongly prefer targets with clear line of sight
+                    double score = this.hasLineOfSight(c) ? d2 : d2 + 400.0D;
+                    if (score < bestScore) {
+                        bestScore = score;
+                        best = c;
+                    }
+                }
+                this.autoTarget = best;
+            }
+        }
+
+        // 2. Engage hostile target if acquired
+        if (this.autoTarget != null) {
+            faceEntitySmooth(this.autoTarget);
+            double distSq = this.distanceToSqr(this.autoTarget);
+            TitanWeapon weapon = getActiveWeapon();
+            boolean rangedCapable = weapon != null && weapon != TitanWeapon.MINING_DRILL && weapon != TitanWeapon.CHAINSAW;
+
+            if (distSq <= 5.5D * 5.5D) {
+                this.getNavigation().stop();
+                performAutoMelee();
+            } else if (rangedCapable && distSq <= 28.0D * 28.0D && this.hasLineOfSight(this.autoTarget)) {
+                if (distSq <= 16.0D * 16.0D) {
+                    this.getNavigation().stop();
+                } else {
+                    navigateSafelyTo(this.autoTarget.position(), mode);
+                }
+                fireAutoWeapon(this.autoTarget, weapon);
+            } else {
+                navigateSafelyTo(this.autoTarget.position(), mode);
+            }
+            return;
+        }
+
+        // 3. No hostile target: follow pilot or hold guard anchor
+        if (mode == AUTO_FOLLOW && owner != null && owner.level() == this.level()) {
+            double ownerDistSq = this.distanceToSqr(owner);
+            if (ownerDistSq > 7.5D * 7.5D && ownerDistSq < 56.0D * 56.0D) {
+                navigateSafelyTo(owner.position(), mode);
+            } else if (ownerDistSq <= 6.0D * 6.0D) {
+                this.getNavigation().stop();
+                faceEntitySmooth(owner);
+            }
+        } else if (mode == AUTO_GUARD && this.guardAnchor != null) {
+            Vec3 anchorCenter = Vec3.atBottomCenterOf(this.guardAnchor);
+            if (this.position().distanceToSqr(anchorCenter) > 4.0D * 4.0D) {
+                navigateSafelyTo(anchorCenter, mode);
+            } else {
+                this.getNavigation().stop();
+            }
+        }
+    }
+
+    @Nullable
+    private Player findOnlineOwner() {
+        String uuid = getOwnerUUID();
+        if (uuid.isEmpty()) return null;
+        try {
+            return this.level().getPlayerByUUID(java.util.UUID.fromString(uuid));
+        } catch (Exception ignored) {
+            return null;
+        }
+    }
+
+    private boolean isValidAutoTarget(LivingEntity e, @Nullable Player owner, byte mode) {
+        if (e == this || !e.isAlive() || e.isSpectator()) return false;
+        if (e == owner || this.isAlliedTo(e)) return false;
+        if (this.distanceToSqr(e) > 36.0D * 36.0D) return false;
+
+        byte role = getNpcRole();
+        if (role == NPC_PILLAGER_RAIDER) {
+            if (e instanceof Player p) {
+                return !p.isCreative() && !p.isSpectator();
+            }
+            if (e instanceof net.minecraft.world.entity.npc.AbstractVillager
+                    || e instanceof net.minecraft.world.entity.animal.IronGolem) {
+                return true;
+            }
+            return e instanceof BaseTitanEntity otherTitan && !otherTitan.isPillagerRaider();
+        }
+
+        if (role == NPC_VILLAGER_DEFENDER) {
+            if (e instanceof Player) return false;
+            if (mode == AUTO_GUARD && this.guardAnchor != null
+                    && e.position().distanceToSqr(Vec3.atBottomCenterOf(this.guardAnchor)) > 32.0D * 32.0D) {
+                return false;
+            }
+            return (e instanceof BaseTitanEntity otherTitan && otherTitan.isPillagerRaider())
+                    || e instanceof net.minecraft.world.entity.monster.Enemy;
+        }
+
+        // Player-owned Auto-Titan: targets hostile mobs AND hostile Pillager Raider Titans
+        if (e instanceof Player) return false;
+        if (mode == AUTO_GUARD && this.guardAnchor != null
+                && e.position().distanceToSqr(Vec3.atBottomCenterOf(this.guardAnchor)) > 30.0D * 30.0D) {
+            return false;
+        }
+        return (e instanceof BaseTitanEntity otherTitan && otherTitan.isPillagerRaider())
+                || e instanceof net.minecraft.world.entity.monster.Enemy;
+    }
+
+    private void navigateSafelyTo(Vec3 dest, byte mode) {
+        if (mode == AUTO_GUARD && this.guardAnchor != null) {
+            Vec3 anchor = Vec3.atBottomCenterOf(this.guardAnchor);
+            if (dest.distanceToSqr(anchor) > 12.0D * 12.0D) {
+                Vec3 dir = dest.subtract(anchor).normalize();
+                dest = anchor.add(dir.scale(10.0D));
+            }
+        }
+        Vec3 moveDir = dest.subtract(this.position());
+        if (moveDir.horizontalDistanceSqr() > 0.25D && scanTerrainHazardAhead(moveDir.normalize(), 2.2D) != TerrainHazard.NONE) {
+            this.getNavigation().stop();
+            return;
+        }
+        if (this.tickCount % 6 == 0 || this.getNavigation().isDone()) {
+            this.getNavigation().moveTo(dest.x, dest.y, dest.z, 1.0D);
+        }
+    }
+
+    private void faceEntitySmooth(Entity target) {
+        double dx = target.getX() - this.getX();
+        double dz = target.getZ() - this.getZ();
+        float targetYaw = (float) (Mth.atan2(dz, dx) * (180.0D / Math.PI)) - 90.0F;
+        float newYaw = Mth.approachDegrees(this.getYRot(), targetYaw, 14.0F);
+        this.setYRot(newYaw);
+        this.yBodyRot = newYaw;
+        this.yHeadRot = newYaw;
+    }
+
+    private void performAutoMelee() {
+        if (meleeCooldown > 0) return;
+        boolean ronin = getTitanClass() == TitanClass.RONIN;
+        meleeCooldown = ronin ? 20 : 26;
+        this.entityData.set(DATA_IS_MELEEING, true);
+        this.meleeAnimTimer = ronin ? 20 : 16;
+        this.triggerAnim("arms", "melee");
+        this.level().broadcastEntityEvent(this, EVENT_MELEE_SWING);
+        this.level().playSound(null, this.blockPosition(),
+                ronin ? ModSounds.RONIN_SWORD.get() : ModSounds.TITAN_MELEE.get(), SoundSource.NEUTRAL, 1.8F, 0.95F);
+        this.pendingMeleeTicks = ronin ? 6 : 7;
+    }
+
+    private void fireAutoWeapon(LivingEntity target, TitanWeapon weapon) {
+        if (isWeaponLowered()) {
+            this.entityData.set(DATA_WEAPON_LOWERED, false);
+        }
+        this.entityData.set(DATA_IS_FIRING, true);
+        this.fireAnimTimer = Math.max(this.fireAnimTimer, 14);
+        if (isReloading() || firingCooldown > 0) return;
+
+        if (getMagazine() <= 0) {
+            // Auto-Titan reloads from its own bay magazine; if out of reserve ammo, recharge a small burst slowly
+            if (!consumeBayMagazine(weapon)) {
+                this.entityData.set(DATA_RELOAD_TICKS, Math.max(40, Math.round(weapon.getReloadTicks() * 2.0F)));
+                return;
+            }
+            this.entityData.set(DATA_RELOAD_TICKS, Math.max(5, Math.round(weapon.getReloadTicks() * getReloadTimeMultiplier())));
+            this.triggerAnim("arms", "reload");
+            this.level().playSound(null, this.blockPosition(), ModSounds.ION_RELOAD.get(), SoundSource.NEUTRAL, 1.4F, 1.0F);
+            return;
+        }
+
+        this.entityData.set(DATA_MAGAZINE, getMagazine() - 1);
+        Vec3 spawnPos = getMuzzlePosition();
+        Vec3 aimPoint = target.position().add(0.0D, target.getBbHeight() * 0.55D, 0.0D);
+        Vec3 aim = aimPoint.subtract(spawnPos).normalize();
+        float accessoryMult = getAccessory() == com.titancombat.item.TitanAccessoryItem.Type.TARGETING
+                ? 1.0F + (float) com.titancombat.TitanConfig.targetingBonus() : 1.0F;
+        float totalMult = accessoryMult * getWeaponDamageMultiplier();
+
+        for (int i = 0; i < weapon.getPellets(); i++) {
+            TitanBulletEntity round = new TitanBulletEntity(this.level(), this, weapon.getDamage()).withWeapon(weapon)
+                    .withDamageMultiplier(totalMult);
+            round.setPos(spawnPos.x, spawnPos.y, spawnPos.z);
+            round.shoot(aim.x, aim.y, aim.z, weapon.getProjectileSpeed(), weapon.getSpread() + 1.2F);
+            this.level().addFreshEntity(round);
+        }
+        this.level().playSound(null, this.blockPosition(), weapon.getFireSound(), SoundSource.NEUTRAL, 1.9F, 1.0F);
+        if (weapon == TitanWeapon.XO16_CHAINGUN && getTitanClass() == TitanClass.MONARCH) {
+            this.setShield(this.getShield() + getEnergySiphonAmount());
+        }
+        consumeEnergy(12);
+        // Slightly slower cadence than a human pilot so Auto-Titan feels fair & tactical
+        firingCooldown = Math.max(3, Math.round(weapon.getCooldownTicks() * getFireCooldownMultiplier() * 1.35F));
+        this.fireAnimTimer = Math.max(14, firingCooldown + 8);
+        this.level().broadcastEntityEvent(this, EVENT_WEAPON_FIRE);
+    }
+
+    private boolean consumeBayMagazine(TitanWeapon weapon) {
+        for (int i = 0; i < this.titanInventory.getContainerSize(); i++) {
+            ItemStack s = this.titanInventory.getItem(i);
+            boolean match = (s.getItem() instanceof com.titancombat.item.TitanMagazineItem m && m.getWeapon() == weapon)
+                    || s.getItem() instanceof com.titancombat.item.TitanAmmoItem;
+            if (match) {
+                s.shrink(1);
+                if (s.isEmpty()) this.titanInventory.setItem(i, ItemStack.EMPTY);
+                return true;
+            }
+        }
+        return false;
     }
 
     public boolean performMeleeAttack(Player pilot) {
@@ -1890,15 +2293,17 @@ public abstract class BaseTitanEntity extends BaseMechEntity implements GeoEntit
     }
 
     /** Brings health, shield, speed and melee attributes in line with the server config (it can be edited live). */
-    private void applyConfigStats() {
+    public void applyConfigStats() {
         TitanClass c = getTitanClass();
         var hp = this.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
-        if (hp != null && hp.getBaseValue() != c.getMaxHealth()) {
+        double targetMaxHp = c.getMaxHealth() + getBonusMaxHealth();
+        if (hp != null && hp.getBaseValue() != targetMaxHp) {
             boolean full = this.getHealth() >= this.getMaxHealth();
-            hp.setBaseValue(c.getMaxHealth());
+            hp.setBaseValue(targetMaxHp);
             this.setHealth(full ? this.getMaxHealth() : Math.min(this.getHealth(), this.getMaxHealth()));
         }
-        float maxShield = c.getMaxShield() * (getAccessory() == com.titancombat.item.TitanAccessoryItem.Type.CAPACITOR
+        float maxShield = c.getMaxShield() * getShieldBonusMultiplier()
+                * (getAccessory() == com.titancombat.item.TitanAccessoryItem.Type.CAPACITOR
                 ? 1.0F + (float) com.titancombat.TitanConfig.capacitorBonus() : 1.0F);
         if (this.entityData.get(DATA_MAX_SHIELD) != maxShield) {
             this.entityData.set(DATA_MAX_SHIELD, maxShield);
@@ -2122,7 +2527,7 @@ public abstract class BaseTitanEntity extends BaseMechEntity implements GeoEntit
             this.level().playSound(null, this.blockPosition(), SoundEvents.DISPENSER_FAIL, SoundSource.PLAYERS, 1.0F, 1.4F);
             return false;
         }
-        this.entityData.set(DATA_RELOAD_TICKS, weapon.getReloadTicks());
+        this.entityData.set(DATA_RELOAD_TICKS, Math.max(5, Math.round(weapon.getReloadTicks() * getReloadTimeMultiplier())));
         this.entityData.set(DATA_IS_FIRING, false);
         this.fireAnimTimer = 0;
         this.triggerAnim("arms", "reload");
@@ -2209,7 +2614,9 @@ public abstract class BaseTitanEntity extends BaseMechEntity implements GeoEntit
 
         executeWeaponShot(pilot, weapon);
         consumeEnergy(15);
-        firingCooldown = isOverdrive ? Math.max(1, Math.round(weapon.getCooldownTicks() * 0.4F)) : weapon.getCooldownTicks();
+        firingCooldown = isOverdrive
+                ? Math.max(1, Math.round(weapon.getCooldownTicks() * 0.4F))
+                : Math.max(1, Math.round(weapon.getCooldownTicks() * getFireCooldownMultiplier()));
         if (!isOverdrive) addCoreCharge(2.5F);
 
         // Hold the aiming pose through the whole fire cycle so automatic fire doesn't flicker back to idle.
@@ -2243,9 +2650,12 @@ public abstract class BaseTitanEntity extends BaseMechEntity implements GeoEntit
         Vec3 right = new Vec3(-Math.cos(yawRad), 0, -Math.sin(yawRad));
         Vec3 ejectPos = spawnPos.subtract(aim.scale(0.8D)).add(right.scale(0.4D)).add(0.0D, 0.1D, 0.0D);
 
+        float accessoryMult = getAccessory() == com.titancombat.item.TitanAccessoryItem.Type.TARGETING
+                ? 1.0F + (float) com.titancombat.TitanConfig.targetingBonus() : 1.0F;
+        float totalMult = accessoryMult * getWeaponDamageMultiplier();
         for (int i = 0; i < weapon.getPellets(); i++) {
             TitanBulletEntity round = new TitanBulletEntity(this.level(), pilot, weapon.getDamage()).withWeapon(weapon)
-                    .withDamageMultiplier(getAccessory() == com.titancombat.item.TitanAccessoryItem.Type.TARGETING ? 1.0F + (float) com.titancombat.TitanConfig.targetingBonus() : 1.0F);
+                    .withDamageMultiplier(totalMult);
             round.setPos(spawnPos.x, spawnPos.y, spawnPos.z);
             round.shoot(aim.x, aim.y, aim.z, weapon.getProjectileSpeed(), weapon.getSpread());
             this.level().addFreshEntity(round);
@@ -2260,7 +2670,7 @@ public abstract class BaseTitanEntity extends BaseMechEntity implements GeoEntit
         this.level().playSound(null, this.blockPosition(), weapon.getFireSound(), SoundSource.PLAYERS, 2.2F, 1.0F);
 
         if (weapon == TitanWeapon.XO16_CHAINGUN && getTitanClass() == TitanClass.MONARCH) {
-            this.setShield(this.getShield() + 2.0F); // Monarch's energy siphon
+            this.setShield(this.getShield() + getEnergySiphonAmount()); // Monarch's energy siphon (2.0 base, 4.0 at Stage 1+)
         }
     }
 
@@ -2559,6 +2969,16 @@ public abstract class BaseTitanEntity extends BaseMechEntity implements GeoEntit
             return InteractionResult.sidedSuccess(this.level().isClientSide);
         }
 
+        // 4. Block boarding/stealing autonomous NPC faction Titans (Pillager Raiders & Village Defenders)
+        if (isNpcTitan()) {
+            if (!this.level().isClientSide) {
+                player.displayClientMessage(Component.translatable(
+                        isPillagerRaider() ? "message.titancombat.npc_raider_locked" : "message.titancombat.npc_defender_autonomous"), true);
+                this.level().playSound(null, this.blockPosition(), SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 1.0F, 0.7F);
+            }
+            return InteractionResult.FAIL;
+        }
+
         // 4. Open Maintenance Cargo Bay Screen (Shift-Click with Empty Hand from outside)
         if (held.isEmpty() && player.isShiftKeyDown() && !this.isVehicle()) {
             if (!this.level().isClientSide) {
@@ -2761,6 +3181,17 @@ public abstract class BaseTitanEntity extends BaseMechEntity implements GeoEntit
     @Override
     protected void dropCustomDeathLoot(DamageSource source, int looting, boolean recentlyHit) {
         super.dropCustomDeathLoot(source, looting, recentlyHit);
+        if (isPillagerRaider()) {
+            this.spawnAtLocation(new ItemStack(net.minecraft.world.item.Items.EMERALD, 4 + this.random.nextInt(5 + looting)));
+            this.spawnAtLocation(new ItemStack(com.titancombat.item.ModItems.TITAN_AMMO.get(), 2 + this.random.nextInt(3)));
+            if (this.random.nextFloat() < 0.6F) {
+                this.spawnAtLocation(new ItemStack(com.titancombat.item.ModItems.TITAN_BATTERY.get()));
+            }
+            return;
+        }
+        if (isVillagerDefender()) {
+            return; // Prevent farming friendly village defenders for free gear
+        }
         for (int i = 0; i < this.titanInventory.getContainerSize(); i++) {
             ItemStack stack = this.titanInventory.getItem(i);
             if (!stack.isEmpty()) {
@@ -2782,6 +3213,9 @@ public abstract class BaseTitanEntity extends BaseMechEntity implements GeoEntit
         tag.putInt("HowitzerRounds", getHowitzerRounds());
         tag.putBoolean("WeaponLowered", isWeaponLowered());
         tag.putString("FlightModule", getFlightModule().getId());
+        tag.putByte("AutoMode", getAutoMode());
+        tag.putByte("NpcRole", getNpcRole());
+        if (this.guardAnchor != null) tag.putLong("GuardAnchor", this.guardAnchor.asLong());
 
         ListTag listtag = new ListTag();
         for (int i = 0; i < this.titanInventory.getContainerSize(); ++i) {
@@ -2829,6 +3263,15 @@ public abstract class BaseTitanEntity extends BaseMechEntity implements GeoEntit
         this.entityData.set(DATA_HOWITZER_ROUNDS, Math.min(tag.getInt("HowitzerRounds"), Howitzer.ROUNDS_PER_RACK));
         if (tag.contains("ArtilleryTarget")) {
             this.entityData.set(DATA_ARTILLERY_TARGET, java.util.Optional.of(BlockPos.of(tag.getLong("ArtilleryTarget"))));
+        }
+        if (tag.contains("AutoMode")) {
+            this.entityData.set(DATA_AUTO_MODE, tag.getByte("AutoMode"));
+        }
+        if (tag.contains("NpcRole")) {
+            this.entityData.set(DATA_NPC_ROLE, tag.getByte("NpcRole"));
+        }
+        if (tag.contains("GuardAnchor")) {
+            this.guardAnchor = BlockPos.of(tag.getLong("GuardAnchor"));
         }
     }
 }

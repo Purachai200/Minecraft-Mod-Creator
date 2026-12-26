@@ -12,8 +12,8 @@ import software.bernie.geckolib.model.GeoModel;
 import software.bernie.geckolib.model.data.EntityModelData;
 
 public class TitanModel<T extends BaseTitanEntity> extends GeoModel<T> {
-    /** Standing crouch in blocks (1.5 px): loads the knees without moving the hitbox or cockpit eye noticeably. */
-    private static final float STANCE_CROUCH = 1.5F / 16.0F;
+    /** Standing crouch in blocks (2.4 px): keeps knees visibly loaded without moving the hitbox or cockpit eye noticeably. */
+    private static final float STANCE_CROUCH = 2.4F / 16.0F;
     /** Barrel elevation baked into trooper_titan.geo.json (build_trooper_assets.ARTILLERY_ELEVATION). */
     private static final float HOWITZER_REST_ELEVATION = 35.0F * Mth.DEG_TO_RAD;
     /** Howitzer firing stance: extra squat (blocks), leg spread (radians), how long it holds after a shot and eases. */
@@ -203,7 +203,17 @@ public class TitanModel<T extends BaseTitanEntity> extends GeoModel<T> {
             addRotation("leftFoot", 0, 0, -BRACE_SPREAD * brace);
         }
 
-        applyFootPlacement(titan, state.getPartialTick(), (standing ? STANCE_CROUCH : 0.0F) + BRACE_CROUCH * brace);
+        float walkCrouch = 0.0F;
+        if (standing && (gait == BaseTitanEntity.Gait.WALK || gait == BaseTitanEntity.Gait.RUN)
+                && titan.getTitanClass() != TitanClass.SPIDER_FRAME) {
+            // Athletic bent-knee stride via the model's exact 2-bone IK (keeps Ronin/Northstar digitigrade legs intact)
+            walkCrouch = gait == BaseTitanEntity.Gait.RUN ? (3.0F / 16.0F) : (1.8F / 16.0F);
+        }
+        applyFootPlacement(titan, state.getPartialTick(), (standing ? STANCE_CROUCH : 0.0F) + walkCrouch + BRACE_CROUCH * brace);
+        if (standing && (gait == BaseTitanEntity.Gait.WALK || gait == BaseTitanEntity.Gait.RUN)
+                && titan.getTitanClass() != TitanClass.SPIDER_FRAME) {
+            applyWalkingStridePolish(gait);
+        }
 
         // Lowered weapon (H): natural low-ready hip carry with gun pointed down-forward.
         float lower = titan.getLowerBlend(state.getPartialTick());
@@ -319,6 +329,33 @@ public class TitanModel<T extends BaseTitanEntity> extends GeoModel<T> {
         bendLeg("midRight", leftLift * 16.0F);
         bendLeg("rearLeft", leftLift * 16.0F);
         bendLeg("rearRight", rightLift * 16.0F);
+    }
+
+    /**
+     * Adds subtle bipedal weight-shift (pelvis roll + extra IK knee fold on the swinging leg)
+     * without overwriting any chassis-specific animation keyframes (e.g. Ronin/Northstar digitigrade legs).
+     */
+    private void applyWalkingStridePolish(BaseTitanEntity.Gait gait) {
+        boolean running = gait == BaseTitanEntity.Gait.RUN;
+        float leftThigh = boneRotX("leftLeg3");
+        float rightThigh = boneRotX("rightLeg3");
+
+        // Extra IK knee fold on whichever leg is swinging forward (negative rotX = forward swing)
+        float swingGain = running ? 3.2F : 2.0F;
+        if (leftThigh < -0.10F) {
+            bendLeg("left", Math.min(1.0F, (-leftThigh - 0.10F) / 0.55F) * swingGain);
+        }
+        if (rightThigh < -0.10F) {
+            bendLeg("right", Math.min(1.0F, (-rightThigh - 0.10F) / 0.55F) * swingGain);
+        }
+
+        // Subtle pelvis roll synced to stride phase gives heavy bipedal weight transfer
+        float strideDiff = Mth.clamp(leftThigh - rightThigh, -1.0F, 1.0F);
+        CoreGeoBone pelvis = getAnimationProcessor().getBone("body1");
+        if (pelvis != null) {
+            pelvis.setRotZ(pelvis.getRotZ() + strideDiff * (running ? 0.035F : 0.022F));
+            pelvis.resetStateChanges();
+        }
     }
 
     private float boneRotX(String name) {

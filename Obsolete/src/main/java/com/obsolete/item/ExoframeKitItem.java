@@ -54,6 +54,7 @@ public class ExoframeKitItem extends Item {
             exoframe.yHeadRot = yaw;
             exoframe.yBodyRot = yaw;
             exoframe.setFrameTier(this.frameTier);
+            exoframe.setHealth(exoframe.getMaxHealth());
             level.addFreshEntity(exoframe);
 
             level.playSound(null, spawnPos, ModSounds.EXOFRAME_SERVO.get(), SoundSource.PLAYERS, 1.8F, 1.0F);
@@ -69,6 +70,21 @@ public class ExoframeKitItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
+        ChatFormatting tierColor = switch (this.frameTier) {
+            case 0 -> ChatFormatting.GRAY;
+            case 1 -> ChatFormatting.GREEN;
+            case 2 -> ChatFormatting.AQUA;
+            default -> ChatFormatting.GOLD;
+        };
+        tooltip.add(Component.translatable("tooltip.obsolete.exoframe_tier", ExoframeEntity.getTierDisplayName(this.frameTier))
+                .withStyle(tierColor));
+        tooltip.add(Component.translatable("tooltip.obsolete.exoframe_tier_stats",
+                (int) ExoframeEntity.getTierMaxHealth(this.frameTier),
+                (int) ExoframeEntity.getTierArmor(this.frameTier),
+                (int) ExoframeEntity.getTierAttackDamage(this.frameTier),
+                Math.round((ExoframeEntity.getTierMoveSpeed(this.frameTier) / ExoframeEntity.getTierMoveSpeed(1)) * 100.0D),
+                (int) ExoframeEntity.getTierRadarRange(this.frameTier)
+        ).withStyle(ChatFormatting.YELLOW));
         tooltip.add(Component.translatable("tooltip.obsolete.exoframe_kit_desc").withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.translatable("tooltip.obsolete.exoframe_kit_deploy").withStyle(ChatFormatting.AQUA));
         super.appendHoverText(stack, level, tooltip, flag);

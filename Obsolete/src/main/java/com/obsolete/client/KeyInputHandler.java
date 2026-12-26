@@ -121,6 +121,17 @@ public class KeyInputHandler {
                 ModNetworking.sendToServer(new ExoframeCloakC2SPacket());
             }
 
+            // First-person full armor visibility toggle (K key)
+            while (ModKeyMappings.KEY_TOGGLE_FP_ARMOR.consumeClick()) {
+                boolean next = !ExoframeClientConfig.FIRST_PERSON_ARMOR_VIEW.get();
+                ExoframeClientConfig.FIRST_PERSON_ARMOR_VIEW.set(next);
+                ExoframeClientConfig.SPEC.save();
+                mc.player.displayClientMessage(
+                        net.minecraft.network.chat.Component.translatable(
+                                next ? "message.obsolete.fp_armor_on" : "message.obsolete.fp_armor_off"),
+                        true);
+            }
+
             for (int i = 0; i < ModKeyMappings.KEY_EMOTES.length; i++) {
                 while (ModKeyMappings.KEY_EMOTES[i].consumeClick()) {
                     ModNetworking.sendToServer(new ExoframeEmoteC2SPacket(ExoframeEntity.EMOTES[i]));

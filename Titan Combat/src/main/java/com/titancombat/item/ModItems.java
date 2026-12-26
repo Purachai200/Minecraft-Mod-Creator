@@ -32,6 +32,10 @@ public class ModItems {
             () -> new TrooperBeaconItem(new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON)));
     public static final RegistryObject<Item> BULWARK_BEACON = ITEMS.register("bulwark_beacon",
             () -> new TitanFrameBeaconItem(com.titancombat.entity.TitanClass.BULWARK, new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON)));
+    public static final RegistryObject<Item> PILLAGER_RAIDER_BEACON = ITEMS.register("pillager_raider_beacon",
+            () -> new NpcTitanBeaconItem(com.titancombat.entity.BaseTitanEntity.NPC_PILLAGER_RAIDER, new Item.Properties().stacksTo(16).rarity(Rarity.EPIC)));
+    public static final RegistryObject<Item> VILLAGER_DEFENDER_BEACON = ITEMS.register("villager_defender_beacon",
+            () -> new NpcTitanBeaconItem(com.titancombat.entity.BaseTitanEntity.NPC_VILLAGER_DEFENDER, new Item.Properties().stacksTo(16).rarity(Rarity.RARE)));
 
     public static final RegistryObject<Item> PAINT_SPRAY_CAN = ITEMS.register("paint_spray_can",
             () -> new PaintSprayCanItem(new Item.Properties().stacksTo(1).durability(64).rarity(Rarity.RARE)));

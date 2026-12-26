@@ -172,5 +172,12 @@
   "tooltip.obsolete.hydro_jet.usage": "Underwater: swim where you look. Space rises, C dives, Ctrl boosts.",
   "message.obsolete.roller_dash.no_power": "[ROLLER UNITS OUT OF POWER - RECHARGE FE]",
   "subtitles.obsolete.exoframe_roller_dash": "Exoframe rollers skid",
-  "subtitles.obsolete.exoframe_hydro_jet": "Hydro-jet churns"
+  "subtitles.obsolete.exoframe_hydro_jet": "Hydro-jet churns",
+  "jei.obsolete.mech_assembly": "Mech Assembly Station",
+  "jei.obsolete.assemble_time": "%ss",
+  "key.obsolete.toggle_fp_armor": "Toggle First-Person Armor View",
+  "message.obsolete.fp_armor_on": "§a[Cockpit View] §fFirst-Person Full Armor: ON",
+  "message.obsolete.fp_armor_off": "§e[Cockpit View] §fFirst-Person Full Armor: OFF",
+  "tooltip.obsolete.exoframe_tier": "Chassis Grade: %s",
+  "tooltip.obsolete.exoframe_tier_stats": "HP: %s | Armor: %s | Melee: %s | Speed: %s%% | Radar: %sm"
 }

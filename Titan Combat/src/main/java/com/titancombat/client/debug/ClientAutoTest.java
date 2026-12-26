@@ -1947,6 +1947,14 @@ public final class ClientAutoTest {
             IssueAutoTest.run(mc);
             return;
         }
+        if (NAME.startsWith("v211")) {
+            V211AutoTest.run(mc);
+            return;
+        }
+        if (NAME.startsWith("v212")) {
+            V212AutoTest.run(mc);
+            return;
+        }
         if (NAME.startsWith("fleet")) {
             FleetAutoTest.run(mc, tick);
             return;

@@ -23,8 +23,13 @@ public class TransportVehicleRenderer<T extends BaseTransportVehicleEntity> exte
     public TransportVehicleRenderer(EntityRendererProvider.Context renderManager) {
         super(renderManager, new TransportVehicleModel<>());
         this.shadowRadius = 2.4F;
-        // PART C: AutoGlowingGeoLayer automatically binds and renders <texture>_glowmask.png with RenderType.eyes full-bright
-        this.addRenderLayer(new AutoGlowingGeoLayer<>(this));
+        // Use base ResourceManager texture for glowmask lookup so dynamic CamoTextures never crash AutoGlowingTexture
+        this.addRenderLayer(new AutoGlowingGeoLayer<>(this) {
+            @Override
+            protected ResourceLocation getTextureResource(T animatable) {
+                return ((TransportVehicleModel<T>) getGeoModel()).getBaseTextureResource(animatable);
+            }
+        });
     }
 
     // Vehicles are machines: no red hurt flash and no mob death tip-over

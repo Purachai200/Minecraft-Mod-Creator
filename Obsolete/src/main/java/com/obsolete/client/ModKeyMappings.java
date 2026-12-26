@@ -43,6 +43,13 @@ public class ModKeyMappings {
             KEY_CATEGORY
     );
 
+    public static final KeyMapping KEY_TOGGLE_FP_ARMOR = new KeyMapping(
+            "key.obsolete.toggle_fp_armor",
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_K,
+            KEY_CATEGORY
+    );
+
     // Same order as ExoframeEntity.EMOTES
     public static final KeyMapping[] KEY_EMOTES = {
             new KeyMapping("key.obsolete.emote.salute", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, KEY_CATEGORY),
@@ -57,6 +64,7 @@ public class ModKeyMappings {
         event.register(KEY_MECH_MELEE);
         event.register(KEY_RELOAD_WEAPON);
         event.register(KEY_MECH_CLOAK);
+        event.register(KEY_TOGGLE_FP_ARMOR);
         for (KeyMapping key : KEY_EMOTES) {
             event.register(key);
         }

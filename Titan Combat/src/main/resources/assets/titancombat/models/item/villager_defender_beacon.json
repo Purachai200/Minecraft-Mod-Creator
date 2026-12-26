@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "titancombat:item/villager_defender_beacon"
+  }
+}

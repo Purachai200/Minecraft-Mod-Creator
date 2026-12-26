@@ -141,6 +141,13 @@ public class KeyInputHandler {
             KEY_CATEGORY_TITAN
     );
 
+    public static final KeyMapping KEY_AUTO_MODE = new KeyMapping(
+            "key.titancombat.auto_mode",
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_M,
+            KEY_CATEGORY_TITAN
+    );
+
     private static final long KNEEL_DEBOUNCE_MS = 1500L; // stand-up / kneel clip length
     private static long lastKneelPressMs = 0L;
     private static long lastEjectPressMs = 0L;
@@ -148,7 +155,14 @@ public class KeyInputHandler {
     @SubscribeEvent
     public static void onKeyInput(InputEvent.Key event) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || !(mc.player.getVehicle() instanceof BaseMechEntity)) {
+        if (mc.player == null) {
+            return;
+        }
+        // Auto-Titan mode toggle works both on foot (for your bonded Titan nearby) and while piloting
+        if (mc.screen == null && KEY_AUTO_MODE.consumeClick()) {
+            ModNetworking.sendToServer(new TitanWeaponActionC2SPacket(TitanWeaponActionC2SPacket.CYCLE_AUTO_MODE));
+        }
+        if (!(mc.player.getVehicle() instanceof BaseMechEntity)) {
             return;
         }
 
@@ -391,5 +405,6 @@ public class KeyInputHandler {
         event.register(KEY_MARK_TARGET);
         event.register(KEY_TACTICAL_MAP);
         event.register(KEY_FIRE_HOWITZER);
+        event.register(KEY_AUTO_MODE);
     }
 }

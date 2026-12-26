@@ -72,6 +72,15 @@ public class TitanBulletEntity extends ThrowableProjectile {
             if (shooter.getVehicle() != null && (entity == shooter.getVehicle() || shooter.getVehicle().getPassengers().contains(entity))) {
                 return false;
             }
+            // Auto-Titan rounds never friendly-fire their registered owner or allied mechs
+            if (shooter instanceof BaseTitanEntity titan) {
+                if (titan.isAlliedTo(entity)) return false;
+                if (entity instanceof net.minecraft.world.entity.player.Player p
+                        && !titan.getOwnerUUID().isEmpty()
+                        && p.getUUID().toString().equals(titan.getOwnerUUID())) {
+                    return false;
+                }
+            }
         }
         return true;
     }

@@ -12906,19 +12906,6 @@
         }
       }
     },
-    "animation.terrain_frame_titan.trap_line_particle": {
-      "loop": true,
-      "animation_length": 0.5,
-      "bones": {
-        "line_particle": {
-          "rotation": [
-            "-90 - math.atan2(q.property('titan:line_height'), q.property('titan:line_range'))",
-            0,
-            0
-          ]
-        }
-      }
-    },
     "animation.terrain_frame_titan.entry_loaded_open_door": {
       "animation_length": 3,
       "bones": {

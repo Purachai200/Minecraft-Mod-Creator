@@ -320,5 +320,19 @@
   "item.titancombat.nanite_repair_module.desc": "Repairs %s hull per second",
   "item.titancombat.targeting_computer_module": "Targeting Computer Module",
   "item.titancombat.targeting_computer_module.desc": "+%s%% weapon damage",
-  "item.titancombat.accessory.slot": "Fits the titan bay's MOD accessory slot"
+  "item.titancombat.accessory.slot": "Fits the titan bay's MOD accessory slot",
+  "key.titancombat.auto_mode": "Cycle Auto-Titan AI (Follow / Guard / Standby)",
+  "message.titancombat.auto_follow": "§a[AUTO-TITAN] %s: §bFOLLOW MODE §7— Following Pilot & engaging hostiles.",
+  "message.titancombat.auto_guard": "§6[AUTO-TITAN] %s: §eGUARD MODE §7— Holding position & engaging hostiles.",
+  "message.titancombat.auto_standby": "§7[AUTO-TITAN] %s: STANDBY MODE — Autonomous AI offline.",
+  "message.titancombat.auto_no_titan": "§c[AUTO-TITAN] No bonded Titan found within 64m.",
+  "message.titancombat.monarch_upgrade_1": "§b[UPGRADE CORE — STAGE 1] §eArc Rounds Online! §7(+25% weapon damage, 2x XO-16 shield siphon)",
+  "message.titancombat.monarch_upgrade_2": "§b[UPGRADE CORE — STAGE 2] §eRearm & Rapid Reload Online! §7(-35% reload, +20% fire rate, +40% dash regen)",
+  "message.titancombat.monarch_upgrade_3": "§6[UPGRADE CORE — STAGE 3] §eSuperior Chassis Online! §7(+100 Max HP, +30% Max Shield, +40% weapon damage)",
+  "item.titancombat.pillager_raider_beacon": "Pillager Raider Titan Beacon",
+  "item.titancombat.villager_defender_beacon": "Village Defender Titan Beacon",
+  "message.titancombat.npc_raider_deployed": "§c[RAID ALERT] Pillager Raider %s deployed!",
+  "message.titancombat.npc_defender_deployed": "§b[VILLAGE DEFENSE] Allied Village Defender %s deployed!",
+  "message.titancombat.npc_raider_locked": "§c[HOSTILE UNIT] Cannot hijack an active Pillager Raider Titan!",
+  "message.titancombat.npc_defender_autonomous": "§b[VILLAGE DEFENSE] Autonomous Village Defender unit — cockpit locked."
 }
