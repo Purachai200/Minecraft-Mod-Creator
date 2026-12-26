@@ -2307,6 +2307,27 @@ public final class ClientAutoTest {
                         throw new AssertionError("Anti-hijack failed: r=" + rRes + " d=" + dRes);
                     }
 
+                    // Pilot protection check: hitting seated Pillager must redirect damage to Exoframe (0 dmg to Pillager!)
+                    float pilHpBefore = pilotP.getHealth();
+                    float exoHpBefore = raider.getHealth();
+                    pilotP.hurt(level.damageSources().mobAttack(p), 25.0F);
+                    if (pilotP.getHealth() < pilHpBefore || raider.getHealth() >= exoHpBefore) {
+                        throw new AssertionError("NPC pilot protection failed! pilHp=" + pilotP.getHealth() + "/" + pilHpBefore
+                                + " exoHp=" + raider.getHealth() + "/" + exoHpBefore);
+                    }
+                    raider.setHealth(raider.getMaxHealth());
+
+                    // Field repair check: Iron Ingot heals damaged allied Village Defender Exoframe
+                    defender.setHealth(defender.getMaxHealth() - 50.0F);
+                    float defDamagedHp = defender.getHealth();
+                    p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_INGOT, 2));
+                    var repRes = defender.mobInteract(p, net.minecraft.world.InteractionHand.MAIN_HAND);
+                    if (!repRes.consumesAction() || defender.getHealth() <= defDamagedHp + 20.0F) {
+                        throw new AssertionError("Exoframe Iron Ingot repair failed! res=" + repRes + " hp=" + defender.getHealth());
+                    }
+                    p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                    defender.setHealth(defender.getMaxHealth());
+
                     // NBT round-trip check
                     net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
                     raider.addAdditionalSaveData(tag);

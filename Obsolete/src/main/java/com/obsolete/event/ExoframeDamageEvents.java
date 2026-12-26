@@ -3,10 +3,12 @@ package com.obsolete.event;
 import com.obsolete.entity.ExoframeEntity;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
+import net.minecraftforge.event.entity.living.LivingFallEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
@@ -14,49 +16,52 @@ import net.minecraftforge.fml.common.Mod;
 public class ExoframeDamageEvents {
 
     /**
-     * Intercepts incoming damage targeting the riding player (pilot protection).
-     * Redirects projectile hits (TaCZ, SBW, arrows) and kinetic impacts to the Exoframe chassis.
+     * Intercepts incoming damage targeting ANY riding pilot (Player, Pillager Raider, or Village Defender).
+     * Redirects projectiles (TaCZ, SBW, arrows) and combat hits to the Exoframe chassis so the pilot
+     * never dies before the Exoframe itself is destroyed.
      */
     @SubscribeEvent
     public static void onPilotAttacked(LivingAttackEvent event) {
-        if (event.getEntity() instanceof Player player) {
-            if (player.getVehicle() instanceof ExoframeEntity exoframe && exoframe.isAlive()) {
-                DamageSource source = event.getSource();
+        LivingEntity pilot = event.getEntity();
+        if (pilot.getVehicle() instanceof ExoframeEntity exoframe && exoframe.isAlive() && !exoframe.isDying()) {
+            DamageSource source = event.getSource();
+            if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+                return;
+            }
+            // Ignore friendly fire from the Exoframe itself or allied units
+            if (source.getEntity() == exoframe || (source.getEntity() != null && exoframe.isAlliedTo(source.getEntity()))) {
+                event.setCanceled(true);
+                return;
+            }
 
-                // Check if incoming damage is from any projectile (TaCZ, SBW, vanilla) or general hostile attack
-                boolean isProjectile = source.getDirectEntity() instanceof Projectile
-                        || source.is(net.minecraft.tags.DamageTypeTags.IS_PROJECTILE)
-                        || source.getMsgId().contains("bullet")
-                        || source.getMsgId().contains("tacz")
-                        || source.getMsgId().contains("gun");
+            boolean isProjectile = source.getDirectEntity() instanceof Projectile
+                    || source.is(DamageTypeTags.IS_PROJECTILE)
+                    || source.getMsgId().contains("bullet")
+                    || source.getMsgId().contains("tacz")
+                    || source.getMsgId().contains("gun");
 
-                if (isProjectile || !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
-                    // Cancel damage on the pilot player
-                    event.setCanceled(true);
+            // Cancel damage on the seated pilot and redirect full impact to the Exoframe chassis
+            event.setCanceled(true);
+            exoframe.hurt(source, event.getAmount());
 
-                    // Redirect damage to the Exoframe (which applies armor mitigation and degradation)
-                    exoframe.hurt(source, event.getAmount());
-
-                    // Play metallic deflection sound
-                    player.level().playSound(null, player.blockPosition(),
-                            SoundEvents.NETHERITE_BLOCK_HIT, SoundSource.PLAYERS, 1.2F, 1.2F);
-                }
+            if (isProjectile) {
+                pilot.level().playSound(null, pilot.blockPosition(),
+                        SoundEvents.NETHERITE_BLOCK_HIT, SoundSource.PLAYERS, 1.1F, 1.2F);
             }
         }
     }
 
     /**
-     * Completely suppresses fall damage on the pilot player while riding or transitioning out of an Exoframe.
+     * Suppresses fall damage on any riding pilot while seated inside an Exoframe.
      */
     @SubscribeEvent
-    public static void onPilotFall(net.minecraftforge.event.entity.living.LivingFallEvent event) {
-        if (event.getEntity() instanceof Player player) {
-            if (player.getVehicle() instanceof ExoframeEntity) {
-                event.setCanceled(true);
-                event.setDistance(0.0F);
-                player.resetFallDistance();
-                player.fallDistance = 0.0F;
-            }
+    public static void onPilotFall(LivingFallEvent event) {
+        LivingEntity pilot = event.getEntity();
+        if (pilot.getVehicle() instanceof ExoframeEntity) {
+            event.setCanceled(true);
+            event.setDistance(0.0F);
+            pilot.resetFallDistance();
+            pilot.fallDistance = 0.0F;
         }
     }
 }

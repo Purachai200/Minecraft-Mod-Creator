@@ -1418,9 +1418,68 @@ public class ExoframeEntity extends PathfinderMob implements GeoEntity, MenuProv
         return modularInventory.getStackInSlot(slot.getIndex());
     }
 
+    private boolean hasDamagedArmorPlates() {
+        for (ExoframeArmorSlot slot : new ExoframeArmorSlot[]{
+                ExoframeArmorSlot.HEAD, ExoframeArmorSlot.CHEST, ExoframeArmorSlot.ARMS, ExoframeArmorSlot.LEGS}) {
+            ItemStack st = modularInventory.getStackInSlot(slot.getIndex());
+            if (!st.isEmpty() && st.isDamageableItem() && st.getDamageValue() > 0) return true;
+        }
+        return false;
+    }
+
+    private void repairEquippedArmorPlates(float fraction) {
+        for (ExoframeArmorSlot slot : new ExoframeArmorSlot[]{
+                ExoframeArmorSlot.HEAD, ExoframeArmorSlot.CHEST, ExoframeArmorSlot.ARMS, ExoframeArmorSlot.LEGS}) {
+            ItemStack st = modularInventory.getStackInSlot(slot.getIndex());
+            if (!st.isEmpty() && st.isDamageableItem() && st.getDamageValue() > 0) {
+                int restore = Math.max(1, Math.round(st.getMaxDamage() * fraction));
+                st.setDamageValue(Math.max(0, st.getDamageValue() - restore));
+            }
+        }
+    }
+
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (isDying()) return InteractionResult.FAIL;
+
+        ItemStack held = player.getItemInHand(hand);
+
+        // Field Repair System: Iron Ingot (+35 HP), Reinforced Steel Plate (+80 HP), Iron Block (Full HP)
+        // Works on player Exoframes AND allied Village Defender Exoframes (never hostile Pillager Raiders)
+        if (!isPillagerRaider() && (held.is(net.minecraft.world.item.Items.IRON_INGOT)
+                || held.is(ModItems.REINFORCED_STEEL_PLATE.get())
+                || held.is(net.minecraft.world.item.Items.IRON_BLOCK))) {
+            boolean needsHull = this.getHealth() < this.getMaxHealth() - 0.1F;
+            boolean needsArmor = hasDamagedArmorPlates();
+            if (needsHull || needsArmor) {
+                if (!this.level().isClientSide) {
+                    float healAmount;
+                    float armorRestoreFrac;
+                    if (held.is(net.minecraft.world.item.Items.IRON_BLOCK)) {
+                        healAmount = this.getMaxHealth();
+                        armorRestoreFrac = 0.60F;
+                    } else if (held.is(ModItems.REINFORCED_STEEL_PLATE.get())) {
+                        healAmount = 80.0F;
+                        armorRestoreFrac = 0.35F;
+                    } else {
+                        healAmount = 35.0F;
+                        armorRestoreFrac = 0.15F;
+                    }
+                    this.heal(healAmount);
+                    repairEquippedArmorPlates(armorRestoreFrac);
+                    if (!player.getAbilities().instabuild) held.shrink(1);
+                    this.level().playSound(null, this.blockPosition(), SoundEvents.ANVIL_USE, SoundSource.PLAYERS, 1.1F, 1.35F);
+                    if (this.level() instanceof ServerLevel sl) {
+                        sl.sendParticles(ParticleTypes.HAPPY_VILLAGER, this.getX(), this.getY() + 1.8D, this.getZ(), 10, 0.8D, 0.8D, 0.8D, 0.05D);
+                        sl.sendParticles(ParticleTypes.CRIT, this.getX(), this.getY() + 1.6D, this.getZ(), 8, 0.6D, 0.6D, 0.6D, 0.12D);
+                    }
+                    player.displayClientMessage(Component.literal(
+                            String.format("§a[Exoframe Repaired] §fHull: %d / %d HP",
+                                    Math.round(this.getHealth()), Math.round(this.getMaxHealth()))), true);
+                }
+                return InteractionResult.sidedSuccess(this.level().isClientSide);
+            }
+        }
 
         // Block boarding/stealing an active NPC-piloted Exoframe while its Pillager/Villager pilot is still alive inside
         if (isNpcExoframe() && !this.getPassengers().isEmpty()) {
@@ -1431,8 +1490,6 @@ public class ExoframeEntity extends PathfinderMob implements GeoEntity, MenuProv
             }
             return InteractionResult.FAIL;
         }
-
-        ItemStack held = player.getItemInHand(hand);
         // Kit Item chassis re-tiering
         if (held.getItem() instanceof com.obsolete.item.ExoframeKitItem kit) {
             if (!this.level().isClientSide) {
