@@ -2372,6 +2372,141 @@ public final class ClientAutoTest {
         };
     }
 
+    private static Step[] weaponQa;
+
+    /** Live visual QA for redesigned weapon models & multi-stage reload animations (3rd-person + 1st-person). */
+    private static Step[] buildWeaponQaSteps() {
+        return new Step[] {
+                new Step(20, mc -> serverLevel(mc, (p, level) -> {
+                    level.setDayTime(6000L);
+                    level.setWeatherParameters(60000, 0, false, false);
+                    p.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+                    p.getAbilities().flying = true;
+                    p.onUpdateAbilities();
+                    p.setNoGravity(true);
+                    int px = p.getBlockX(), py = 100, pz = p.getBlockZ();
+                    exoX = px + 0.5D; exoY = py; exoZ = pz + 0.5D;
+                    level.getEntitiesOfClass(Entity.class, new AABB(px - 60, py - 20, pz - 60, px + 60, py + 40, pz + 60))
+                            .stream().filter(e -> !(e instanceof ServerPlayer)).forEach(Entity::discard);
+                    for (int dx = -24; dx <= 24; dx++) {
+                        for (int dz = -24; dz <= 24; dz++) {
+                            level.setBlockAndUpdate(new BlockPos(px + dx, py - 1, pz + dz), Blocks.SMOOTH_STONE.defaultBlockState());
+                            for (int y = py; y <= py + 12; y++) {
+                                level.setBlockAndUpdate(new BlockPos(px + dx, y, pz + dz), Blocks.AIR.defaultBlockState());
+                            }
+                        }
+                    }
+                    ExoframeEntity exo = ModEntities.EXOFRAME.get().create(level);
+                    if (exo == null) throw new AssertionError("Failed to create Exoframe");
+                    exo.moveTo(exoX, exoY, exoZ, 0.0F, 0.0F);
+                    exo.setYBodyRot(0.0F);
+                    exo.setYHeadRot(0.0F);
+                    exo.setCamoPattern(1); // Woodland tactical
+                    loadout(exo, ModItems.EXOFRAME_ASSAULT_RIFLE.get());
+                    level.addFreshEntity(exo);
+                    exoframeId = exo.getId();
+                    aimPlayerAt(p, exoX - 0.5D, exoY + 3.0D, exoZ - 1.2D, 5.8D, -48.0D, 0.5D);
+                })),
+                new Step(28, mc -> {
+                    mc.options.pauseOnLostFocus = false;
+                    mc.options.hideGui = true;
+                    mc.options.setCameraType(CameraType.FIRST_PERSON);
+                }),
+                // 1. Assault Rifle close-up (aimed) + Reload Stage 1 (Mag Out) + Stage 2 (Bolt Rack)
+                new Step(32, mc -> serverExoById(mc, (p, exo) -> exo.setAiming(true))),
+                new Step(42, mc -> shot(mc, "wqa_01_rifle_redesigned")),
+                new Step(46, mc -> serverExoById(mc, (p, exo) -> {
+                    exo.setAiming(false);
+                    var stack = exo.getModularInventory().getStackInSlot(ExoframeArmorSlot.MAIN_WEAPON.getIndex());
+                    com.obsolete.item.ExoframeWeaponItem.setLoadedAmmo(stack, 0);
+                    p.getInventory().add(new ItemStack(ModItems.AMMO_20MM.get(), 64));
+                    exo.triggerReload(p);
+                    if (!exo.isWeaponReloading()) throw new AssertionError("Assault Rifle failed to start reload!");
+                    aimPlayerAt(p, exoX - 0.2D, exoY + 3.1D, exoZ - 1.0D, 5.4D, 28.0D, 0.5D);
+                })),
+                new Step(60, mc -> shot(mc, "wqa_02_rifle_reload_magout")),
+                new Step(74, mc -> shot(mc, "wqa_03_rifle_reload_boltrack")),
+
+                // 2. Heavy Machine Gun: open feed cover + side ammo box swap!
+                new Step(92, mc -> serverExoById(mc, (p, exo) -> {
+                    loadout(exo, ModItems.EXOFRAME_MACHINE_GUN.get());
+                    var stack = exo.getModularInventory().getStackInSlot(ExoframeArmorSlot.MAIN_WEAPON.getIndex());
+                    com.obsolete.item.ExoframeWeaponItem.setLoadedAmmo(stack, 0);
+                    p.getInventory().add(new ItemStack(ModItems.AMMO_20MM.get(), 64));
+                    exo.triggerReload(p);
+                    aimPlayerAt(p, exoX - 0.2D, exoY + 3.1D, exoZ - 1.0D, 5.6D, 38.0D, 0.7D);
+                })),
+                new Step(110, mc -> shot(mc, "wqa_04_mg_reload_cover_open")),
+
+                // 3. 6-Barrel Minigun + 12-Sided Shotgun Drum + Sniper AMR close-ups
+                new Step(135, mc -> serverExoById(mc, (p, exo) -> {
+                    loadout(exo, ModItems.EXOFRAME_MINIGUN.get());
+                    exo.setAiming(true);
+                    exo.triggerRecoilAnim();
+                    aimPlayerAt(p, exoX - 0.5D, exoY + 2.9D, exoZ - 1.4D, 5.8D, -42.0D, 0.5D);
+                })),
+                new Step(146, mc -> shot(mc, "wqa_05_minigun_6barrel")),
+
+                new Step(150, mc -> serverExoById(mc, (p, exo) -> {
+                    loadout(exo, ModItems.EXOFRAME_SHOTGUN_BREACHER.get());
+                    exo.setAiming(true);
+                })),
+                new Step(160, mc -> shot(mc, "wqa_06_shotgun_12sided_drum")),
+
+                new Step(164, mc -> serverExoById(mc, (p, exo) -> {
+                    loadout(exo, ModItems.EXOFRAME_SNIPER_RIFLE.get());
+                    exo.setAiming(true);
+                    aimPlayerAt(p, exoX - 0.5D, exoY + 3.0D, exoZ - 1.8D, 6.6D, -52.0D, 0.5D);
+                })),
+                new Step(174, mc -> shot(mc, "wqa_07_sniper_amr")),
+
+                // 4. 40mm Grenade Launcher cylinder swung out & spinning during reload!
+                new Step(178, mc -> serverExoById(mc, (p, exo) -> {
+                    loadout(exo, ModItems.EXOFRAME_GRENADE_LAUNCHER.get());
+                    exo.setAiming(false);
+                    var stack = exo.getModularInventory().getStackInSlot(ExoframeArmorSlot.MAIN_WEAPON.getIndex());
+                    com.obsolete.item.ExoframeWeaponItem.setLoadedAmmo(stack, 0);
+                    p.getInventory().add(new ItemStack(ModItems.AMMO_40MM_GRENADE.get(), 32));
+                    exo.triggerReload(p);
+                    aimPlayerAt(p, exoX - 0.2D, exoY + 3.0D, exoZ - 1.0D, 5.4D, 35.0D, 0.5D);
+                })),
+                new Step(196, mc -> shot(mc, "wqa_08_gl_reload_cylinder")),
+
+                // 5. FIRST-PERSON COCKPIT RELOAD VIEW (Player riding Exoframe!)
+                new Step(220, mc -> serverExoById(mc, (p, exo) -> {
+                    p.setNoGravity(false);
+                    loadout(exo, ModItems.EXOFRAME_ASSAULT_RIFLE.get());
+                    exo.setAiming(false);
+                    p.startRiding(exo, true);
+                    p.setYRot(0.0F);
+                    p.setXRot(0.0F);
+                    var stack = exo.getModularInventory().getStackInSlot(ExoframeArmorSlot.MAIN_WEAPON.getIndex());
+                    com.obsolete.item.ExoframeWeaponItem.setLoadedAmmo(stack, 0);
+                    p.getInventory().add(new ItemStack(ModItems.AMMO_20MM.get(), 64));
+                    exo.triggerReload(p);
+                })),
+                new Step(224, mc -> {
+                    mc.options.setCameraType(CameraType.FIRST_PERSON);
+                    if (mc.player != null) {
+                        mc.player.setYRot(0.0F);
+                        mc.player.yRotO = 0.0F;
+                        mc.player.setXRot(12.0F);
+                    }
+                }),
+                new Step(234, mc -> shot(mc, "wqa_09_fp_reload_magout")),
+                new Step(246, mc -> shot(mc, "wqa_10_fp_reload_boltrack")),
+                new Step(265, mc -> serverExoById(mc, (p, exo) -> {
+                    var stack = exo.getModularInventory().getStackInSlot(ExoframeArmorSlot.MAIN_WEAPON.getIndex());
+                    int loaded = com.obsolete.item.ExoframeWeaponItem.getLoadedAmmo(stack);
+                    if (exo.isWeaponReloading() || loaded <= 0) {
+                        throw new AssertionError("Reload did not complete cleanly! reloading=" + exo.isWeaponReloading() + " ammo=" + loaded);
+                    }
+                    ObsoleteMod.LOGGER.info("[autotest] WEAPON_QA_ALL_PASSED loadedAmmo={}", loaded);
+                })),
+                new Step(270, mc -> mc.stop())
+        };
+    }
+
     private static void loadout(ExoframeEntity exo, net.minecraft.world.item.Item weapon) {
         var inv = exo.getModularInventory();
         inv.setStackInSlot(ExoframeArmorSlot.HEAD.getIndex(), new ItemStack(ModItems.ARMOR_SAND_HEAD.get()));
@@ -2442,6 +2577,8 @@ public final class ClientAutoTest {
             activeSteps = (v180 != null ? v180 : (v180 = buildV180Steps()));
         } else if (NAME.equals("v190")) {
             activeSteps = (v190 != null ? v190 : (v190 = buildV190Steps()));
+        } else if (NAME.equals("weapon_qa")) {
+            activeSteps = (weaponQa != null ? weaponQa : (weaponQa = buildWeaponQaSteps()));
         } else {
             activeSteps = SHOWCASE;
         }

@@ -102,7 +102,7 @@ public class ExoframeRenderer extends GeoEntityRenderer<ExoframeEntity> {
         if (name.equals("torso") || name.equals("pelvis") || name.equals("backpack")) {
             return true;
         }
-        if (name.startsWith("armor_chest_") || name.startsWith("backpack_")) {
+        if (name.equals("armor_chest") || name.startsWith("armor_chest_") || name.startsWith("backpack_")) {
             return true;
         }
         if (name.contains("thigh") || name.contains("shin") || name.contains("foot") || name.contains("leg")) {

@@ -190,72 +190,90 @@ def h(x, y, s=0):
 
 
 def base_color(mat, fx, fy, fw, fh, pal, seed):
-    """Material colour at face-local pixel (fx, fy) of an fw x fh face."""
+    """Studio-grade military firearm surface materials at face-local pixel (fx, fy)."""
     n = h(fx, fy, seed) - 0.5
     if mat == "gunmetal":
-        c = 54 + n * 10
-        return c, c + 3, c + 7
-    if mat == "blued":
-        c = 40 + n * 6 + (4 if fy % 3 == 0 else 0)
-        return c, c + 4, c + 14
-    if mat == "steel":
-        c = 128 + n * 14 + 10 * math.sin(fx * 0.9 + seed)
+        # Anodized matte tactical gunmetal with brushed horizontal sheen & subtle machined seam
+        streak = 5.0 * math.sin(fy * 1.4 + seed) + (6 if fy == 1 else 0)
+        c = 50 + n * 8 + streak
         return c, c + 4, c + 9
+    if mat == "blued":
+        # Deep cold-blued gun barrel steel with longitudinal fluting highlight
+        flute = 10 if (fy % 2 == 0 and fh >= 2) else -3
+        c = 36 + n * 5 + flute
+        return c, c + 5, c + 17
+    if mat == "steel":
+        # Machined brushed chrome-moly steel with crisp metallic banding
+        band = 14 * math.sin(fx * 0.75 + seed) + (12 if fy == 0 else 0)
+        c = 136 + n * 12 + band
+        return c, c + 5, c + 11
     if mat == "chrome":
-        c = 200 + 40 * math.sin(fx * 1.3) + n * 10
-        return c, c + 2, c + 6
+        c = 208 + 38 * math.sin(fx * 1.1 + fy * 0.4) + n * 8
+        return c, c + 3, c + 8
     if mat == "heat":
+        # Authentic titanium/steel muzzle heat patina: straw gold -> violet-blue -> carbon muzzle soot
         t = fx / max(1, fw - 1)
-        r, g, b = (70 + 70 * t, 62 + 30 * t, 70 - 20 * t) if t < 0.6 else (60, 66, 110)
-        soot = 28 if t > 0.85 else 0
-        return r + n * 10 - soot, g + n * 10 - soot, b + n * 10 - soot
+        if t < 0.45:
+            r, g, b = 96 + 68 * t, 78 + 38 * t, 68 - 18 * t
+        elif t < 0.80:
+            u = (t - 0.45) / 0.35
+            r, g, b = 126 - 62 * u, 95 - 32 * u, 60 + 58 * u
+        else:
+            r, g, b = 32, 34, 42
+        return r + n * 8, g + n * 8, b + n * 8
     if mat in ("paint", "ammo_can", "fuel", "warhead"):
         if mat == "fuel":
-            col = (150, 38, 30)
+            col = (164, 36, 28)
         elif mat == "warhead":
-            col = (78, 86, 58)
+            col = (74, 88, 56)
         else:
             blot = int(h(fx // 3, fy // 3, seed + 7) * 5)   # chunky camo blots
             col = pal[0] if blot < 3 else pal[1 if blot == 3 else 2]
             if mat == "ammo_can":
-                col = tuple(v - 12 for v in col)
+                col = tuple(v - 10 for v in col)
         r, g, b = col
-        if h(fx, fy, seed + 3) > 0.94:                      # paint chips down to bare steel
-            return 112, 112, 108
-        return r + n * 8, g + n * 8, b + n * 8
+        if h(fx, fy, seed + 3) > 0.945:                     # chipped paint revealing bare steel
+            return 132, 136, 142
+        return r + n * 7, g + n * 7, b + n * 7
     if mat == "mag":
-        c = 46 + n * 8 + (14 if fy % 3 == 0 else 0)
-        return c, c + 2, c + 5
+        # Parkerized ribbed steel/polymer magazine with stamped reinforcement ribs
+        rib = 16 if fy % 3 == 0 else (-4 if fy % 3 == 2 else 0)
+        c = 44 + n * 7 + rib
+        return c, c + 3, c + 7
     if mat == "wood":
-        grain = 18 * math.sin(fy * 1.7 + 3 * math.sin(fx * 0.35 + seed))
-        knot = -30 if h(fx // 2, fy // 2, seed + 11) > 0.97 else 0
-        return 122 + grain + knot, 72 + grain * 0.6 + knot, 38 + grain * 0.3 + knot
+        # Rich oiled military walnut grain with warm satin depth
+        grain = 20 * math.sin(fy * 1.6 + 2.8 * math.sin(fx * 0.32 + seed))
+        knot = -28 if h(fx // 2, fy // 2, seed + 11) > 0.965 else 0
+        return 132 + grain + knot, 74 + grain * 0.58 + knot, 36 + grain * 0.28 + knot
     if mat == "polymer":
-        c = 34 + (6 if h(fx, fy, seed) > 0.6 else 0)
-        return c, c, c + 2
+        # Stippled matte tactical carbon-polymer
+        stipple = 7 if ((fx ^ fy) & 1) == 0 and h(fx, fy, seed) > 0.45 else -3
+        c = 33 + stipple
+        return c, c + 1, c + 3
     if mat == "rubber":
-        c = 24 + (8 if (fx + fy) % 3 == 0 else 0)
-        return c, c, c
+        c = 22 + (9 if (fx + fy) % 3 == 0 else 0)
+        return c, c, c + 2
     if mat == "fabric":
         c = 8 if (fx + fy) % 2 == 0 else -6
-        return 92 + c + n * 8, 86 + c + n * 8, 62 + c + n * 6
+        return 94 + c + n * 7, 88 + c + n * 7, 64 + c + n * 6
     if mat == "brass":
-        c = n * 16 + (24 if fy == 0 else 0)
-        return 206 + c, 164 + c, 64 + c * 0.5
+        c = n * 14 + (28 if fy == 0 else -8 if fy == fh - 1 else 0)
+        return 216 + c, 174 + c, 66 + c * 0.5
     if mat == "copper":
-        return 182 + n * 14, 102 + n * 10, 52 + n * 6
+        return 192 + n * 12, 108 + n * 9, 52 + n * 6
     if mat == "rail":
-        return (66, 70, 78) if fx % 3 < 2 else (22, 24, 28)
+        return (78, 84, 94) if fx % 2 == 0 else (20, 22, 26)
     if mat == "optic":
-        c = 28 + (10 if fx % 4 == 0 else 0)
-        return c, c + 2, c + 4
+        # Hard-anodized scope housing with knurled turret bands
+        c = 28 + (14 if fx % 4 == 0 else 0)
+        return c, c + 3, c + 6
     if mat in ("lens", "lens_g"):
         cx, cy = fw / 2.0, fh / 2.0
-        if abs(fx - cx) < 0.8 and abs(fy - cy) < 0.8:
-            return (255, 50, 40) if mat == "lens" else (255, 230, 60)
+        if abs(fx - cx) < 0.85 and abs(fy - cy) < 0.85:
+            return (255, 60, 48) if mat == "lens" else (255, 240, 80)
         if abs(fx - fy) <= 0:
-            return (190, 245, 255) if mat == "lens" else (170, 255, 210)
-        return (34, 110, 190) if mat == "lens" else (30, 150, 90)
+            return (210, 250, 255) if mat == "lens" else (185, 255, 220)
+        return (30, 128, 220) if mat == "lens" else (28, 178, 105)
     if mat == "hazard":
         return (240, 196, 24) if ((fx + fy) // 2) % 2 == 0 else (26, 28, 30)
     if mat == "perforated":
@@ -331,10 +349,16 @@ def paint_cube(raw, tw, th, u, v, size, mat, pal, seed, stencil=None):
                 r, g, b = base_color(mat, fx, fy, fw, fh, pal, seed + fi)
                 s = SHADE[kind]
                 if kind in ("side", "front", "back") and fh > 2:
-                    s -= 10 * fy / (fh - 1)                     # grime collects toward the bottom
+                    # Top specular bevel highlight + baked bottom ambient occlusion
+                    if fy == 0:
+                        s += 14
+                    elif fy == fh - 1:
+                        s -= 14
+                    else:
+                        s -= 9 * fy / (fh - 1)
                 if mat in WORN_EDGE and fw >= 3 and fh >= 3 and (fx in (0, fw - 1) or fy in (0, fh - 1)):
-                    if h(fx, fy, seed + 5) > 0.35:              # rubbed-through edges
-                        r, g, b = r * 0.5 + 60, g * 0.5 + 60, b * 0.5 + 62
+                    if h(fx, fy, seed + 5) > 0.30:              # machined edge highlight / worn steel bevel
+                        r, g, b = r * 0.45 + 78, g * 0.45 + 80, b * 0.45 + 84
                 put(fx0 + fx, fy0 + fy, (r + s, g + s, b + s))
         if mat == "warhead" and kind in ("side", "front", "back") and fh >= 3:
             for fx in range(fw):

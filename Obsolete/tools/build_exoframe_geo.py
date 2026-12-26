@@ -185,6 +185,33 @@ BONES = [
     ('armor_float_ring', 'pelvis', [0, 17, 0], [500, 660]),
     ('backpack_radar', 'torso', [0, 24, 8], [750, 660]),
     ('weapon_fishing_rod', 'right_hand_weapon_mount', [-7.0, 16.0, -2.0], [240, 840]),
+    # Articulated weapon sub-bones for reload & firing animations (parented to each weapon so hide/show inherits)
+    ('weapon_assault_rifle_mag', 'weapon_assault_rifle', [-8.0, 11.8, -5.2], [0, 736]),
+    ('weapon_assault_rifle_bolt', 'weapon_assault_rifle', [-8.0, 14.3, -4.0], [0, 736]),
+    ('weapon_sniper_amr_mag', 'weapon_sniper_amr', [-8.0, 11.5, -5.8], [0, 736]),
+    ('weapon_sniper_amr_bolt', 'weapon_sniper_amr', [-8.0, 14.3, -1.0], [0, 736]),
+    ('weapon_machine_gun_mag', 'weapon_machine_gun', [-4.2, 11.5, -5.6], [0, 736]),
+    ('weapon_machine_gun_bolt', 'weapon_machine_gun', [-8.0, 15.0, -7.6], [0, 736]),
+    ('weapon_minigun_m134_mag', 'weapon_minigun_m134', [-4.8, 10.6, 1.5], [0, 736]),
+    ('weapon_minigun_m134_bolt', 'weapon_minigun_m134', [-8.0, 13.4, -8.0], [0, 736]),
+    ('weapon_rocket_launcher_mag', 'weapon_rocket_launcher', [-8.0, 14.2, 2.2], [0, 736]),
+    ('weapon_rpg7_heavy_mag', 'weapon_rpg7_heavy', [-8.0, 14.0, -14.5], [0, 736]),
+    ('weapon_battle_rifle_mag', 'weapon_battle_rifle', [-8.0, 12.0, -5.1], [0, 736]),
+    ('weapon_battle_rifle_bolt', 'weapon_battle_rifle', [-8.0, 15.1, -9.8], [0, 736]),
+    ('weapon_autocannon_30mm_mag', 'weapon_autocannon_30mm', [-5.5, 12.6, -6.0], [0, 736]),
+    ('weapon_autocannon_30mm_bolt', 'weapon_autocannon_30mm', [-8.0, 15.6, -12.0], [0, 736]),
+    ('weapon_shotgun_breacher_mag', 'weapon_shotgun_breacher', [-8.0, 9.2, -5.6], [0, 736]),
+    ('weapon_shotgun_breacher_bolt', 'weapon_shotgun_breacher', [-8.0, 14.2, -5.5], [0, 736]),
+    ('weapon_grenade_launcher_mag', 'weapon_grenade_launcher', [-8.0, 14.0, -6.8], [0, 736]),
+    ('weapon_recoilless_rifle_mag', 'weapon_recoilless_rifle', [-8.0, 14.2, 9.0], [0, 736]),
+    ('weapon_recoilless_rifle_bolt', 'weapon_recoilless_rifle', [-9.8, 14.2, 9.2], [0, 736]),
+    ('weapon_atgm_guided_mag', 'weapon_atgm_guided', [-8.0, 14.2, 5.5], [0, 736]),
+    ('weapon_flamethrower_mag', 'weapon_flamethrower', [-8.0, 10.0, -11.0], [0, 736]),
+    ('weapon_antitank_rifle_mag', 'weapon_antitank_rifle', [-8.0, 14.0, -3.8], [0, 736]),
+    ('weapon_antitank_rifle_bolt', 'weapon_antitank_rifle', [-8.0, 14.0, -0.5], [0, 736]),
+    ('weapon_pile_bunker_mag', 'weapon_pile_bunker', [-8.0, 16.4, -5.5], [0, 736]),
+    ('weapon_pile_bunker_bolt', 'weapon_pile_bunker', [-8.0, 14.0, -16.0], [0, 736]),
+    ('weapon_smoke_launcher_mag', 'weapon_smoke_launcher', [-9.0, 14.5, -10.5], [0, 736]),
     # mobility equipment (tools/armor_sets/mobility.py): roller dash pods (unit pivot = heel hinge, wheel pivot = axle)
     ('roller_left_unit', 'left_foot', [4.5, 2.4, 4.6], [520, 524]),
     ('roller_left_wheel', 'roller_left_unit', [4.5, 1.4, 6.2], [520, 524]),
@@ -413,183 +440,256 @@ def KX(x0, x1, y0, y1, z0, z1):
 
 
 def tz(cy, z0, z1, r, dx=0.0):
-    """Round tube along z (three-box octagon)."""
-    return disc_z(X + dx, cy, z0, r, z1 - z0)
+    """Smooth 8-sided rotated cylindrical tube along Z (4 strips at 45 deg)."""
+    cx = X + dx
+    strip = round(2.0 * r * math.tan(math.pi / 8.0), 3)
+    d = z1 - z0
+    return [rot_box(cx - strip / 2, cy - r, z0, strip, 2.0 * r, d, cx, cy, z0, 0, 0, k * 45) for k in range(4)]
 
 
-def grip(ytop, ztop, ybot, zbot, w=1.3, d=1.8, n=4):
-    """Raked pistol grip from the receiver (ytop, ztop) down to (ybot, zbot)."""
-    return stepped(X - w / 2, ytop, ztop, ybot, zbot, w, d, n)
+def drum_x(x0, x1, cy, cz, r):
+    """Smooth 12-sided rotated drum cylinder along X (6 strips at 30 deg)."""
+    w = x1 - x0
+    strip = round(2.0 * r * math.tan(math.pi / 12.0), 3)
+    return [rot_box(x0, cy - r, cz - strip / 2, w, 2.0 * r, strip, x0 + w / 2, cy, cz, k * 30, 0, 0) for k in range(6)]
+
+
+def grip(ytop, ztop, ybot, zbot, w=1.25, d=1.7, n=4):
+    """Smooth angled ergonomic pistol grip with backstrap flare (no stair-stepping)."""
+    dy = ytop - ybot
+    dz = zbot - ztop
+    length = math.hypot(dy, dz)
+    angle = -math.degrees(math.atan2(dz, dy))
+    return [
+        rot_box(X - w / 2, ytop - length, ztop - d / 2, w, length, d, X, ytop, ztop, angle, 0, 0),
+        rot_box(X - (w + 0.2) / 2, ytop - length - 0.35, ztop - (d + 0.3) / 2, w + 0.2, 0.45, d + 0.3, X, ytop, ztop, angle, 0, 0),
+    ]
+
+
+def strut(w, y0, z0, y1, z1, thick, dx=0.0):
+    """Angled structural strut connecting (y0, z0) to (y1, z1) in the Y-Z plane."""
+    dy, dz = y1 - y0, z1 - z0
+    length = math.hypot(dy, dz)
+    angle = math.degrees(math.atan2(dy, dz))
+    return rot_box(X + dx - w / 2, y0 - thick / 2, z0, w, thick, length, X + dx, y0, z0, -angle, 0, 0)
+
+
+def pic_rail(y0, z0, z1, w=1.4, dx=0.0):
+    """Tactical Picatinny rail spine with machined cross-slots."""
+    return [K(w, y0, y0 + 0.35, z0, z1, dx), K(w + 0.2, y0 + 0.35, y0 + 0.55, z0, z1, dx)]
+
+
+def peq_laser(dx, cy, z0):
+    """Compact side-mounted PEQ-15 tactical laser/illuminator module."""
+    return [
+        ("polymer", K(1.0, cy - 0.55, cy + 0.55, z0 - 2.6, z0, dx)),
+        ("gunmetal", K(1.1, cy - 0.35, cy + 0.35, z0 - 2.2, z0 - 0.4, dx)),
+        ("lens_g", K(0.35, cy - 0.2, cy + 0.2, z0 - 2.7, z0 - 2.6, dx - 0.18 if dx < 0 else dx + 0.18)),
+    ]
 
 
 def guard(y_bot, z_front, z_back, y_top):
-    """Trigger guard loop + trigger blade."""
-    return [K(0.5, y_bot, y_bot + 0.35, z_front, z_back), K(0.5, y_bot, y_top, z_front - 0.3, z_front),
-            K(0.3, y_bot + 0.6, y_top, (z_front + z_back) / 2 - 0.15, (z_front + z_back) / 2 + 0.15)]
+    """Trigger guard loop + curved trigger blade."""
+    return [K(0.45, y_bot, y_bot + 0.32, z_front, z_back), K(0.45, y_bot, y_top, z_front - 0.3, z_front),
+            rot_box(X - 0.15, y_bot + 0.5, (z_front + z_back) / 2 - 0.15, 0.3, y_top - y_bot - 0.5, 0.3,
+                    X, y_top, (z_front + z_back) / 2, 16, 0, 0)]
 
 
-# 1. Type-20 20mm battle carbine: stamped receiver, wood furniture, curved steel box magazine, side-folding stock
+# 1. Type-20 20mm Tactical Assault Carbine: chamfered AK-12/SCAR hybrid, M-LOK handguard, holo+magnifier, PEQ laser, curved mag & bolt
 g = "weapon_assault_rifle"
-Wp(g, "gunmetal", K(2.2, 12.4, 15.2, -6.4, 0.8))                                   # stamped receiver
-Wp(g, "gunmetal", K(2.0, 15.2, 15.7, -6.0, 0.6))                                   # dust cover
-Wp(g, "steel", *[K(2.06, 15.45, 15.8, z, z + 0.3) for z in (-5.2, -3.2, -1.2)])     # cover ribs
-Wp(g, "steel", K(1.4, 15.2, 16.2, -6.8, -5.8))                                      # rear sight block
-Wp(g, "brass", KX(-1.2, -1.1, 13.7, 14.5, -4.8, -2.4))                              # brass in the ejection port
-Wp(g, "steel", KX(-2.0, -1.1, 14.3, 14.8, -5.8, -5.2))                              # charging handle
-Wp(g, "steel", KX(-1.25, -1.1, 12.9, 13.3, -2.6, -0.6))                             # selector lever
-Wp(g, "steel", *guard(10.9, -4.0, -1.6, 12.4))
-Wp(g, "wood", *grip(12.4, -1.6, 9.2, -0.3))                                         # wood pistol grip
-Wp(g, "gunmetal", K(1.4, 8.9, 9.3, -1.0, 0.8))                                      # grip cap
-Wp(g, "gunmetal", K(2.0, 11.8, 12.4, -6.4, -3.8))                                   # magazine well
-Wp(g, "mag", *stepped(X - 0.85, 11.9, -5.1, 6.4, -7.4, 1.7, 2.6, 5))                # curved steel box magazine
-Wp(g, "gunmetal", K(1.9, 6.0, 6.5, -8.9, -5.9))                                     # magazine floor plate
-Wp(g, "wood", K(2.4, 12.6, 14.6, -14.6, -6.4))                                      # lower handguard
-Wp(g, "wood", K(2.0, 14.6, 15.5, -13.6, -6.4))                                      # upper handguard
-Wp(g, "steel", K(2.6, 12.4, 15.0, -15.0, -14.4), K(2.6, 12.4, 15.0, -6.9, -6.4))    # handguard retainers
-Wp(g, "gunmetal", K(0.9, 14.9, 15.6, -15.6, -13.6))                                 # gas tube
-Wp(g, "gunmetal", K(1.3, 13.0, 16.0, -17.5, -15.6))                                 # gas block / front sight base
-Wp(g, "steel", K(0.3, 16.0, 17.1, -17.0, -16.6))                                    # front sight post
-Wp(g, "steel", KX(-0.7, -0.45, 16.0, 17.1, -17.2, -16.4), KX(0.45, 0.7, 16.0, 17.1, -17.2, -16.4))   # sight ears
-Wp(g, "blued", *tz(14.0, -24.0, -14.6, 0.55))                                       # barrel
-Wp(g, "steel", K(0.5, 12.6, 13.4, -19.2, -17.6))                                    # bayonet lug
-Wp(g, "heat", *tz(14.0, -27.2, -24.0, 0.95))                                        # muzzle brake
-Wp(g, "gunmetal", K(2.4, 13.7, 14.3, -26.4, -25.8), K(2.4, 13.7, 14.3, -25.0, -24.4))   # brake side ports
-Wp(g, "gunmetal", K(1.6, 12.8, 15.0, 0.8, 1.8))                                     # stock hinge
-Wp(g, "gunmetal", K(0.8, 14.0, 14.8, 1.8, 7.6))                                     # stock top strut
-Wp(g, "gunmetal", *stepped(X - 0.4, 13.2, 2.2, 10.8, 7.2, 0.8, 1.2, 4))             # stock lower strut
-Wp(g, "rubber", K(1.8, 10.4, 15.2, 7.4, 8.4))                                       # butt plate
-Wp(g, "fabric", K(1.4, 14.8, 15.6, 3.0, 6.6))                                       # canvas cheek wrap
-Wp(g, "gunmetal", K(1.0, 15.7, 16.3, -4.8, -2.2))                                   # optic rail mount
-Wp(g, "optic", K(1.4, 16.3, 17.5, -5.4, -1.8))                                      # box reflex sight
-Wp(g, "lens", K(1.0, 16.5, 17.3, -5.5, -5.4))
-Wp(g, "optic", K(1.6, 17.5, 17.8, -5.8, -4.6))                                      # sun hood
-Wp(g, "fabric", KX(-1.3, -1.1, 12.8, 13.6, -14.0, -7.0))                            # sling
+Wp(g, "gunmetal", K(2.2, 12.5, 15.1, -6.6, 0.9))                                      # lower/main receiver
+Wp(g, "gunmetal", K(1.85, 15.1, 15.75, -6.2, 0.7))                                    # beveled upper dust cover
+Wp(g, "steel", *[K(1.95, 15.45, 15.8, z, z + 0.28) for z in (-5.4, -3.4, -1.4)])      # receiver stiffening ribs
+Wp(g, "rail", *pic_rail(15.7, -14.2, 0.4, 1.35))                                      # monolithic top Picatinny rail
+Wp(g, "gunmetal", KX(-1.35, -1.1, 13.7, 14.6, -2.5, -1.6))                            # brass deflector wedge
+Wp(g, "steel", KX(-1.28, -1.1, 12.9, 13.3, -2.8, -0.8))                               # fire selector lever
+Wp(g, "steel", *guard(10.9, -4.1, -1.5, 12.5))
+Wp(g, "polymer", *grip(12.5, -1.6, 9.1, -0.3))                                        # ergonomic angled pistol grip
+Wp(g, "gunmetal", K(2.05, 11.6, 12.5, -6.5, -3.7))                                    # flared magwell
+Wp(g, "wood", K(2.35, 12.6, 14.6, -14.8, -6.6))                                       # tactile lower handguard
+Wp(g, "polymer", K(1.95, 14.6, 15.5, -14.4, -6.6))                                    # ventilated upper handguard
+Wp(g, "gunmetal", *[K(2.48, 13.2, 13.65, z, z + 0.9) for z in (-13.8, -12.0, -10.2, -8.4)])  # M-LOK vent slots
+Wp(g, "steel", K(2.55, 12.4, 15.1, -15.1, -14.5), K(2.55, 12.4, 15.1, -7.0, -6.5))    # handguard collars
+Wp(g, "polymer", rot_box(X - 0.55, 10.6, -12.8, 1.1, 2.2, 1.1, X, 12.6, -12.2, 22, 0, 0))  # angled foregrip
+for pm, pb in peq_laser(-1.55, 13.9, -11.4):
+    Wp(g, pm, pb)
+Wp(g, "gunmetal", K(0.85, 14.8, 15.6, -16.8, -14.4))                                  # gas tube
+Wp(g, "gunmetal", K(1.35, 13.0, 16.0, -17.6, -15.7))                                  # low-profile gas block
+Wp(g, "steel", K(0.3, 16.0, 17.2, -17.1, -16.7))                                      # front sight post
+Wp(g, "steel", KX(-0.75, -0.45, 16.0, 17.1, -17.3, -16.4), KX(0.45, 0.75, 16.0, 17.1, -17.3, -16.4))
+Wp(g, "blued", *tz(14.0, -24.2, -14.8, 0.58))                                         # 8-sided heavy barrel
+Wp(g, "heat", *tz(14.0, -27.5, -24.2, 0.98))                                          # 3-port tactical compensator
+Wp(g, "gunmetal", K(2.45, 13.65, 14.35, -26.7, -26.1), K(2.45, 13.65, 14.35, -25.3, -24.7))
+Wp(g, "gunmetal", K(1.65, 12.8, 15.1, 0.9, 1.9))                                      # folding stock hinge
+Wp(g, "gunmetal", K(0.85, 14.1, 14.95, 1.9, 7.6))                                     # stock upper strut
+Wp(g, "gunmetal", strut(0.85, 13.1, 2.0, 11.0, 7.4, 0.85))                            # smooth angled lower stock strut
+Wp(g, "rubber", K(1.85, 10.4, 15.2, 7.4, 8.4))                                        # ribbed recoil buttpad
+Wp(g, "polymer", K(1.45, 14.9, 15.75, 2.8, 6.6))                                      # adjustable cheek riser
+# EOTech-style Holographic Optic + Side Flip Magnifier
+Wp(g, "optic", K(1.65, 16.25, 17.65, -5.8, -2.8))                                     # holo shroud
+Wp(g, "gunmetal", K(1.8, 16.25, 16.6, -6.0, -2.6))                                    # quick-detach mount
+Wp(g, "lens", K(1.15, 16.55, 17.4, -5.88, -5.78))                                     # front holographic glass
+Wp(g, "lens_g", K(1.05, 16.6, 17.35, -2.82, -2.72))                                   # rear reticle glass
+Wp(g, "optic", *tz(16.95, -2.2, -0.1, 0.62))                                          # 3x inline magnifier
+# Articulated Magazine & Bolt sub-bones
+gm = "weapon_assault_rifle_mag"
+Wp(gm, "mag", rot_box(X - 0.82, 9.0, -6.3, 1.64, 3.1, 2.45, X, 11.9, -5.1, 10, 0, 0))   # upper curved mag
+Wp(gm, "mag", rot_box(X - 0.82, 6.2, -7.15, 1.64, 3.0, 2.45, X, 9.0, -5.9, 22, 0, 0))   # lower curved banana mag
+Wp(gm, "brass", KX(-0.88, -0.82, 7.6, 10.8, -6.6, -5.6))                                # side ammo witness window
+Wp(gm, "polymer", rot_box(X - 0.96, 5.75, -7.35, 1.92, 0.55, 2.75, X, 9.0, -5.9, 22, 0, 0))  # ranger baseplate
+gb = "weapon_assault_rifle_bolt"
+Wp(gb, "steel", KX(-1.25, -1.05, 13.75, 14.55, -5.2, -2.7))                             # reciprocating bolt carrier
+Wp(gb, "steel", KX(-2.15, -1.15, 14.25, 14.75, -5.7, -5.0))                             # charging handle
 
-# 2. USMC 20mm anti-materiel rifle: long fluted barrel, double-baffle brake, big scope on rings, folded bipod, box mag
+# 2. USMC 20mm Anti-Materiel Rifle: Barrett M107/M200 heavy AMR, fluted 8-sided barrel, arrowhead brake, big scope, articulated mag & bolt
 g = "weapon_sniper_amr"
-Wp(g, "gunmetal", K(2.4, 13.0, 15.6, -10.5, 2.0))                                   # upper receiver
-Wp(g, "paint", K(2.2, 11.6, 13.0, -9.0, 1.0))                                       # lower receiver
-Wp(g, "rail", K(1.6, 15.6, 16.1, -12.0, 1.6))                                       # full-length top rail
-Wp(g, "gunmetal", K(1.8, 16.1, 17.5, -8.6, -7.8), K(1.8, 16.1, 17.5, -2.6, -1.8))   # scope rings
-Wp(g, "optic", *tz(17.9, -9.0, -0.5, 0.7))                                          # scope tube
-Wp(g, "optic", *tz(17.9, -12.6, -9.0, 1.1))                                         # objective bell
-Wp(g, "lens", K(1.5, 17.25, 18.55, -12.7, -12.6))
-Wp(g, "optic", *tz(17.9, -0.5, 1.4, 0.9))                                           # eyepiece
-Wp(g, "rubber", *tz(17.9, 1.4, 2.0, 0.85))                                          # eye cup
-Wp(g, "steel", K(0.8, 18.5, 19.3, -5.6, -4.6), KX(-1.5, -0.6, 17.5, 18.3, -5.6, -4.6))   # turrets
-Wp(g, "blued", *tz(14.3, -34.0, -10.5, 0.75))                                       # 20mm barrel
-Wp(g, "paint", K(2.6, 12.6, 15.6, -22.0, -10.5))                                    # barrel shroud / fore-end
-Wp(g, "gunmetal", *[K(2.7, 13.5, 14.7, z, z + 0.7) for z in (-20.5, -18.5, -16.5, -14.5, -12.5)])   # cooling slots
-Wp(g, "heat", K(2.6, 13.1, 15.5, -38.0, -34.0))                                     # double-baffle brake
-Wp(g, "gunmetal", *[K(3.0, 13.5, 15.1, z, z + 0.5) for z in (-37.2, -35.9, -34.6)])  # baffle fins
-Wp(g, "steel", KX(-0.25, 0.25, 15.6, 16.8, -21.0, -20.4), KX(-0.25, 0.25, 15.6, 16.8, -17.6, -17.0))   # handle posts
-Wp(g, "rubber", K(0.6, 16.8, 17.3, -21.2, -16.8))                                   # carry handle
-Wp(g, "gunmetal", K(1.6, 11.6, 12.6, -21.0, -19.6))                                 # bipod yoke
-Wp(g, "steel", KX(-1.0, -0.4, 11.0, 11.6, -32.0, -20.0), KX(0.4, 1.0, 11.0, 11.6, -32.0, -20.0))   # folded legs
-Wp(g, "rubber", KX(-1.1, -0.3, 10.6, 11.6, -32.6, -31.8), KX(0.3, 1.1, 10.6, 11.6, -32.6, -31.8))  # feet
-Wp(g, "ammo_can", K(1.9, 7.6, 11.6, -7.6, -4.2))                                    # 5-round box magazine
-Wp(g, "gunmetal", K(2.1, 7.2, 7.6, -7.8, -4.0))
-Wp(g, "steel", *guard(10.4, -3.8, -1.6, 11.6))
-Wp(g, "polymer", *grip(11.8, -2.6, 8.8, -1.4))
-Wp(g, "paint", K(1.6, 13.8, 15.2, 2.0, 8.5), K(1.6, 10.8, 12.2, 4.0, 8.5), K(1.4, 12.2, 13.8, 2.0, 3.6))   # skeleton stock
-Wp(g, "rubber", K(2.2, 9.8, 15.6, 8.5, 9.4))                                        # recoil pad
-Wp(g, "polymer", K(1.4, 15.2, 16.0, 3.0, 7.0))                                      # cheek riser
-Wp(g, "steel", K(0.6, 7.6, 10.8, 6.6, 7.2))                                         # rear monopod
-Wp(g, "rubber", K(1.2, 7.2, 7.6, 6.3, 7.5))
-Wp(g, "steel", KX(-2.2, -1.2, 14.0, 14.6, -0.8, -0.2), KX(-2.7, -2.1, 13.5, 14.7, -1.0, 0.0))   # bolt handle + knob
+Wp(g, "gunmetal", K(2.45, 13.0, 15.6, -10.8, 2.0))                                    # chamfered upper receiver
+Wp(g, "paint", K(2.2, 11.6, 13.0, -9.2, 1.0))                                         # lower receiver
+Wp(g, "rail", *pic_rail(15.6, -18.5, 1.7, 1.6))                                       # full-length top rail
+Wp(g, "gunmetal", K(1.85, 16.1, 17.6, -8.8, -7.8), K(1.85, 16.1, 17.6, -2.6, -1.6))   # heavy cantilever scope rings
+Wp(g, "optic", *tz(18.0, -9.4, -0.4, 0.72))                                           # 8-sided scope main tube
+Wp(g, "optic", *tz(18.0, -13.4, -9.4, 1.15))                                          # 8-sided objective bell + sunshade
+Wp(g, "lens", K(1.6, 17.25, 18.75, -13.5, -13.4))                                     # anti-glare sapphire lens
+Wp(g, "optic", *tz(18.0, -0.4, 1.5, 0.92))                                            # eyepiece bell
+Wp(g, "rubber", *tz(18.0, 1.5, 2.2, 0.88))                                            # rubber eye relief cup
+Wp(g, "steel", K(0.85, 18.6, 19.5, -5.7, -4.7), KX(-1.6, -0.65, 17.6, 18.4, -5.7, -4.7))  # elevation & windage turrets
+Wp(g, "blued", *tz(14.3, -34.2, -10.8, 0.78))                                         # fluted 20mm heavy barrel
+Wp(g, "paint", K(2.65, 12.6, 15.6, -22.5, -10.8))                                     # heavy handguard shroud
+Wp(g, "gunmetal", *[K(2.78, 13.45, 14.75, z, z + 0.75) for z in (-21.0, -19.0, -17.0, -15.0, -13.0)])
+for pm, pb in peq_laser(-1.75, 14.1, -18.5):
+    Wp(g, pm, pb)
+Wp(g, "heat", K(2.9, 13.0, 15.6, -38.4, -34.2))                                       # iconic twin-chamber arrowhead brake
+Wp(g, "gunmetal", *[K(3.35, 13.4, 15.2, z, z + 0.55) for z in (-37.6, -36.2, -34.8)])
+Wp(g, "steel", KX(-0.25, 0.25, 15.6, 16.9, -21.2, -20.6), KX(-0.25, 0.25, 15.6, 16.9, -17.6, -17.0))
+Wp(g, "rubber", K(0.65, 16.9, 17.4, -21.5, -16.8))                                    # folding carry handle
+Wp(g, "gunmetal", K(1.7, 11.5, 12.6, -21.4, -19.8))                                   # heavy bipod yoke
+Wp(g, "steel", KX(-1.1, -0.45, 10.9, 11.55, -32.2, -20.2), KX(0.45, 1.1, 10.9, 11.55, -32.2, -20.2))
+Wp(g, "rubber", KX(-1.2, -0.35, 10.5, 11.6, -32.9, -32.0), KX(0.35, 1.2, 10.5, 11.6, -32.9, -32.0))
+Wp(g, "steel", *guard(10.3, -3.9, -1.6, 11.6))
+Wp(g, "polymer", *grip(11.8, -2.5, 8.7, -1.3))
+Wp(g, "paint", K(1.65, 13.8, 15.2, 2.0, 8.6), K(1.65, 10.8, 12.2, 4.0, 8.6), strut(1.4, 12.2, 2.2, 10.8, 4.2, 1.2))
+Wp(g, "rubber", K(2.25, 9.8, 15.6, 8.6, 9.5))                                         # hydraulic recoil buttpad
+Wp(g, "polymer", K(1.5, 15.2, 16.1, 2.8, 7.2))                                        # cheek rest
+Wp(g, "steel", K(0.6, 7.6, 10.8, 6.6, 7.2))                                           # rear monopod
+Wp(g, "rubber", K(1.25, 7.1, 7.6, 6.2, 7.6))
+gm = "weapon_sniper_amr_mag"
+Wp(gm, "ammo_can", K(1.95, 7.5, 11.6, -7.7, -4.1))                                    # 5-round 20mm steel box magazine
+Wp(gm, "brass", KX(-1.02, -0.96, 8.2, 11.0, -6.9, -5.0))                              # cartridge witness slot
+Wp(gm, "gunmetal", K(2.2, 7.0, 7.5, -7.9, -3.9))                                      # heavy steel floorplate
+gb = "weapon_sniper_amr_bolt"
+Wp(gb, "steel", KX(-1.35, -1.15, 13.8, 14.6, -3.2, -0.4))                             # bolt carrier
+Wp(gb, "steel", KX(-2.35, -1.25, 14.0, 14.6, -1.0, -0.3), KX(-2.85, -2.2, 13.5, 14.75, -1.2, -0.1))  # oversized bolt handle
 
-# 3. 12.7mm general-purpose machine gun: perforated jacket, side ammo can + brass belt, carry handle, folded bipod
+# 3. 12.7mm Heavy Squad Machine Gun: hinged top feed cover (flips open!), 200-round ammo box + brass belt, Elcan optic, heat shroud
 g = "weapon_machine_gun"
-Wp(g, "gunmetal", K(2.4, 11.6, 14.8, -11.0, 0.4))                                   # receiver
-Wp(g, "gunmetal", K(2.2, 14.8, 15.6, -7.4, -1.0))                                   # feed cover
-Wp(g, "steel", K(0.8, 15.2, 15.8, -1.6, -0.8))                                      # cover latch
-Wp(g, "gunmetal", KX(1.2, 2.4, 13.0, 14.6, -6.6, -3.4))                             # feed tray
-Wp(g, "ammo_can", KX(2.6, 6.0, 7.4, 12.2, -8.8, -2.4))                              # 200-round can
-Wp(g, "paint", KX(2.5, 6.1, 12.2, 12.6, -9.0, -2.2))                                # can lid
-Wp(g, "steel", KX(3.6, 5.0, 12.6, 13.0, -6.2, -5.0))                                # can handle
-Wp(g, "brass", *[KX(2.3, 3.3, 12.6, 14.3, z, z + 0.4) for z in (-6.2, -5.6, -5.0, -4.4, -3.8)])   # linked rounds
-Wp(g, "copper", *[KX(3.3, 3.7, 12.9, 14.0, z + 0.05, z + 0.35) for z in (-6.2, -5.6, -5.0, -4.4, -3.8)])
-Wp(g, "perforated", K(2.0, 12.4, 14.6, -24.0, -11.0))                               # barrel jacket
-Wp(g, "steel", *[K(2.2, 12.3, 14.7, z, z + 0.5) for z in (-22.6, -19.4, -16.2, -13.0)])   # jacket bands
-Wp(g, "blued", *tz(13.5, -28.5, -24.0, 0.6))                                        # barrel
-Wp(g, "heat", *tz(13.5, -30.6, -28.5, 0.95))                                        # conical flash hider
-Wp(g, "steel", K(0.3, 14.6, 16.0, -23.4, -23.0))                                    # front sight
-Wp(g, "steel", KX(-0.3, 0.3, 14.6, 16.2, -17.0, -16.4), KX(-0.3, 0.3, 14.6, 16.2, -12.6, -12.0))   # handle posts
-Wp(g, "polymer", K(0.6, 16.2, 16.8, -17.2, -11.8))                                  # barrel-change handle
-Wp(g, "gunmetal", K(1.4, 11.6, 12.4, -23.6, -22.4))                                 # bipod yoke
-Wp(g, "steel", KX(-0.9, -0.3, 11.0, 11.6, -23.0, -13.0), KX(0.3, 0.9, 11.0, 11.6, -23.0, -13.0))
-Wp(g, "polymer", *grip(11.6, -2.8, 8.2, -1.6))
+Wp(g, "gunmetal", K(2.45, 11.6, 14.8, -11.2, 0.5))                                    # welded heavy receiver
+Wp(g, "gunmetal", KX(1.2, 2.5, 13.0, 14.6, -6.8, -3.4))                               # side feed tray
+Wp(g, "perforated", *tz(13.5, -24.2, -11.2, 1.12))                                    # 8-sided perforated barrel shroud
+Wp(g, "steel", *[K(2.35, 12.3, 14.7, z, z + 0.55) for z in (-22.8, -19.6, -16.4, -13.2)])
+Wp(g, "blued", *tz(13.5, -28.8, -24.2, 0.62))                                         # quick-change heavy barrel
+Wp(g, "heat", *tz(13.5, -31.0, -28.8, 0.98))                                          # flared conical flash hider
+Wp(g, "steel", K(0.32, 14.6, 16.1, -23.6, -23.1))                                     # hooded front sight
+Wp(g, "steel", KX(-0.3, 0.3, 14.6, 16.3, -17.2, -16.6), KX(-0.3, 0.3, 14.6, 16.3, -12.6, -12.0))
+Wp(g, "polymer", K(0.65, 16.3, 16.9, -17.4, -11.8))                                   # barrel-change carry handle
+Wp(g, "gunmetal", K(1.5, 11.6, 12.4, -23.8, -22.5))                                   # bipod yoke
+Wp(g, "steel", KX(-1.0, -0.35, 10.9, 11.6, -23.2, -13.0), KX(0.35, 1.0, 10.9, 11.6, -23.2, -13.0))
+Wp(g, "polymer", *grip(11.6, -2.7, 8.2, -1.5))
 Wp(g, "steel", *guard(9.6, -5.0, -2.8, 11.6))
-Wp(g, "polymer", K(1.8, 11.2, 14.0, 0.4, 6.4))                                      # stock
-Wp(g, "rubber", K(2.0, 10.0, 14.4, 6.4, 7.4))                                       # butt
-Wp(g, "steel", K(1.0, 15.6, 16.6, -1.6, -0.8))                                      # rear sight
-Wp(g, "steel", KX(-2.2, -1.2, 12.6, 13.2, -9.6, -9.0))                              # cocking handle
-Wp(g, "fabric", KX(-1.3, -1.2, 11.8, 12.6, -10.6, 0.0))                             # sling
+Wp(g, "polymer", K(1.85, 11.2, 14.1, 0.5, 6.5))                                       # heavy hydraulic stock
+Wp(g, "rubber", K(2.1, 10.0, 14.5, 6.5, 7.5))
+Wp(g, "steel", KX(-2.3, -1.25, 12.6, 13.25, -9.8, -9.1))                              # side charging handle
+Wp(g, "fabric", KX(-1.35, -1.2, 11.8, 12.6, -10.8, 0.0))                              # tactical sling
+# Articulated Hinged Top Feed Cover (flips up 65 deg during reload!)
+gb = "weapon_machine_gun_bolt"
+Wp(gb, "gunmetal", K(2.25, 14.8, 15.65, -7.6, -0.8))                                  # hinged top feed cover
+Wp(gb, "rail", *pic_rail(15.6, -7.2, -1.2, 1.35))                                     # feed cover rail
+Wp(gb, "optic", *tz(16.65, -6.2, -2.6, 0.65))                                         # Elcan squad optic
+Wp(gb, "lens", K(1.0, 16.15, 17.15, -6.28, -6.18))
+Wp(gb, "steel", K(0.85, 15.2, 15.85, -1.5, -0.7))                                     # rear cover release latch
+# Articulated 200-Round Ammo Box + Draped Brass Belt
+gm = "weapon_machine_gun_mag"
+Wp(gm, "ammo_can", KX(2.5, 6.1, 7.3, 12.2, -8.9, -2.3))                               # 200-round drum/box
+Wp(gm, "paint", KX(2.4, 6.2, 12.2, 12.65, -9.1, -2.1))                                # ammo box lid
+Wp(gm, "steel", KX(3.6, 5.0, 12.65, 13.1, -6.2, -5.0))                                # carry handle
+Wp(gm, "brass", *[KX(2.2, 3.3, 12.6, 14.3, z, z + 0.42) for z in (-6.2, -5.6, -5.0, -4.4, -3.8)])
+Wp(gm, "copper", *[KX(3.3, 3.75, 12.9, 14.0, z + 0.05, z + 0.35) for z in (-6.2, -5.6, -5.0, -4.4, -3.8)])
 
-# 4. Four-barrel rotary minigun: boxy drive housing, clamped barrel cluster, top handle, flex chute to a clip-on ammo pack
+# 4. M134 6-Barrel Rotary Gatling Minigun: TRUE 6-barrel rotating cluster + electric motor + flex chute + clip-on ammo pack
 g = "weapon_minigun_m134"
-Wp(g, "gunmetal", *tz(13.4, -7.0, -2.4, 1.8))                                       # main housing
-Wp(g, "steel", *tz(13.4, -8.0, -7.0, 1.6))                                          # rotor face plate
-Wp(g, "paint", K(2.4, 12.6, 15.0, -2.4, 2.6))                                       # drive motor
-Wp(g, "hazard", K(2.5, 12.55, 15.05, -2.4, -2.0))                                   # motor warning band
-Wp(g, "gunmetal", *[K(2.6, 12.8, 14.8, z, z + 0.25) for z in (-1.4, -0.4, 0.6, 1.6)])   # cooling fins
-Wp(g, "steel", *tz(13.8, 2.6, 3.2, 1.0))                                            # motor end cap
-for bx, by in ((-0.65, 0.65), (0.65, 0.65), (-0.65, -0.65), (0.65, -0.65)):
-    Wp(g, "blued", K(0.65, 13.4 + by - 0.325, 13.4 + by + 0.325, -27.0, -8.0, bx))  # barrels
-Wp(g, "steel", *tz(13.4, -20.0, -19.4, 1.35), *tz(13.4, -26.6, -26.0, 1.35))         # barrel clamps
-Wp(g, "heat", *[K(0.75, 13.4 + by - 0.375, 13.4 + by + 0.375, -27.6, -27.0, bx)
-                for bx, by in ((-0.65, 0.65), (0.65, 0.65), (-0.65, -0.65), (0.65, -0.65))])   # scorched muzzles
-Wp(g, "steel", KX(-0.3, 0.3, 15.2, 16.4, -4.4, -3.8), KX(-0.3, 0.3, 15.2, 16.4, 0.0, 0.6))   # handle posts
-Wp(g, "rubber", K(0.7, 15.6, 16.4, -4.6, 0.8))                                      # top handle
-Wp(g, "polymer", *grip(12.6, -1.6, 9.4, -0.4))
-Wp(g, "steel", K(0.3, 11.4, 12.6, -3.0, -2.7))                                      # trigger paddle
-Wp(g, "gunmetal", KX(1.6, 2.9, 12.2, 13.8, -6.4, -3.2))                             # delinker
-Wp(g, "gunmetal", KX(1.9, 3.1, 12.4, 13.4, -3.2, 0.4))                              # flex feed chute
-Wp(g, "steel", *[KX(1.8, 3.2, 12.3, 13.5, z, z + 0.2) for z in (-2.4, -1.4, -0.4)])  # chute links
-Wp(g, "ammo_can", KX(1.8, 5.0, 8.4, 12.4, -1.0, 5.0))                               # clip-on ammo pack
-Wp(g, "paint", KX(1.7, 5.1, 12.4, 12.8, -1.2, 5.2))                                 # pack lid
-Wp(g, "brass", KX(2.2, 3.0, 12.4, 12.6, 0.0, 0.6))                                  # belt entry
-Wp(g, "rubber", KX(-1.6, -1.2, 12.8, 13.4, -2.0, 3.0))                              # power cable
+Wp(g, "gunmetal", *tz(13.4, -7.2, -2.4, 1.85))                                        # 8-sided rotor housing
+Wp(g, "steel", *tz(13.4, -8.1, -7.2, 1.65))                                           # front rotor face plate
+Wp(g, "paint", K(2.45, 12.5, 15.1, -2.4, 2.7))                                        # electric drive motor
+Wp(g, "hazard", K(2.58, 12.45, 15.15, -2.4, -1.9))                                    # high-voltage warning band
+Wp(g, "gunmetal", *[K(2.68, 12.75, 14.85, z, z + 0.28) for z in (-1.4, -0.4, 0.6, 1.6)])
+Wp(g, "steel", *tz(13.8, 2.7, 3.3, 1.05))                                             # motor end cap
+Wp(g, "steel", KX(-0.3, 0.3, 15.2, 16.5, -4.5, -3.9), KX(-0.3, 0.3, 15.2, 16.5, 0.0, 0.6))
+Wp(g, "rubber", K(0.75, 15.7, 16.5, -4.8, 0.9))                                       # chainsaw top bar grip
+Wp(g, "polymer", *grip(12.6, -1.6, 9.3, -0.4))
+Wp(g, "steel", K(0.32, 11.4, 12.6, -3.0, -2.7))                                       # rotary trigger paddle
+Wp(g, "gunmetal", KX(1.6, 3.0, 12.2, 13.8, -6.5, -3.2))                               # feeder/delinker
+Wp(g, "gunmetal", KX(1.9, 3.15, 12.4, 13.45, -3.2, 0.5))                              # armored flex chute
+Wp(g, "steel", *[KX(1.8, 3.25, 12.3, 13.55, z, z + 0.22) for z in (-2.4, -1.4, -0.4)])
+Wp(g, "rubber", KX(-1.65, -1.2, 12.8, 13.4, -2.2, 3.1))                               # power conduit
+# Articulated 6-Barrel Spinning Gatling Cluster! (spins around Z when firing!)
+gb = "weapon_minigun_m134_bolt"
+for bi in range(6):
+    ang = bi * math.pi / 3.0
+    bx, by = 0.92 * math.cos(ang), 0.92 * math.sin(ang)
+    Wp(gb, "blued", K(0.56, 13.4 + by - 0.28, 13.4 + by + 0.28, -27.2, -8.1, bx))
+    Wp(gb, "heat", K(0.66, 13.4 + by - 0.33, 13.4 + by + 0.33, -27.9, -27.2, bx))     # heat-blued muzzles
+Wp(gb, "steel", *tz(13.4, -14.5, -13.9, 1.4), *tz(13.4, -20.8, -20.2, 1.4), *tz(13.4, -26.8, -26.2, 1.42))
+# Articulated Clip-on 7.62mm Ammo Pack
+gm = "weapon_minigun_m134_mag"
+Wp(gm, "ammo_can", KX(1.8, 5.1, 8.3, 12.4, -1.1, 5.1))
+Wp(gm, "paint", KX(1.7, 5.2, 12.4, 12.85, -1.3, 5.3))
+Wp(gm, "brass", KX(2.2, 3.1, 12.4, 12.65, -0.2, 0.7))
 
-# 5. Quad rocket pod: welded box launcher with four framed tubes, blast covers, offset sight unit and grips
+# 5. AT-4 Quad Rocket Pod: beveled armored quad launcher + offset thermal sight + rear 4-rocket cassette mag
 g = "weapon_rocket_launcher"
-Wp(g, "paint", KX(-3.3, 3.3, 10.9, 17.5, -14.0, 2.0))                               # launcher box
-Wp(g, "gunmetal", KX(-3.5, 3.5, 10.7, 17.7, -14.6, -14.0), KX(-3.5, 3.5, 10.7, 17.7, 2.0, 2.6))   # end frames
-Wp(g, "gunmetal", *[KX(-3.5, 3.5, 10.7, 17.7, z, z + 0.6) for z in (-9.0, -3.0)])   # stiffener bands
+Wp(g, "paint", KX(-3.3, 3.3, 10.9, 17.5, -14.2, 2.0))                                 # main armored housing
+Wp(g, "gunmetal", KX(-3.55, 3.55, 10.7, 17.7, -14.8, -14.1), KX(-3.55, 3.55, 10.7, 17.7, 1.9, 2.5))
+Wp(g, "gunmetal", *[KX(-3.55, 3.55, 10.7, 17.7, z, z + 0.6) for z in (-9.2, -3.2)])
 for dx in (-1.6, 1.6):
     for cy in (12.6, 15.8):
-        Wp(g, "polymer", K(2.4, cy - 1.2, cy + 1.2, -14.8, -14.6, dx))             # tube mouth
-        Wp(g, "warhead", K(1.2, cy - 0.6, cy + 0.6, -15.0, -14.8, dx))             # rocket nose
-        Wp(g, "hazard", K(2.2, cy - 1.1, cy + 1.1, 2.6, 2.9, dx))                  # rear blast cap
-Wp(g, "rail", K(1.4, 10.2, 10.9, -10.0, 0.0))                                       # under rail
-Wp(g, "polymer", *grip(10.2, -3.6, 7.2, -2.6))
-Wp(g, "polymer", K(1.2, 7.6, 10.2, -6.2, -4.8))                                     # fore grip
-Wp(g, "steel", K(0.3, 9.0, 10.2, -4.5, -4.2))                                       # trigger
-Wp(g, "optic", KX(-4.6, -3.3, 14.6, 16.6, -10.0, -6.0))                             # sight unit (outboard)
-Wp(g, "lens_g", KX(-4.5, -3.4, 14.8, 16.4, -10.1, -10.0))
-Wp(g, "steel", K(0.6, 17.5, 18.3, -8.6, -2.4))                                      # carry handle
-Wp(g, "rubber", K(2.0, 10.6, 13.6, 2.6, 3.6))                                       # shoulder pad
+        Wp(g, "polymer", *tz(cy, -15.0, -14.6, 1.18, dx))                             # 8-sided launch tube mouths
+        Wp(g, "warhead", *tz(cy, -15.25, -15.0, 0.68, dx))                            # seated rocket warheads
+Wp(g, "rail", *pic_rail(10.2, -10.4, 0.2, 1.4))
+Wp(g, "polymer", *grip(10.2, -3.6, 7.2, -2.5))
+Wp(g, "polymer", rot_box(X - 0.6, 7.6, -6.2, 1.2, 2.6, 1.3, X, 10.2, -5.5, 14, 0, 0)) # angled foregrip
+Wp(g, "steel", K(0.32, 9.0, 10.2, -4.5, -4.2))
+Wp(g, "optic", KX(-4.75, -3.3, 14.5, 16.7, -10.2, -5.8))                              # thermal targeting unit
+Wp(g, "lens_g", KX(-4.65, -3.4, 14.8, 16.4, -10.32, -10.2))
+Wp(g, "steel", K(0.65, 17.5, 18.4, -8.8, -2.2))                                       # heavy carry handle
+Wp(g, "rubber", K(2.1, 10.6, 13.6, 2.5, 3.5))                                         # shoulder recoil cushion
+gm = "weapon_rocket_launcher_mag"
+Wp(gm, "ammo_can", KX(-3.1, 3.1, 11.1, 17.3, 2.5, 3.4))                               # rear reloadable rocket cassette
+for dx in (-1.6, 1.6):
+    for cy in (12.6, 15.8):
+        Wp(gm, "hazard", K(2.1, cy - 1.0, cy + 1.0, 3.4, 3.7, dx))                    # rear blast exhaust caps
 
-# 6. RPG-7 pattern launcher: blued tube, wooden heat guard, flared venturi, PGO sight, loaded PG-7 warhead
+# 6. RPG-7VR Pattern Launcher: 8-sided blued tube, walnut heat shield, flared venturi, PGO-7 sight, reloadable PG-7VR warhead!
 g = "weapon_rpg7_heavy"
-Wp(g, "blued", *tz(14.0, -12.0, 10.0, 1.0))                                         # launch tube
-Wp(g, "wood", *tz(14.0, -7.0, -1.5, 1.35))                                          # wooden heat guard
-Wp(g, "gunmetal", K(1.0, 12.6, 13.0, -5.0, 2.0))                                    # grip bar
-Wp(g, "polymer", *grip(12.6, -4.4, 10.0, -3.6, 1.2, 1.6, 3))                        # front grip
-Wp(g, "polymer", *grip(12.9, 0.2, 9.6, 1.4))                                        # trigger grip
-Wp(g, "steel", K(0.3, 11.6, 12.6, -0.6, -0.3))                                      # trigger
-Wp(g, "heat", *tz(14.0, 10.0, 11.5, 1.4))                                           # venturi
-Wp(g, "gunmetal", *tz(14.0, 11.5, 13.0, 1.8))                                       # flared exhaust
-Wp(g, "optic", KX(1.0, 2.4, 14.6, 16.6, -3.6, 0.6))                                 # PGO-7 sight (left)
-Wp(g, "rubber", KX(1.2, 2.2, 15.0, 16.2, 0.6, 1.6))
-Wp(g, "lens", KX(1.1, 2.3, 14.8, 16.4, -3.7, -3.6))
-Wp(g, "steel", K(0.3, 15.0, 16.0, -9.0, -8.6), K(0.6, 15.0, 15.8, -1.0, -0.6))      # iron sights
-Wp(g, "gunmetal", *tz(14.0, -14.5, -12.0, 0.7))                                     # warhead neck
-Wp(g, "warhead", *tz(14.0, -20.5, -14.5, 2.3))                                      # warhead body
-Wp(g, "hazard", *tz(14.0, -17.2, -16.6, 2.35))                                      # fuze band
-Wp(g, "warhead", *tz(14.0, -22.5, -20.5, 1.6), *tz(14.0, -24.0, -22.5, 0.9))        # ogive
-Wp(g, "steel", *tz(14.0, -26.0, -24.0, 0.35))                                       # standoff probe
-Wp(g, "fabric", KX(-1.15, -1.0, 12.6, 13.4, -10.0, 8.0))                            # sling
+Wp(g, "blued", *tz(14.0, -12.0, 10.0, 1.02))                                          # 8-sided launch tube
+Wp(g, "wood", *tz(14.0, -7.2, -1.4, 1.38))                                            # oiled walnut heat guard
+Wp(g, "steel", *tz(14.0, -7.5, -7.2, 1.42), *tz(14.0, -1.4, -1.1, 1.42))              # heat guard retaining bands
+Wp(g, "gunmetal", K(1.05, 12.6, 13.0, -5.2, 2.0))                                     # lower grip rail
+Wp(g, "polymer", *grip(12.6, -4.4, 9.9, -3.5, 1.2, 1.55))                             # front angled grip
+Wp(g, "polymer", *grip(12.9, 0.2, 9.5, 1.4))                                          # trigger grip
+Wp(g, "steel", K(0.32, 11.6, 12.6, -0.6, -0.3))
+Wp(g, "heat", *tz(14.0, 10.0, 11.6, 1.42))                                            # scorched venturi choke
+Wp(g, "gunmetal", *tz(14.0, 11.6, 13.2, 1.85))                                        # flared exhaust cone
+Wp(g, "optic", KX(1.0, 2.5, 14.6, 16.7, -3.8, 0.7))                                   # PGO-7 optical sight
+Wp(g, "rubber", KX(1.2, 2.3, 15.0, 16.3, 0.7, 1.7))
+Wp(g, "lens", KX(1.1, 2.4, 14.8, 16.5, -3.92, -3.8))
+Wp(g, "steel", K(0.3, 15.0, 16.1, -9.2, -8.8), K(0.6, 15.0, 15.9, -1.0, -0.6))
+Wp(g, "fabric", KX(-1.18, -1.0, 12.6, 13.4, -10.2, 8.2))
+# Articulated Reloadable PG-7VR Tandem Warhead!
+gm = "weapon_rpg7_heavy_mag"
+Wp(gm, "gunmetal", *tz(14.0, -14.6, -11.6, 0.72))                                     # booster neck
+Wp(gm, "warhead", *tz(14.0, -20.6, -14.6, 2.35))                                      # main HEAT warhead body
+Wp(gm, "hazard", *tz(14.0, -17.3, -16.6, 2.42))                                       # yellow fuze stencil band
+Wp(gm, "warhead", *tz(14.0, -22.6, -20.6, 1.62), *tz(14.0, -24.2, -22.6, 0.92))       # tapered ogive
+Wp(gm, "steel", *tz(14.0, -26.2, -24.2, 0.36))                                        # piezo standoff probe
 
 # 7. Mining Drill
 g = "tool_mining_drill"
@@ -624,227 +724,266 @@ add(g, (X - 2.2, 10.4, -9.0, 4.4, 6.2, 7.0),
 for z in range(-29, -10, 1):
     add(g, (X - 0.45, 17.4, z, 0.9, 0.4, 0.5), (X - 0.45, 10.0, z, 0.9, 0.4, 0.5))
 
-# 9. 7.62mm DMR battle rifle: roller-delayed receiver, vented polymer handguard, straight steel mag, claw-mount scope
+# 9. 7.62mm Marksman DMR Battle Rifle: HK417/G28 precision DMR, quad-rail, LPVO scope, angled grip, straight mag & HK charging bolt
 g = "weapon_battle_rifle"
-Wp(g, "gunmetal", K(2.0, 12.6, 15.2, -6.0, 1.0))                                    # receiver
-Wp(g, "gunmetal", K(1.0, 14.8, 15.6, -12.5, -6.0))                                  # cocking tube
-Wp(g, "polymer", K(1.8, 11.6, 12.6, -4.4, 0.6))                                     # trigger housing
-Wp(g, "polymer", K(2.2, 12.6, 14.8, -14.0, -6.0))                                   # handguard
-Wp(g, "gunmetal", *[K(2.3, 13.1, 13.5, z, z + 0.9) for z in (-12.6, -11.0, -9.4, -7.8)])   # vent slots
-Wp(g, "steel", KX(-1.6, -0.5, 15.0, 15.4, -11.4, -10.8))                            # cocking lever
-Wp(g, "blued", *tz(14.0, -25.0, -14.0, 0.5))                                        # barrel
-Wp(g, "gunmetal", K(0.9, 14.6, 16.2, -15.6, -14.4))                                 # front sight hood
-Wp(g, "heat", *tz(14.0, -27.0, -25.0, 0.75))                                        # birdcage flash hider
-Wp(g, "gunmetal", K(1.7, 13.85, 14.15, -26.6, -25.4))
-Wp(g, "mag", K(1.6, 7.4, 12.6, -6.2, -4.0))                                         # straight steel 20-round mag
-Wp(g, "gunmetal", K(1.8, 7.0, 7.4, -6.4, -3.8))
+Wp(g, "gunmetal", K(2.05, 12.6, 15.25, -6.2, 1.0))                                    # precision billet upper
+Wp(g, "gunmetal", K(1.05, 14.8, 15.65, -13.0, -6.2))                                  # cocking tube
+Wp(g, "polymer", K(1.85, 11.6, 12.6, -4.4, 0.7))                                      # lower trigger group
+Wp(g, "rail", *pic_rail(15.25, -14.2, 0.6, 1.35))                                     # full-length DMR top rail
+Wp(g, "polymer", K(2.25, 12.6, 14.85, -14.4, -6.2))                                   # free-float vented handguard
+Wp(g, "gunmetal", *[K(2.38, 13.15, 13.6, z, z + 0.95) for z in (-13.2, -11.5, -9.8, -8.1)])
+Wp(g, "polymer", rot_box(X - 0.55, 10.7, -11.8, 1.1, 2.1, 1.0, X, 12.6, -11.3, 18, 0, 0))  # stubby vertical foregrip
+for pm, pb in peq_laser(-1.55, 13.8, -11.0):
+    Wp(g, pm, pb)
+Wp(g, "blued", *tz(14.0, -25.4, -14.4, 0.54))                                         # heavy match barrel
+Wp(g, "gunmetal", K(0.95, 14.6, 16.25, -15.8, -14.6))                                 # flip-up front sight
+Wp(g, "heat", *tz(14.0, -27.6, -25.4, 0.8))                                           # 3-prong tactical flash hider
+Wp(g, "gunmetal", K(1.75, 13.85, 14.15, -27.2, -25.8))
 Wp(g, "steel", *guard(10.9, -3.9, -1.6, 11.6))
-Wp(g, "polymer", *grip(12.4, -1.6, 9.2, -0.3))
-Wp(g, "polymer", K(1.6, 12.4, 15.0, 1.0, 4.0), K(1.8, 11.0, 15.2, 4.0, 7.2))        # fixed stock
-Wp(g, "rubber", K(2.0, 10.6, 15.4, 7.2, 7.8))
-Wp(g, "steel", *tz(15.6, -1.0, 0.2, 0.55))                                          # drum rear sight
-Wp(g, "gunmetal", K(1.2, 15.2, 15.9, -4.8, -1.4))                                   # claw mount
-Wp(g, "optic", *tz(16.6, -6.4, 0.2, 0.6))                                           # scope
-Wp(g, "optic", *tz(16.6, -7.8, -6.4, 0.85))
-Wp(g, "rubber", *tz(16.6, 0.2, 1.2, 0.75))
-Wp(g, "lens", K(1.2, 16.0, 17.2, -7.9, -7.8))
-Wp(g, "steel", K(0.6, 17.2, 17.8, -3.4, -2.6))                                      # elevation turret
+Wp(g, "polymer", *grip(12.4, -1.6, 9.1, -0.3))
+Wp(g, "polymer", K(1.65, 12.4, 15.05, 1.0, 4.0), K(1.85, 11.0, 15.25, 4.0, 7.3))      # precision sniper stock
+Wp(g, "polymer", K(1.4, 15.25, 15.9, 3.2, 6.6))                                       # cheek riser
+Wp(g, "rubber", K(2.05, 10.6, 15.45, 7.3, 7.95))
+Wp(g, "gunmetal", K(1.25, 15.65, 16.3, -5.2, -1.4))                                   # cantilever scope mount
+Wp(g, "optic", *tz(16.95, -6.8, 0.2, 0.62))                                           # LPVO variable scope
+Wp(g, "optic", *tz(16.95, -8.4, -6.8, 0.88))                                          # front bell
+Wp(g, "rubber", *tz(16.95, 0.2, 1.25, 0.78))
+Wp(g, "lens", K(1.25, 16.3, 17.6, -8.52, -8.4))
+Wp(g, "steel", K(0.65, 17.55, 18.2, -3.5, -2.7))
+gm = "weapon_battle_rifle_mag"
+Wp(gm, "mag", K(1.65, 7.3, 12.5, -6.3, -3.95))                                        # ribbed 20-round DMR mag
+Wp(gm, "brass", KX(-0.88, -0.82, 8.2, 11.4, -5.8, -4.6))                              # witness window
+Wp(gm, "gunmetal", K(1.85, 6.85, 7.3, -6.5, -3.75))                                   # ranger baseplate
+gb = "weapon_battle_rifle_bolt"
+Wp(gb, "steel", KX(-1.75, -0.55, 15.0, 15.45, -11.6, -10.9))                          # forward HK slap charging handle
 
-# 10. 30mm hand-held autocannon: armoured receiver, side drum, recoil buffers over a heavy barrel, multi-port brake
+# 10. 30mm Hand-Held Autocannon: armored mech bushmaster, 12-sided side drum, twin chrome recoil pistons, triple-baffle brake
 g = "weapon_autocannon_30mm"
-Wp(g, "paint", K(3.0, 11.6, 15.6, -12.0, 1.2))                                      # receiver
-Wp(g, "gunmetal", K(3.2, 15.6, 16.0, -11.6, 0.8))                                   # top plate
-Wp(g, "steel", *[K(0.4, 16.0, 16.25, z, z + 0.4, dx) for z in (-10.0, -6.0, -2.0) for dx in (-1.2, 1.2)])   # bolts
-Wp(g, "ammo_can", *disc_x(X + 1.5, 12.6, -6.0, 2.6, 2.0))                           # side drum
-Wp(g, "steel", *disc_x(X + 3.5, 12.6, -6.0, 1.1, 0.4))                              # drum hub / winding key
-Wp(g, "blued", *tz(13.8, -30.0, -12.0, 0.9))                                        # 30mm barrel
-Wp(g, "steel", *tz(15.6, -20.0, -12.0, 0.45, -0.7), *tz(15.6, -20.0, -12.0, 0.45, 0.7))   # recoil buffers
-Wp(g, "gunmetal", K(2.6, 12.6, 16.4, -16.0, -15.4), K(2.6, 12.6, 16.4, -20.6, -20.0))     # barrel cradle bands
-Wp(g, "heat", K(2.8, 12.6, 15.0, -35.0, -30.0))                                     # muzzle brake
-Wp(g, "gunmetal", *[K(3.4, 13.2, 14.4, z, z + 0.6) for z in (-34.2, -32.8, -31.4)])
-Wp(g, "polymer", *grip(11.6, -2.8, 8.4, -1.8))
-Wp(g, "steel", K(0.3, 10.6, 11.6, -4.0, -3.7))                                      # trigger
-Wp(g, "gunmetal", K(2.2, 11.0, 15.0, 1.2, 3.6))                                     # buffer stock
-Wp(g, "rubber", K(2.6, 10.6, 15.4, 3.6, 4.4))
-Wp(g, "gunmetal", KX(-2.2, -1.5, 11.6, 13.0, -8.0, -5.0))                           # ejection chute
-Wp(g, "optic", K(1.0, 16.0, 17.2, -5.0, -3.0))
-Wp(g, "lens", K(0.8, 16.2, 17.0, -5.1, -5.0))
+Wp(g, "paint", K(3.05, 11.6, 15.65, -12.2, 1.2))                                      # armored cannon receiver
+Wp(g, "gunmetal", K(3.25, 15.65, 16.1, -11.8, 0.8))                                   # top armor deck
+Wp(g, "steel", *[K(0.42, 16.1, 16.35, z, z + 0.42, dx) for z in (-10.2, -6.0, -1.8) for dx in (-1.25, 1.25)])
+Wp(g, "blued", *tz(13.8, -30.4, -12.2, 0.94))                                         # 8-sided 30mm cannon barrel
+Wp(g, "gunmetal", K(2.65, 12.5, 16.5, -16.2, -15.5), K(2.65, 12.5, 16.5, -20.8, -20.1))  # barrel cradle clamps
+Wp(g, "heat", K(2.9, 12.5, 15.1, -35.6, -30.4))                                       # heavy triple-baffle brake
+Wp(g, "gunmetal", *[K(3.55, 13.15, 14.45, z, z + 0.62) for z in (-34.8, -33.2, -31.6)])
+Wp(g, "polymer", *grip(11.6, -2.8, 8.4, -1.7))
+Wp(g, "steel", K(0.32, 10.6, 11.6, -4.0, -3.7))
+Wp(g, "gunmetal", K(2.25, 11.0, 15.05, 1.2, 3.7))                                     # pneumatic buffer stock
+Wp(g, "rubber", K(2.65, 10.6, 15.45, 3.7, 4.55))
+Wp(g, "gunmetal", KX(-2.25, -1.5, 11.6, 13.1, -8.2, -4.8))                            # spent casing ejection chute
+Wp(g, "optic", K(1.15, 16.1, 17.4, -5.4, -2.8))                                       # reflex fire-control sight
+Wp(g, "lens", K(0.9, 16.3, 17.2, -5.52, -5.4))
+gm = "weapon_autocannon_30mm_mag"
+Wp(gm, "ammo_can", *drum_x(X + 1.5, X + 3.6, 12.6, -6.0, 2.7))                        # smooth 12-sided 30mm side drum
+Wp(gm, "hazard", KX(3.55, 3.7, 12.2, 13.0, -8.4, -3.6))                               # drum caution stripe
+Wp(gm, "steel", *drum_x(X + 3.6, X + 4.05, 12.6, -6.0, 1.15))                         # central winding hub
+gb = "weapon_autocannon_30mm_bolt"
+Wp(gb, "chrome", *tz(15.65, -20.2, -12.2, 0.46, -0.75), *tz(15.65, -20.2, -12.2, 0.46, 0.75))  # reciprocating recoil pistons
+Wp(gb, "steel", KX(-2.4, -1.5, 14.3, 14.9, -9.8, -9.0))                               # side cocking lever
 
-# 11. 8-gauge breaching shotgun: AA-12 style box receiver, carry handle rail, saddle shells, big drum, standoff teeth
+# 11. 8-Gauge Breaching Shotgun: Origin-12/AA-12 combat breacher, 12-sided 20-rd drum, side-saddle shells, breaching teeth
 g = "weapon_shotgun_breacher"
-Wp(g, "paint", K(2.2, 12.4, 15.4, -9.0, 0.8))                                       # receiver
-Wp(g, "gunmetal", K(0.6, 15.4, 16.6, -8.0, -7.4), K(0.6, 15.4, 16.6, -1.4, -0.8))   # handle posts
-Wp(g, "gunmetal", K(1.0, 16.6, 17.2, -8.4, -0.4))                                   # carry handle
-Wp(g, "rail", K(0.9, 17.2, 17.5, -8.0, -1.0))
-Wp(g, "polymer", K(2.4, 12.6, 15.0, -15.0, -9.0))                                   # handguard
-Wp(g, "gunmetal", *[K(2.5, 13.4, 13.8, z, z + 1.0) for z in (-14.0, -12.4, -10.8)])
-Wp(g, "blued", *tz(14.0, -22.0, -15.0, 0.75))                                       # barrel
-Wp(g, "heat", K(2.2, 12.6, 15.4, -23.4, -22.0))                                     # breaching muzzle
-Wp(g, "steel", *[K(0.5, y0, y0 + 0.6, -24.4, -23.4, dx) for dx in (-0.85, 0.85) for y0 in (12.4, 15.0)])   # teeth
-Wp(g, "mag", *disc_x(X - 1.4, 9.0, -5.6, 3.0, 2.8))                                 # 20-round drum
-Wp(g, "steel", *disc_x(X + 1.4, 9.0, -5.6, 1.0, 0.3))                               # drum hub
-Wp(g, "shells", *[KX(1.1, 1.5, 13.0, 14.6, z, z + 0.6) for z in (-14.4, -13.6, -12.8, -12.0, -11.2)])   # side saddle
+Wp(g, "paint", K(2.25, 12.4, 15.45, -9.2, 0.8))                                       # heavy boxy receiver
+Wp(g, "gunmetal", K(0.65, 15.45, 16.7, -8.2, -7.5), K(0.65, 15.45, 16.7, -1.4, -0.7))
+Wp(g, "gunmetal", K(1.05, 16.7, 17.3, -8.6, -0.3))                                    # tactical carry handle
+Wp(g, "rail", *pic_rail(17.25, -8.2, -0.8, 0.95))
+Wp(g, "optic", K(1.15, 17.7, 18.65, -5.8, -3.4))                                      # micro reflex sight
+Wp(g, "lens_g", K(0.85, 17.88, 18.5, -5.9, -5.8))
+Wp(g, "polymer", K(2.45, 12.6, 15.05, -15.2, -9.2))                                   # vented fore-end
+Wp(g, "gunmetal", *[K(2.58, 13.4, 13.85, z, z + 1.05) for z in (-14.2, -12.5, -10.8)])
+Wp(g, "blued", *tz(14.0, -22.2, -15.2, 0.78))                                         # 8-gauge wide-bore barrel
+Wp(g, "heat", K(2.3, 12.6, 15.4, -23.6, -22.2))                                       # standoff breaching muzzle
+Wp(g, "steel", *[K(0.52, y0, y0 + 0.62, -24.7, -23.6, dx) for dx in (-0.88, 0.88) for y0 in (12.4, 15.0)])
+Wp(g, "shells", *[KX(1.12, 1.55, 13.0, 14.65, z, z + 0.62) for z in (-14.5, -13.65, -12.8, -11.95, -11.1)])
 Wp(g, "steel", *guard(10.9, -2.6, -1.6, 12.4))
-Wp(g, "polymer", *grip(12.4, -1.6, 9.2, -0.4))
-Wp(g, "polymer", K(1.8, 12.6, 15.4, 0.8, 6.8))                                      # stock
-Wp(g, "rubber", K(2.0, 11.6, 15.8, 6.8, 7.6))
+Wp(g, "polymer", *grip(12.4, -1.6, 9.1, -0.4))
+Wp(g, "polymer", K(1.85, 12.6, 15.45, 0.8, 6.8))
+Wp(g, "rubber", K(2.05, 11.6, 15.85, 6.8, 7.65))
+gm = "weapon_shotgun_breacher_mag"
+Wp(gm, "mag", *drum_x(X - 1.45, X + 1.45, 9.0, -5.6, 3.05))                           # smooth 12-sided 20-rd shotgun drum!
+Wp(gm, "steel", *drum_x(X + 1.45, X + 1.8, 9.0, -5.6, 1.05))                          # drum hub
+Wp(gm, "shells", KX(-1.52, -1.45, 7.5, 10.5, -6.2, -5.0))                             # red shell drum window
+gb = "weapon_shotgun_breacher_bolt"
+Wp(gb, "steel", KX(-2.05, -1.1, 14.0, 14.55, -6.2, -5.4))                             # reciprocating charging handle
 
-# 12. 40mm six-shot revolving grenade launcher: open frame, fluted cylinder, short fat barrel, folding stock
+# 12. 40mm Six-Shot Revolving Grenade Launcher: Milkor MGL-140 with spinning 6-chamber cylinder!
 g = "weapon_grenade_launcher"
-Wp(g, "gunmetal", K(1.4, 16.6, 17.2, -12.0, -1.0))                                  # top strap
-Wp(g, "gunmetal", K(1.8, 11.4, 17.0, -2.6, -1.0), K(1.8, 11.4, 17.0, -12.6, -11.2))  # frame ends
+Wp(g, "gunmetal", K(1.45, 16.6, 17.25, -12.2, -0.9))                                  # top bridge strap
+Wp(g, "rail", *pic_rail(17.2, -11.8, -1.4, 1.25))
+Wp(g, "gunmetal", K(1.85, 11.4, 17.0, -2.6, -0.9), K(1.85, 11.4, 17.0, -12.8, -11.2))
+Wp(g, "paint", *tz(15.7, -21.2, -12.8, 1.08))                                         # 8-sided 40mm rifled barrel
+Wp(g, "gunmetal", K(2.65, 14.0, 17.25, -16.2, -15.0))
+Wp(g, "heat", *tz(15.7, -21.9, -21.2, 1.24))                                          # muzzle crown
+Wp(g, "polymer", rot_box(X - 0.65, 11.7, -17.2, 1.3, 2.8, 1.35, X, 14.4, -16.5, 12, 0, 0))  # tactical vertical foregrip
+Wp(g, "polymer", *grip(11.6, -1.9, 8.5, -0.8))
+Wp(g, "steel", *guard(10.4, -3.4, -1.8, 11.4))
+Wp(g, "gunmetal", K(1.2, 13.8, 14.6, -1.0, 5.6), strut(0.85, 11.4, -0.8, 11.2, 5.6, 0.7))
+Wp(g, "rubber", K(1.85, 10.6, 15.0, 5.6, 6.45))
+Wp(g, "optic", KX(-2.1, -1.0, 16.4, 18.1, -9.2, -6.8))                                # quadrant reflex sight
+Wp(g, "lens_g", KX(-2.0, -1.1, 16.7, 17.9, -9.32, -9.2))
+# Articulated Revolving 6-Chamber 40mm Cylinder!
+gm = "weapon_grenade_launcher_mag"
 for k in range(6):
     a = math.pi / 2 + k * math.pi / 3
-    dx, cy = 1.7 * math.cos(a), 14.0 + 1.7 * math.sin(a)
-    Wp(g, "paint", K(1.4, cy - 0.7, cy + 0.7, -11.0, -2.8, dx))                   # chamber
-    Wp(g, "brass", K(1.0, cy - 0.5, cy + 0.5, -2.8, -2.6, dx))                    # case heads
-Wp(g, "steel", *tz(14.0, -11.4, -2.4, 0.5))                                         # spindle
-Wp(g, "paint", *tz(15.7, -21.0, -12.6, 1.05))                                       # 40mm barrel
-Wp(g, "gunmetal", K(2.6, 14.0, 17.2, -16.0, -15.0))                                 # barrel collar / rail
-Wp(g, "heat", *tz(15.7, -21.6, -21.0, 1.2))                                         # muzzle crown
-Wp(g, "polymer", K(1.4, 12.0, 14.6, -19.0, -13.0))                                  # fore grip
-Wp(g, "polymer", *grip(11.6, -1.9, 8.6, -0.8))
-Wp(g, "steel", *guard(10.4, -3.4, -1.8, 11.4))
-Wp(g, "gunmetal", K(1.2, 13.8, 14.6, -1.0, 5.6), K(0.8, 11.2, 11.8, -1.0, 5.6))    # folding stock struts
-Wp(g, "rubber", K(1.8, 10.6, 15.0, 5.6, 6.4))
-Wp(g, "optic", KX(-2.0, -1.0, 16.4, 18.0, -9.0, -6.8))                              # leaf reflex sight (outboard)
-Wp(g, "lens_g", KX(-1.9, -1.1, 16.7, 17.8, -9.1, -9.0))
+    dx, cy = 1.72 * math.cos(a), 14.0 + 1.72 * math.sin(a)
+    Wp(gm, "paint", *tz(cy, -11.1, -2.8, 0.72, dx))                                   # 8-sided grenade chamber
+    Wp(gm, "brass", K(0.95, cy - 0.48, cy + 0.48, -2.8, -2.55, dx))                   # brass 40mm case head
+Wp(gm, "steel", *tz(14.0, -11.5, -2.4, 0.52))                                         # central cylinder spindle
 
-# 13. 84mm recoilless rifle: banded tube, venturi breech with handle, shoulder pad, offset optic, twin grips
+# 13. 84mm Carl Gustaf Recoilless Rifle: smooth 8-sided tube, swinging rear venturi breech (_bolt) + 84mm brass HEAT shell (_mag)
 g = "weapon_recoilless_rifle"
-Wp(g, "paint", *tz(14.2, -22.0, 9.0, 1.4))                                          # launch tube
-Wp(g, "gunmetal", *[b for z in (-21.4, -14.0, -6.0, 2.0) for b in tz(14.2, z, z + 0.6, 1.55)])   # bands
-Wp(g, "gunmetal", *tz(14.2, -23.0, -22.0, 1.65))                                    # muzzle flare
-Wp(g, "gunmetal", *tz(14.2, 9.0, 11.0, 1.8))                                        # breech
-Wp(g, "heat", *tz(14.2, 11.0, 12.6, 1.5))                                           # venturi
-Wp(g, "steel", KX(1.6, 2.4, 13.6, 15.0, 9.4, 10.6), KX(-2.2, -1.6, 13.6, 14.8, 9.4, 10.6))   # breech handle + hinge
-Wp(g, "fabric", K(1.6, 11.0, 12.8, 2.0, 7.0))                                       # padded shoulder rest
-Wp(g, "gunmetal", K(1.2, 12.8, 13.2, -4.0, 1.6))                                    # grip bar
-Wp(g, "polymer", *grip(12.8, 0.1, 9.6, 1.1, 1.2, 1.7, 3))                           # trigger grip
-Wp(g, "polymer", *grip(12.8, -3.2, 10.0, -2.4, 1.2, 1.6, 3))                        # fore grip
-Wp(g, "gunmetal", KX(-2.0, -1.2, 13.8, 14.8, -6.0, -2.0))                           # sight bracket (outboard)
-Wp(g, "optic", KX(-3.4, -2.0, 13.6, 15.4, -7.0, -1.6))
-Wp(g, "lens", KX(-3.3, -2.1, 13.8, 15.2, -7.1, -7.0))
-Wp(g, "rubber", KX(-3.2, -2.2, 13.8, 15.2, -1.6, -0.8))
-Wp(g, "gunmetal", K(0.6, 15.6, 16.6, -12.0, -11.4), K(0.6, 15.6, 16.6, -8.6, -8.0))  # handle posts
-Wp(g, "polymer", K(0.6, 16.6, 17.0, -12.2, -8.0))                                   # carry handle
+Wp(g, "paint", *tz(14.2, -22.2, 9.0, 1.42))                                           # 8-sided launch tube
+Wp(g, "gunmetal", *[b for z in (-21.5, -14.0, -6.0, 2.0) for b in tz(14.2, z, z + 0.65, 1.58)])
+Wp(g, "gunmetal", *tz(14.2, -23.2, -22.2, 1.68))                                      # muzzle flare ring
+Wp(g, "fabric", K(1.65, 11.0, 12.8, 2.0, 7.0))                                        # padded shoulder saddle
+Wp(g, "gunmetal", K(1.2, 12.8, 13.2, -4.2, 1.6))
+Wp(g, "polymer", *grip(12.8, 0.1, 9.5, 1.1, 1.2, 1.65))
+Wp(g, "polymer", *grip(12.8, -3.2, 9.9, -2.4, 1.2, 1.55))
+Wp(g, "gunmetal", KX(-2.05, -1.2, 13.8, 14.8, -6.2, -2.0))                            # sight bracket
+Wp(g, "optic", KX(-3.45, -2.0, 13.6, 15.5, -7.2, -1.6))
+Wp(g, "lens", KX(-3.35, -2.1, 13.8, 15.3, -7.32, -7.2))
+Wp(g, "rubber", KX(-3.25, -2.2, 13.8, 15.3, -1.6, -0.8))
+Wp(g, "gunmetal", K(0.6, 15.6, 16.65, -12.0, -11.4), K(0.6, 15.6, 16.65, -8.6, -8.0))
+Wp(g, "polymer", K(0.65, 16.65, 17.1, -12.3, -8.0))
+# Articulated Hinged Rear Venturi Breech (swings open 70 deg during reload!)
+gb = "weapon_recoilless_rifle_bolt"
+Wp(gb, "gunmetal", *tz(14.2, 9.0, 11.0, 1.82))                                        # breech locking ring
+Wp(gb, "heat", *tz(14.2, 11.0, 12.8, 1.55))                                           # venturi exhaust cone
+Wp(gb, "steel", KX(1.6, 2.45, 13.6, 15.0, 9.4, 10.6), KX(-2.25, -1.6, 13.6, 14.8, 9.4, 10.6))
+# Articulated 84mm Brass HEAT Shell (slides into open breech during reload!)
+gm = "weapon_recoilless_rifle_mag"
+Wp(gm, "brass", *tz(14.2, 3.2, 8.8, 1.05))                                            # 84mm cartridge case
+Wp(gm, "warhead", *tz(14.2, 0.8, 3.2, 0.95))                                          # HEAT warhead inside breech
 
-# 14. Guided ATGM: fat launch canister with end caps and bands, boxy command launch unit with twin optics
+# 14. Guided ATGM (Javelin-style): 8-sided canister + CLU with dual lenses + reloadable rear missile canister
 g = "weapon_atgm_guided"
-Wp(g, "paint", *tz(14.2, -18.0, 6.0, 2.3))                                          # launch canister
-Wp(g, "gunmetal", *tz(14.2, -18.6, -18.0, 2.5), *tz(14.2, 6.0, 6.6, 2.5))           # end rings
-Wp(g, "rubber", K(3.0, 12.7, 15.7, -18.8, -18.6), K(3.0, 12.7, 15.7, 6.6, 6.8))     # blast caps
-Wp(g, "fabric", *[b for z in (-12.0, -4.0, 2.0) for b in tz(14.2, z, z + 0.5, 2.45)])   # strap bands
-Wp(g, "paint", KX(-5.0, -2.3, 11.6, 15.6, -6.6, -0.4))                              # command launch unit (outboard)
-Wp(g, "lens", KX(-4.6, -3.8, 13.4, 14.8, -6.8, -6.6))
-Wp(g, "lens_g", KX(-3.4, -2.6, 13.4, 14.8, -6.8, -6.6))
-Wp(g, "rubber", KX(-4.8, -2.5, 12.4, 15.2, -0.4, 0.6))                              # display hood
-Wp(g, "steel", KX(-4.6, -2.7, 15.6, 16.2, -5.0, -2.0))                              # CLU handle
-Wp(g, "gunmetal", KX(-4.6, -2.7, 11.0, 11.6, -5.0, -1.0))                           # battery
-Wp(g, "gunmetal", K(1.2, 11.6, 11.9, -5.0, 0.0))                                    # grip rail
-Wp(g, "polymer", *grip(11.6, -2.4, 8.6, -1.4, 1.2, 1.7, 3))
-Wp(g, "polymer", K(1.1, 9.0, 11.6, -4.6, -3.4))                                     # fore grip
+Wp(g, "paint", *tz(14.2, -18.2, 5.2, 2.32))                                           # 8-sided launch canister
+Wp(g, "gunmetal", *tz(14.2, -18.8, -18.2, 2.52))                                      # front bumper ring
+Wp(g, "rubber", K(3.1, 12.7, 15.7, -19.05, -18.8))                                    # front impact cap
+Wp(g, "fabric", *[b for z in (-12.0, -4.0, 2.0) for b in tz(14.2, z, z + 0.52, 2.48)])
+Wp(g, "paint", KX(-5.1, -2.3, 11.6, 15.7, -6.8, -0.4))                                # Command Launch Unit (CLU)
+Wp(g, "lens", KX(-4.7, -3.85, 13.4, 14.9, -6.92, -6.8))                               # daylight optic
+Wp(g, "lens_g", KX(-3.45, -2.6, 13.4, 14.9, -6.92, -6.8))                             # FLIR thermal seeker
+Wp(g, "rubber", KX(-4.9, -2.5, 12.4, 15.3, -0.4, 0.65))                               # eyepiece hood
+Wp(g, "steel", KX(-4.65, -2.7, 15.7, 16.3, -5.2, -2.0))
+Wp(g, "gunmetal", KX(-4.65, -2.7, 11.0, 11.6, -5.2, -1.0))                            # CLU battery
+Wp(g, "gunmetal", K(1.25, 11.6, 11.95, -5.0, 0.0))
+Wp(g, "polymer", *grip(11.6, -2.4, 8.6, -1.4, 1.2, 1.65))
+Wp(g, "polymer", rot_box(X - 0.55, 9.0, -4.6, 1.1, 2.6, 1.2, X, 11.6, -4.0, 14, 0, 0))
+gm = "weapon_atgm_guided_mag"
+Wp(gm, "gunmetal", *tz(14.2, 5.2, 6.7, 2.5))                                          # rear canister cap & battery pack
+Wp(gm, "hazard", *tz(14.2, 5.4, 5.9, 2.56))
+Wp(gm, "rubber", K(3.1, 12.7, 15.7, 6.7, 7.0))
 
-# 15. Heavy flamethrower: valve block, shielded wand, igniter, twin strapped fuel tanks and hose loop
+# 15. Heavy Napalm Flamethrower: valve block, perforated shroud, pilot flame + detachable twin crimson fuel tanks!
 g = "weapon_flamethrower"
-Wp(g, "gunmetal", K(2.0, 11.8, 14.6, -8.0, 0.8))                                    # valve block
-Wp(g, "steel", *tz(13.8, -24.0, -8.0, 0.55))                                        # wand
-Wp(g, "perforated", K(1.8, 12.8, 15.0, -20.0, -10.0))                               # heat shield
-Wp(g, "heat", *tz(13.8, -26.0, -24.0, 0.85))                                        # nozzle
-Wp(g, "gunmetal", K(1.0, 12.0, 12.9, -25.0, -22.6))                                 # igniter
-Wp(g, "ember", K(0.4, 12.1, 12.6, -25.6, -25.0))                                    # pilot flame
-Wp(g, "fuel", *tz(10.0, -16.0, -6.0, 1.2, -1.3), *tz(10.0, -16.0, -6.0, 1.2, 1.3))   # fuel tanks
-Wp(g, "steel", *tz(10.0, -16.6, -16.0, 0.9, -1.3), *tz(10.0, -16.6, -16.0, 0.9, 1.3))
-Wp(g, "fabric", K(5.2, 8.6, 11.4, -14.2, -13.6), K(5.2, 8.6, 11.4, -8.2, -7.6))     # tank straps
-Wp(g, "hazard", K(5.1, 8.7, 11.3, -11.0, -10.6))
-Wp(g, "lens", K(0.8, 11.2, 12.0, -12.0, -11.2, 1.3))                                # pressure gauge
-Wp(g, "rubber", KX(1.4, 2.0, 10.0, 12.4, -6.0, -5.4), KX(1.0, 2.0, 12.4, 13.0, -6.0, -3.6))   # hose loop
-Wp(g, "polymer", *grip(11.8, -2.2, 8.8, -1.2))
-Wp(g, "steel", K(0.3, 10.8, 11.8, -3.6, -3.3))
-Wp(g, "gunmetal", K(1.4, 12.4, 14.2, 0.8, 4.6))                                     # brace
-Wp(g, "rubber", K(1.8, 11.6, 14.8, 4.6, 5.4))
+Wp(g, "gunmetal", K(2.05, 11.8, 14.65, -8.2, 0.8))                                    # pressurized valve manifold
+Wp(g, "steel", *tz(13.8, -24.2, -8.2, 0.58))                                          # fuel wand
+Wp(g, "perforated", *tz(13.8, -20.2, -10.0, 1.05))                                    # 8-sided perforated heat shroud
+Wp(g, "heat", *tz(13.8, -26.2, -24.2, 0.88))                                          # scorched flame nozzle
+Wp(g, "gunmetal", K(1.05, 12.0, 12.95, -25.2, -22.6))                                 # piezo igniter
+Wp(g, "ember", K(0.42, 12.1, 12.65, -25.8, -25.2))                                    # glowing amber pilot flame
+Wp(g, "lens", K(0.85, 11.2, 12.05, -12.0, -11.2, 1.3))                                # pressure gauge
+Wp(g, "rubber", KX(1.4, 2.0, 10.0, 12.4, -6.0, -5.4), KX(1.0, 2.0, 12.4, 13.0, -6.0, -3.6))
+Wp(g, "polymer", *grip(11.8, -2.2, 8.7, -1.2))
+Wp(g, "steel", K(0.32, 10.8, 11.8, -3.6, -3.3))
+Wp(g, "gunmetal", K(1.45, 12.4, 14.25, 0.8, 4.7))
+Wp(g, "rubber", K(1.85, 11.6, 14.85, 4.7, 5.5))
+# Articulated Twin Napalm Fuel Canisters (drop out & swap on reload!)
+gm = "weapon_flamethrower_mag"
+Wp(gm, "fuel", *tz(10.0, -16.2, -6.0, 1.24, -1.32), *tz(10.0, -16.2, -6.0, 1.24, 1.32))
+Wp(gm, "steel", *tz(10.0, -16.8, -16.2, 0.92, -1.32), *tz(10.0, -16.8, -16.2, 0.92, 1.32))
+Wp(gm, "fabric", K(5.3, 8.6, 11.4, -14.2, -13.6), K(5.3, 8.6, 11.4, -8.2, -7.6))
+Wp(gm, "hazard", K(5.2, 8.7, 11.3, -11.1, -10.6))
 
-# 16. Vibro-blade: wrapped grip, heavy guard, vibration motor housing, broad cleaver blade with serrated spine
+# 16. Vibro-Blade: tactical mech high-frequency cleaver with beveled edge & glowing resonator core
 g = "weapon_vibro_blade"
-Wp(g, "fabric", K(1.0, 11.4, 12.6, -2.6, 0.8))                                      # wrapped grip
-Wp(g, "steel", K(1.4, 11.2, 12.8, 0.8, 1.6))                                        # pommel
-Wp(g, "gunmetal", K(2.4, 10.6, 14.2, -3.4, -2.6))                                   # guard
-Wp(g, "paint", K(1.6, 11.6, 14.4, -7.0, -3.4))                                      # motor housing
-Wp(g, "gunmetal", *[K(1.7, 13.4, 13.7, z, z + 0.3) for z in (-6.4, -5.6, -4.8, -4.0)])
-Wp(g, "glow", KX(-0.85, -0.8, 12.2, 12.8, -5.8, -4.6))                              # status LED
-Wp(g, "steel", K(0.5, 11.0, 14.6, -29.0, -7.0))                                     # blade body
-Wp(g, "blade_edge", K(0.3, 10.4, 11.0, -29.0, -7.0))                                # cutting edge
-Wp(g, "gunmetal", K(0.8, 14.6, 15.2, -27.0, -7.0))                                  # spine
-Wp(g, "steel", K(0.5, 11.0, 13.4, -30.4, -29.0), K(0.5, 11.0, 12.2, -31.6, -30.4))  # clipped tip
-Wp(g, "blade_edge", K(0.3, 10.4, 11.0, -31.4, -29.0))
-Wp(g, "gunmetal", *[K(0.6, 15.2, 15.6, z, z + 0.5) for z in (-14.0, -12.8, -11.6, -10.4, -9.2)])   # serrations
-Wp(g, "glow", K(0.55, 13.4, 13.6, -26.0, -7.4))                                     # resonator line
+Wp(g, "fabric", K(1.05, 11.4, 12.6, -2.6, 0.8))
+Wp(g, "steel", K(1.45, 11.2, 12.8, 0.8, 1.65))
+Wp(g, "gunmetal", K(2.5, 10.5, 14.3, -3.5, -2.6))
+Wp(g, "paint", K(1.65, 11.6, 14.45, -7.2, -3.5))
+Wp(g, "gunmetal", *[K(1.78, 13.4, 13.72, z, z + 0.3) for z in (-6.6, -5.7, -4.8, -3.9)])
+Wp(g, "glow", KX(-0.9, -0.82, 12.2, 12.85, -5.9, -4.6))
+Wp(g, "steel", K(0.52, 11.0, 14.6, -29.2, -7.2))
+Wp(g, "blade_edge", K(0.32, 10.35, 11.0, -29.2, -7.2))
+Wp(g, "gunmetal", K(0.84, 14.6, 15.25, -27.2, -7.2))
+Wp(g, "steel", K(0.52, 11.0, 13.4, -30.6, -29.2), K(0.52, 11.0, 12.2, -31.8, -30.6))
+Wp(g, "blade_edge", K(0.32, 10.35, 11.0, -31.6, -29.2))
+Wp(g, "gunmetal", *[K(0.62, 15.25, 15.68, z, z + 0.5) for z in (-14.2, -13.0, -11.8, -10.6, -9.4)])
+Wp(g, "glow", K(0.58, 13.38, 13.64, -26.2, -7.4))
 
-# 17. 20mm bolt-action anti-tank rifle (new): very long barrel, side-venting brake, wood furniture, spring buffer stock,
-#     offset scope, carry handle, deployed bipod. Uses the SNIPER hold.
+# 17. 20mm Bolt-Action Anti-Tank Rifle: rotating+sliding bolt-action (_bolt) & 20mm brass shell (_mag)!
 g = "weapon_antitank_rifle"
-Wp(g, "gunmetal", *tz(14.0, -8.0, 1.0, 1.1))                                        # round receiver
-Wp(g, "blued", *tz(14.0, -14.0, -8.0, 0.8), *tz(14.0, -38.0, -14.0, 0.55))          # stepped barrel
-Wp(g, "heat", K(2.4, 13.0, 15.0, -41.6, -38.0))                                     # side-venting brake
-Wp(g, "gunmetal", K(2.9, 13.4, 14.6, -41.0, -40.5), K(2.9, 13.4, 14.6, -39.6, -39.1))
-Wp(g, "wood", K(1.8, 12.2, 13.8, -12.0, -6.0))                                      # fore-end
-Wp(g, "wood", K(1.6, 11.6, 13.2, -6.0, 1.0))                                        # stock body
-Wp(g, "wood", *grip(12.0, -2.6, 9.0, -1.2))
+Wp(g, "gunmetal", *tz(14.0, -8.2, 1.0, 1.12))                                         # 8-sided steel receiver
+Wp(g, "blued", *tz(14.0, -14.2, -8.2, 0.82), *tz(14.0, -38.4, -14.2, 0.58))           # ultra-long stepped barrel
+Wp(g, "heat", K(2.5, 13.0, 15.0, -42.0, -38.4))                                       # heavy side-venting brake
+Wp(g, "gunmetal", K(3.05, 13.4, 14.6, -41.4, -40.8), K(3.05, 13.4, 14.6, -39.9, -39.3))
+Wp(g, "wood", K(1.85, 12.2, 13.8, -12.2, -6.0))
+Wp(g, "wood", K(1.65, 11.6, 13.2, -6.0, 1.0))
+Wp(g, "wood", *grip(12.0, -2.6, 8.9, -1.2))
 Wp(g, "steel", *guard(10.6, -4.0, -1.8, 11.6))
-Wp(g, "brass", KX(-1.2, -1.0, 13.6, 14.4, -5.0, -2.6))                              # round in the loading port
-Wp(g, "steel", *tz(13.8, 1.0, 5.0, 0.6))                                            # buffer tube
-Wp(g, "steel", *[K(1.4, 13.1, 14.5, z, z + 0.3) for z in (1.6, 2.4, 3.2, 4.0)])     # buffer spring coils
-Wp(g, "rubber", K(1.8, 10.6, 15.6, 5.0, 6.2))                                       # butt pad
-Wp(g, "fabric", K(1.2, 14.2, 15.4, 1.6, 4.6))                                       # cheek pad
-Wp(g, "steel", KX(-2.4, -1.0, 14.0, 14.6, -0.6, 0.0))                               # bolt handle
-Wp(g, "wood", KX(-2.8, -2.2, 13.4, 14.6, -0.8, 0.2))
-Wp(g, "gunmetal", K(0.5, 15.0, 16.2, -13.6, -13.0), K(0.5, 15.0, 16.2, -10.4, -9.8))   # handle posts
-Wp(g, "wood", K(0.6, 16.2, 16.8, -14.0, -9.4))                                      # carry handle
-Wp(g, "gunmetal", KX(-1.8, -1.0, 14.2, 15.4, -6.0, -2.0))                           # offset scope mount
-Wp(g, "optic", *tz(15.8, -7.0, -0.4, 0.55, -1.9))
-Wp(g, "optic", *tz(15.8, -8.6, -7.0, 0.8, -1.9))
-Wp(g, "lens", KX(-2.5, -1.3, 15.2, 16.4, -8.7, -8.6))
-Wp(g, "rubber", *tz(15.8, -0.4, 0.6, 0.7, -1.9))
-Wp(g, "gunmetal", K(1.4, 12.6, 13.4, -21.0, -20.0))                                 # bipod yoke
-Wp(g, "steel", KX(-1.0, -0.5, 8.0, 12.6, -21.0, -20.4), KX(0.5, 1.0, 8.0, 12.6, -21.0, -20.4))   # deployed legs
-Wp(g, "rubber", KX(-1.4, -0.2, 7.6, 8.0, -21.4, -20.0), KX(0.2, 1.4, 7.6, 8.0, -21.4, -20.0))
+Wp(g, "steel", *tz(13.8, 1.0, 5.1, 0.62))                                             # buffer tube
+Wp(g, "steel", *[K(1.45, 13.1, 14.5, z, z + 0.32) for z in (1.6, 2.4, 3.2, 4.0)])     # recoil buffer spring
+Wp(g, "rubber", K(1.85, 10.6, 15.6, 5.1, 6.3))
+Wp(g, "fabric", K(1.25, 14.2, 15.45, 1.6, 4.7))
+Wp(g, "gunmetal", K(0.52, 15.0, 16.25, -13.6, -13.0), K(0.52, 15.0, 16.25, -10.4, -9.8))
+Wp(g, "wood", K(0.65, 16.25, 16.85, -14.1, -9.4))
+Wp(g, "gunmetal", KX(-1.85, -1.0, 14.2, 15.4, -6.2, -2.0))                            # offset scope mount
+Wp(g, "optic", *tz(15.8, -7.2, -0.4, 0.58, -1.9))
+Wp(g, "optic", *tz(15.8, -8.8, -7.2, 0.84, -1.9))
+Wp(g, "lens", KX(-2.55, -1.25, 15.2, 16.45, -8.92, -8.8))
+Wp(g, "rubber", *tz(15.8, -0.4, 0.65, 0.72, -1.9))
+Wp(g, "gunmetal", K(1.45, 12.6, 13.4, -21.2, -20.0))
+Wp(g, "steel", KX(-1.05, -0.5, 8.0, 12.6, -21.1, -20.4), KX(0.5, 1.05, 8.0, 12.6, -21.1, -20.4))
+Wp(g, "rubber", KX(-1.45, -0.2, 7.6, 8.0, -21.5, -20.0), KX(0.2, 1.45, 7.6, 8.0, -21.5, -20.0))
+# Articulated Rotating + Sliding Bolt Action & 20mm Brass Round!
+gb = "weapon_antitank_rifle_bolt"
+Wp(gb, "steel", *tz(14.0, -2.6, 0.4, 0.62))                                           # bolt body
+Wp(gb, "steel", KX(-2.5, -1.0, 14.0, 14.6, -0.7, -0.1))                               # bolt lever
+Wp(gb, "wood", KX(-2.95, -2.3, 13.4, 14.65, -0.9, 0.1))                               # wooden bolt knob
+gm = "weapon_antitank_rifle_mag"
+Wp(gm, "brass", *tz(14.0, -5.2, -2.4, 0.55))                                          # massive 20mm brass casing
+Wp(gm, "copper", *tz(14.0, -6.2, -5.2, 0.44))                                         # AP copper projectile tip
 
-# 18. Hydraulic pile bunker (new): charge magazine on a boxy ram housing, twin rams, chrome stake with a hardened tip,
-#     braced back along the forearm. Uses the VIBRO_BLADE (one-hand melee) hold.
+# 18. Hydraulic Pile Bunker: reciprocating chrome stake (_bolt) + reloadable top drive charge cassette (_mag)!
 g = "weapon_pile_bunker"
-Wp(g, "rubber", K(1.0, 10.8, 13.0, -1.6, -0.4))                                     # grip handle
-Wp(g, "paint", K(3.2, 12.2, 15.8, -15.0, -2.4))                                     # ram housing
-Wp(g, "hazard", K(3.3, 12.1, 15.9, -15.0, -14.4))
-Wp(g, "gunmetal", *[K(3.3, 13.0, 13.3, z, z + 0.3) for z in (-12.0, -10.5, -9.0)])  # vent ribs
-Wp(g, "gunmetal", *tz(14.0, -16.2, -15.0, 1.6))                                     # stake collar
-Wp(g, "chrome", *tz(14.0, -23.0, -16.2, 0.75))                                      # stake
-Wp(g, "heat", K(1.0, 13.5, 14.5, -24.2, -23.0), K(0.5, 13.75, 14.25, -25.0, -24.2))  # hardened tip
-Wp(g, "chrome", KX(-2.4, -1.6, 12.4, 13.4, -14.0, -3.0), KX(1.6, 2.4, 12.4, 13.4, -14.0, -3.0))   # rams
-Wp(g, "gunmetal", K(2.0, 15.8, 17.0, -8.0, -3.0))                                   # charge magazine
-Wp(g, "brass", *[KX(1.0, 1.3, 16.0, 16.9, z, z + 0.8) for z in (-7.6, -6.4, -5.2, -4.0)])   # drive charges
-Wp(g, "steel", KX(-1.4, -0.9, 12.4, 13.0, -1.0, 4.0), KX(0.9, 1.4, 12.4, 13.0, -1.0, 4.0))   # forearm braces
-Wp(g, "paint", K(3.0, 11.6, 15.0, 4.0, 5.6))                                        # forearm cuff
-Wp(g, "fabric", K(3.1, 12.0, 14.6, 4.4, 5.2))                                       # cuff strap
+Wp(g, "rubber", K(1.05, 10.8, 13.0, -1.6, -0.4))
+Wp(g, "paint", K(3.25, 12.2, 15.85, -15.2, -2.4))
+Wp(g, "hazard", K(3.38, 12.1, 15.95, -15.2, -14.5))
+Wp(g, "gunmetal", *[K(3.38, 13.0, 13.32, z, z + 0.32) for z in (-12.2, -10.6, -9.0)])
+Wp(g, "gunmetal", *tz(14.0, -16.4, -15.2, 1.65))
+Wp(g, "chrome", KX(-2.45, -1.6, 12.4, 13.4, -14.2, -3.0), KX(1.6, 2.45, 12.4, 13.4, -14.2, -3.0))
+Wp(g, "steel", KX(-1.45, -0.9, 12.4, 13.0, -1.0, 4.0), KX(0.9, 1.45, 12.4, 13.0, -1.0, 4.0))
+Wp(g, "paint", K(3.05, 11.6, 15.05, 4.0, 5.65))
+Wp(g, "fabric", K(3.15, 12.0, 14.65, 4.4, 5.25))
+gb = "weapon_pile_bunker_bolt"
+Wp(gb, "chrome", *tz(14.0, -23.4, -16.0, 0.78))                                       # thrusting chrome armor-piercing stake!
+Wp(gb, "heat", K(1.05, 13.48, 14.52, -24.6, -23.4), K(0.52, 13.74, 14.26, -25.5, -24.6))
+gm = "weapon_pile_bunker_mag"
+Wp(gm, "gunmetal", K(2.05, 15.85, 17.1, -8.2, -3.0))                                  # top charge cassette
+Wp(gm, "brass", *[KX(1.0, 1.35, 16.0, 16.95, z, z + 0.82) for z in (-7.7, -6.5, -5.3, -4.1)])
 
-# 19. 66mm quad smoke discharger (new): four short tubes in clamps on a base plate, smoke canisters, grips, stock pad.
-#     Uses the GRENADE_LAUNCHER hold; tubes sit outboard (-x) so the aimed launcher clears the head.
+# 19. 66mm Quad Tactical Smoke Discharger: 4 8-sided tubes + reloadable front smoke canister pack (_mag)
 g = "weapon_smoke_launcher"
-Wp(g, "gunmetal", K(3.4, 11.4, 12.2, -12.0, -1.8, -0.8))                            # base plate
+Wp(g, "gunmetal", K(3.45, 11.4, 12.2, -12.0, -1.8, -0.8))
 for dx in (-2.2, 0.2):
     for cy in (13.4, 15.6):
-        Wp(g, "paint", *tz(cy, -12.6, -2.8, 1.05, dx))                            # discharger tube
-        Wp(g, "smoke", K(1.3, cy - 0.65, cy + 0.65, -12.9, -12.6, dx))            # canister nose
-Wp(g, "gunmetal", KX(-3.5, 1.5, 12.2, 16.8, -10.6, -10.0), KX(-3.5, 1.5, 12.2, 16.8, -5.4, -4.8))   # clamps
-Wp(g, "gunmetal", KX(-3.4, 1.4, 12.2, 16.8, -2.8, -1.8))                            # breech block
-Wp(g, "rubber", KX(1.0, 1.4, 11.8, 12.6, -2.6, 1.0))                                # firing cable
+        Wp(g, "paint", *tz(cy, -12.6, -2.8, 1.08, dx))
+Wp(g, "gunmetal", KX(-3.55, 1.55, 12.2, 16.85, -10.6, -10.0), KX(-3.55, 1.55, 12.2, 16.85, -5.4, -4.8))
+Wp(g, "gunmetal", KX(-3.45, 1.45, 12.2, 16.85, -2.8, -1.8))
+Wp(g, "rubber", KX(1.0, 1.45, 11.8, 12.6, -2.6, 1.0))
 Wp(g, "polymer", *grip(11.4, -1.9, 8.6, -0.8))
 Wp(g, "steel", *guard(10.4, -3.4, -1.8, 11.4))
-Wp(g, "polymer", K(1.2, 8.8, 11.4, -12.6, -11.4))                                   # fore grip
-Wp(g, "polymer", K(2.0, 11.8, 14.4, -1.8, 3.6))                                     # stock pad
-Wp(g, "rubber", K(2.2, 11.2, 14.8, 3.6, 4.4))
-Wp(g, "optic", KX(-4.2, -3.3, 14.0, 15.6, -9.0, -7.0))                              # range sight (outboard)
-Wp(g, "lens_g", KX(-4.1, -3.4, 14.2, 15.4, -9.1, -9.0))
-Wp(g, "hazard", KX(-3.5, 1.5, 12.2, 12.5, -12.0, -11.2))                            # muzzle warning strip
+Wp(g, "polymer", rot_box(X - 0.6, 8.8, -12.6, 1.2, 2.6, 1.2, X, 11.4, -12.0, 12, 0, 0))
+Wp(g, "polymer", K(2.05, 11.8, 14.45, -1.8, 3.6))
+Wp(g, "rubber", K(2.25, 11.2, 14.85, 3.6, 4.45))
+Wp(g, "optic", KX(-4.25, -3.3, 14.0, 15.65, -9.0, -7.0))
+Wp(g, "lens_g", KX(-4.15, -3.4, 14.2, 15.45, -9.12, -9.0))
+Wp(g, "hazard", KX(-3.55, 1.55, 12.2, 12.55, -12.0, -11.2))
+gm = "weapon_smoke_launcher_mag"
+for dx in (-2.2, 0.2):
+    for cy in (13.4, 15.6):
+        Wp(gm, "smoke", *tz(cy, -13.2, -12.2, 0.72, dx))                              # 4 reloadable smoke canisters
 
 Wp("weapon_riot_shield", "shield_plate",
    (4.5, 9.0, -6.5, 6.0, 20.0, 0.8),   # Center shield body
@@ -975,11 +1114,12 @@ AIM_HOLDS = {
 
 gun_head_clashes = []
 for w_name, (grip, fist, yaw, pshare) in AIM_HOLDS.items():
-    w_cubes = C.get(w_name, [])
+    w_cubes = list(C.get(w_name, [])) + list(C.get(w_name + "_mag", [])) + list(C.get(w_name + "_bolt", []))
     cos_y, sin_y = math.cos(yaw), math.sin(yaw)
     grip_r = (-grip[0], grip[1], grip[2])
     fist_r = (-fist[0], fist[1], fist[2])
-    for c in w_cubes:
+    for raw_c in w_cubes:
+        c = aabb(raw_c)
         pts = []
         for dx in (0, c[3]):
             for dy in (0, c[4]):

@@ -224,7 +224,7 @@ public class ExoframeModel extends GeoModel<ExoframeEntity> {
         boolean emoting = exoframe.getAnimatableInstanceCache().getManagerForId(instanceId)
                 .getAnimationControllers().get(ExoframeEntity.EMOTE_CONTROLLER).isPlayingTriggeredAnimation();
         if (!weaponStack.isEmpty()) {
-            ExoframeArmIK.pose(this::bone, exoframe, weaponStack.getItem(), state.getPartialTick(),
+            ExoframeArmIK.pose(this::bone, exoframe, weaponStack.getItem(), activeWeaponBone, state.getPartialTick(),
                     state.getLimbSwingAmount(), targetPitch, recoilKick, recoilTickDiff >= 0 && recoilTickDiff < 8, emoting);
         } else {
             ExoframeArmIK.clearMount(bone("right_hand_weapon_mount"));

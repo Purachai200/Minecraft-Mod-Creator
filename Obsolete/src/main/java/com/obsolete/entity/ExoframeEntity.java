@@ -195,6 +195,13 @@ public class ExoframeEntity extends PathfinderMob implements GeoEntity, MenuProv
     public float clientAimBlend;
     public float clientAimAge;
     public int clientMeleeTicks;
+    public int clientReloadTicks;
+    public float clientBarrelSpin;
+    public float clientBarrelSpinO;
+    public float clientBarrelVel;
+    public float clientCylinderAngle;
+    public float clientCylinderAngleO;
+    private int clientLastRecoilTick = -999;
 
     public static final String EMOTE_CONTROLLER = "emote";
     /** Emote names as sent by the client; "salute" switches to the left hand when a weapon fills the right. */
@@ -1027,12 +1034,41 @@ public class ExoframeEntity extends PathfinderMob implements GeoEntity, MenuProv
             } else {
                 clientMeleeTicks = 0;
             }
+            if (isWeaponReloading()) {
+                clientReloadTicks++;
+            } else {
+                clientReloadTicks = 0;
+            }
+            // Minigun 6-barrel rotary spin & Grenade Launcher 60-deg cylinder index
+            int rt = this.entityData.get(DATA_RECOIL_TICK);
+            boolean justFired = rt != clientLastRecoilTick && rt > 0 && Math.abs(this.tickCount - rt) <= 2;
+            if (justFired) {
+                clientLastRecoilTick = rt;
+                clientBarrelVel = Math.min(1.65F, clientBarrelVel + 0.55F);
+                clientCylinderAngle += (float) (Math.PI / 3.0D);
+            }
+            clientBarrelSpinO = clientBarrelSpin;
+            clientBarrelSpin += clientBarrelVel;
+            clientBarrelVel *= 0.88F;
+            if (clientBarrelVel < 0.01F) clientBarrelVel = 0.0F;
+            clientCylinderAngleO = net.minecraft.util.Mth.lerp(0.32F, clientCylinderAngleO, clientCylinderAngle);
         }
 
         // Weapon Reload Progress & State Handling
         if (!this.level().isClientSide) {
             if (isWeaponReloading()) {
+                int max = Math.max(1, getReloadMax());
                 int prog = getReloadProgress() - 1;
+                if (prog == Math.round(max * 0.72F)) {
+                    // Stage 1: Mag release / feed-cover unlatch / breech open
+                    this.level().playSound(null, this.blockPosition(), SoundEvents.IRON_TRAPDOOR_OPEN, SoundSource.PLAYERS, 0.9F, 1.55F);
+                } else if (prog == Math.round(max * 0.36F)) {
+                    // Stage 2: Fresh magazine / drum / warhead seated home
+                    this.level().playSound(null, this.blockPosition(), SoundEvents.ARMOR_EQUIP_IRON, SoundSource.PLAYERS, 1.15F, 1.25F);
+                } else if (prog == Math.round(max * 0.16F)) {
+                    // Stage 3: Charging handle racked / bolt locked / cover slammed
+                    this.level().playSound(null, this.blockPosition(), SoundEvents.LEVER_CLICK, SoundSource.PLAYERS, 1.0F, 1.7F);
+                }
                 if (prog <= 0) {
                     ItemStack weaponStack = modularInventory.getStackInSlot(ExoframeArmorSlot.MAIN_WEAPON.getIndex());
                     if (weaponStack.getItem() instanceof com.obsolete.item.ExoframeWeaponItem weapon) {
