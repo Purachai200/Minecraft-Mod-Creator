@@ -24,6 +24,8 @@ public class ModCreativeTabs {
                                 output.accept(ModItems.EXOFRAME_KIT_SALVAGE.get());
                                 output.accept(ModItems.EXOFRAME_KIT_ADVANCED.get());
                                 output.accept(ModItems.EXOFRAME_KIT_ELITE.get());
+                                output.accept(ModItems.PILLAGER_EXOFRAME_KIT.get());
+                                output.accept(ModItems.VILLAGER_EXOFRAME_KIT.get());
                                 output.accept(ModBlocks.MECH_ASSEMBLY_STATION.get());
 
                                 // 1. Outcast Sand PMC Set

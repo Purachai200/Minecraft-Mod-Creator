@@ -1,0 +1,22 @@
+{
+  "type": "obsolete:mech_assembly",
+  "ingredients": [
+    {
+      "item": "obsolete:exoframe_kit"
+    },
+    {
+      "item": "obsolete:exoframe_assault_rifle"
+    },
+    {
+      "item": "minecraft:emerald_block"
+    },
+    {
+      "item": "obsolete:reinforced_steel_plate"
+    }
+  ],
+  "result": {
+    "item": "obsolete:villager_exoframe_kit",
+    "count": 1
+  },
+  "assemble_time": 200
+}

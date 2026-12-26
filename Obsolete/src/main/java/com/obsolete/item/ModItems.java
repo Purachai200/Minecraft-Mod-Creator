@@ -27,6 +27,14 @@ public class ModItems {
     public static final RegistryObject<Item> EXOFRAME_KIT_ELITE =
             ITEMS.register("exoframe_kit_elite", () -> new ExoframeKitItem(new Item.Properties(), 3));
 
+    public static final RegistryObject<Item> PILLAGER_EXOFRAME_KIT =
+            ITEMS.register("pillager_exoframe_kit", () -> new NpcExoframeKitItem(
+                    new Item.Properties(), com.obsolete.entity.ExoframeEntity.NPC_PILLAGER_RAIDER));
+
+    public static final RegistryObject<Item> VILLAGER_EXOFRAME_KIT =
+            ITEMS.register("villager_exoframe_kit", () -> new NpcExoframeKitItem(
+                    new Item.Properties(), com.obsolete.entity.ExoframeEntity.NPC_VILLAGER_DEFENDER));
+
     // ==================== 2. OUTCAST SAND PMC ARMOR ====================
     public static final RegistryObject<Item> ARMOR_SAND_HEAD =
             ITEMS.register("armor_sand_head", () -> new ExoframeArmorItem(

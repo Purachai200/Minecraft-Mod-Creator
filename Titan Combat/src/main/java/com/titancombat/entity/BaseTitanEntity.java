@@ -1527,21 +1527,26 @@ public abstract class BaseTitanEntity extends BaseMechEntity implements GeoEntit
             }
         }
 
-        // 2. Engage hostile target if acquired
+        // 2. Engage hostile target if acquired (mix of ranged gunfire AND aggressive melee punching)
         if (this.autoTarget != null) {
             faceEntitySmooth(this.autoTarget);
             double distSq = this.distanceToSqr(this.autoTarget);
             TitanWeapon weapon = getActiveWeapon();
             boolean rangedCapable = weapon != null && weapon != TitanWeapon.MINING_DRILL && weapon != TitanWeapon.CHAINSAW;
+            boolean closeBrawler = getTitanClass() == TitanClass.RONIN
+                    || getTitanClass() == TitanClass.SCORCH
+                    || getTitanClass() == TitanClass.BULWARK
+                    || isPillagerRaider();
 
-            if (distSq <= 5.5D * 5.5D) {
+            if (distSq <= 6.5D * 6.5D) {
                 this.getNavigation().stop();
                 performAutoMelee();
             } else if (rangedCapable && distSq <= 28.0D * 28.0D && this.hasLineOfSight(this.autoTarget)) {
-                if (distSq <= 16.0D * 16.0D) {
-                    this.getNavigation().stop();
-                } else {
+                // Close brawlers and reloading Titans charge into punching range instead of passively standing back
+                if (isReloading() || getMagazine() <= 0 || closeBrawler || distSq > 14.0D * 14.0D) {
                     navigateSafelyTo(this.autoTarget.position(), mode);
+                } else {
+                    this.getNavigation().stop();
                 }
                 fireAutoWeapon(this.autoTarget, weapon);
             } else {
@@ -1757,9 +1762,9 @@ public abstract class BaseTitanEntity extends BaseMechEntity implements GeoEntit
             this.hasImpulse = true;
         }
 
-        double reach = ronin ? 4.0D : 3.2D;
+        double reach = ronin ? 4.5D : 3.8D;
         Vec3 strikePos = this.position().add(0, 2.5D, 0).add(forward.scale(reach));
-        double half = ronin ? 3.0D : 2.4D;
+        double half = ronin ? 3.2D : 2.8D;
         AABB strikeBox = new AABB(strikePos.x - half, strikePos.y - 2.5D, strikePos.z - half,
                 strikePos.x + half, strikePos.y + 2.5D, strikePos.z + half);
 
@@ -3174,8 +3179,42 @@ public abstract class BaseTitanEntity extends BaseMechEntity implements GeoEntit
 
     @Override
     public void die(DamageSource cause) {
+        if (!this.level().isClientSide && this.level() instanceof net.minecraft.server.level.ServerLevel serverLevel && isNpcTitan()) {
+            ejectNpcPilot(serverLevel);
+        }
         clearOwner();
         super.die(cause);
+    }
+
+    /** Ejects a surviving Pillager (armed) or Villager (protected) skyward out of a destroyed NPC Titan. */
+    private void ejectNpcPilot(net.minecraft.server.level.ServerLevel serverLevel) {
+        LivingEntity pilot = isPillagerRaider()
+                ? net.minecraft.world.entity.EntityType.PILLAGER.create(serverLevel)
+                : net.minecraft.world.entity.EntityType.VILLAGER.create(serverLevel);
+        if (pilot == null) return;
+
+        pilot.moveTo(this.getX(), this.getY() + 3.6D, this.getZ(), this.getYRot(), 0.0F);
+        double vx = (this.random.nextDouble() - 0.5D) * 0.35D;
+        double vz = (this.random.nextDouble() - 0.5D) * 0.35D;
+        pilot.setDeltaMovement(vx, 0.95D, vz);
+        pilot.hasImpulse = true;
+        pilot.fallDistance = 0.0F;
+        pilot.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                net.minecraft.world.effect.MobEffects.SLOW_FALLING, 140, 0, false, true));
+        if (isPillagerRaider()) {
+            pilot.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND,
+                    new ItemStack(net.minecraft.world.item.Items.CROSSBOW));
+        } else {
+            pilot.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                    net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE, 100, 1, false, true));
+        }
+        serverLevel.addFreshEntity(pilot);
+        serverLevel.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE,
+                this.getX(), this.getY() + 3.5D, this.getZ(), 18, 0.6D, 0.5D, 0.6D, 0.08D);
+        serverLevel.sendParticles(ParticleTypes.FLAME,
+                this.getX(), this.getY() + 3.5D, this.getZ(), 10, 0.4D, 0.3D, 0.4D, 0.06D);
+        serverLevel.playSound(null, this.blockPosition(), ModSounds.TITAN_CABIN_EXIT.get(), SoundSource.NEUTRAL, 2.0F, 1.1F);
+        serverLevel.playSound(null, this.blockPosition(), ModSounds.TITAN_DASH.get(), SoundSource.NEUTRAL, 1.8F, 0.9F);
     }
 
     @Override

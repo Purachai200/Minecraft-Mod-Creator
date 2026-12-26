@@ -2228,6 +2228,150 @@ public final class ClientAutoTest {
         };
     }
 
+    private static Step[] v190;
+    private static int v190RaiderId = -1;
+    private static int v190DefenderId = -1;
+    private static int v190BystanderId = -1;
+    private static java.util.UUID v190PillagerUuid;
+    private static java.util.UUID v190VillagerUuid;
+    private static float v190RaiderStartHp;
+    private static float v190DefenderStartHp;
+    private static float v190BystanderStartHp;
+
+    private static Step[] buildV190Steps() {
+        return new Step[] {
+                new Step(20, mc -> serverLevel(mc, (p, level) -> {
+                    level.setDayTime(6000L);
+                    level.setWeatherParameters(60000, 0, false, false);
+                    p.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+
+                    int px = p.getBlockX(), py = 100, pz = p.getBlockZ();
+                    exoX = px + 0.5D; exoY = py; exoZ = pz + 0.5D;
+                    level.getEntitiesOfClass(Entity.class, new AABB(px - 60, py - 20, pz - 60, px + 60, py + 40, pz + 60))
+                            .stream().filter(e -> !(e instanceof ServerPlayer)).forEach(Entity::discard);
+                    for (int dx = -24; dx <= 24; dx++) {
+                        for (int dz = -24; dz <= 24; dz++) {
+                            level.setBlockAndUpdate(new BlockPos(px + dx, py - 1, pz + dz), Blocks.SMOOTH_STONE.defaultBlockState());
+                            for (int y = py; y <= py + 12; y++) {
+                                level.setBlockAndUpdate(new BlockPos(px + dx, y, pz + dz), Blocks.AIR.defaultBlockState());
+                            }
+                        }
+                    }
+
+                    // 1. Recipe check for villager_exoframe_kit
+                    boolean hasDefenderRecipe = level.getRecipeManager()
+                            .getAllRecipesFor(com.obsolete.recipe.ModRecipeTypes.MECH_ASSEMBLY.get())
+                            .stream().anyMatch(r -> r.getId().getPath().contains("villager_exoframe_kit"));
+                    if (!hasDefenderRecipe) throw new AssertionError("Missing villager_exoframe_kit assembly recipe");
+
+                    // 2. Spawn Pillager Raider Exoframe & Village Defender Exoframe facing each other
+                    ExoframeEntity raider = ModEntities.EXOFRAME.get().create(level);
+                    ExoframeEntity defender = ModEntities.EXOFRAME.get().create(level);
+                    if (raider == null || defender == null) throw new AssertionError("Failed to create NPC Exoframes");
+
+                    raider.moveTo(exoX - 4.5D, exoY, exoZ, -90.0F, 0.0F);
+                    level.addFreshEntity(raider);
+                    ExoframeEntity.configureAsNpc(raider, level, ExoframeEntity.NPC_PILLAGER_RAIDER);
+
+                    defender.moveTo(exoX + 4.5D, exoY, exoZ, 90.0F, 0.0F);
+                    level.addFreshEntity(defender);
+                    ExoframeEntity.configureAsNpc(defender, level, ExoframeEntity.NPC_VILLAGER_DEFENDER);
+
+                    // Bystander villager near Defender to verify zero friendly fire
+                    var bystander = EntityType.VILLAGER.create(level);
+                    if (bystander == null) throw new AssertionError("Failed to create bystander villager");
+                    bystander.moveTo(exoX + 6.5D, exoY, exoZ + 1.5D, 90.0F, 0.0F);
+                    bystander.setNoAi(true);
+                    level.addFreshEntity(bystander);
+
+                    // Verify actual Pillager & Villager seated inside cockpits
+                    if (!(raider.getFirstPassenger() instanceof net.minecraft.world.entity.monster.Pillager pilotP)) {
+                        throw new AssertionError("Raider Exoframe missing seated Pillager passenger");
+                    }
+                    if (!(defender.getFirstPassenger() instanceof net.minecraft.world.entity.npc.Villager pilotV)) {
+                        throw new AssertionError("Defender Exoframe missing seated Villager passenger");
+                    }
+                    v190RaiderId = raider.getId();
+                    v190DefenderId = defender.getId();
+                    v190BystanderId = bystander.getId();
+                    v190PillagerUuid = pilotP.getUUID();
+                    v190VillagerUuid = pilotV.getUUID();
+                    v190RaiderStartHp = raider.getHealth();
+                    v190DefenderStartHp = defender.getHealth();
+                    v190BystanderStartHp = bystander.getHealth();
+
+                    // Anti-hijack check
+                    var rRes = raider.mobInteract(p, net.minecraft.world.InteractionHand.MAIN_HAND);
+                    var dRes = defender.mobInteract(p, net.minecraft.world.InteractionHand.MAIN_HAND);
+                    if (rRes != net.minecraft.world.InteractionResult.FAIL || dRes != net.minecraft.world.InteractionResult.FAIL || p.isPassenger()) {
+                        throw new AssertionError("Anti-hijack failed: r=" + rRes + " d=" + dRes);
+                    }
+
+                    // NBT round-trip check
+                    net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
+                    raider.addAdditionalSaveData(tag);
+                    ExoframeEntity clone = ModEntities.EXOFRAME.get().create(level);
+                    if (clone == null) throw new AssertionError("Failed to create NBT clone");
+                    clone.readAdditionalSaveData(tag);
+                    if (!clone.isPillagerRaider()) {
+                        throw new AssertionError("NBT round-trip lost NpcRole: " + clone.getNpcRole());
+                    }
+
+                    // Aim camera at the pair for visual seat inspection
+                    aimPlayerAt(p, exoX, exoY + 2.0D, exoZ, 11.0D, 0.0D, 2.2D);
+                    ObsoleteMod.LOGGER.info("[autotest] V190 setup + passenger + anti-hijack + NBT checks PASSED");
+                })),
+                new Step(32, mc -> {
+                    mc.options.pauseOnLostFocus = false;
+                    mc.options.hideGui = true;
+                    mc.options.setCameraType(CameraType.FIRST_PERSON);
+                }),
+                // Close-up of seated Pillager & Villager inside Exoframe cockpits
+                new Step(38, mc -> shot(mc, "v190_npc_exoframes")),
+                // Mid-combat shot (gun + melee closing)
+                new Step(85, mc -> shot(mc, "v190_npc_combat")),
+                // Verify combat damage & bystander safety, then destroy both Exoframes to test ejection
+                new Step(100, mc -> serverLevel(mc, (p, level) -> {
+                    ExoframeEntity raider = level.getEntity(v190RaiderId) instanceof ExoframeEntity e ? e : null;
+                    ExoframeEntity defender = level.getEntity(v190DefenderId) instanceof ExoframeEntity e ? e : null;
+                    Entity bystander = level.getEntity(v190BystanderId);
+                    boolean damageHappened = (raider == null || raider.getHealth() < v190RaiderStartHp)
+                            || (defender == null || defender.getHealth() < v190DefenderStartHp);
+                    if (!damageHappened) {
+                        throw new AssertionError("Raider and Defender Exoframes dealt no damage to each other!");
+                    }
+                    if (bystander instanceof net.minecraft.world.entity.LivingEntity bv && bv.getHealth() < v190BystanderStartHp) {
+                        throw new AssertionError("Bystander Villager took friendly fire: " + bv.getHealth());
+                    }
+                    ObsoleteMod.LOGGER.info("[autotest] V190 combat PASS (raiderHp={}, defenderHp={}, bystanderSafe=true)",
+                            raider != null ? raider.getHealth() : 0F, defender != null ? defender.getHealth() : 0F);
+
+                    // Destroy both to verify pilot ejection
+                    if (raider != null && raider.isAlive()) raider.hurt(level.damageSources().genericKill(), 9999.0F);
+                    if (defender != null && defender.isAlive()) defender.hurt(level.damageSources().genericKill(), 9999.0F);
+                })),
+                new Step(108, mc -> serverLevel(mc, (p, level) -> {
+                    Entity ejectedP = level.getEntity(v190PillagerUuid);
+                    Entity ejectedV = level.getEntity(v190VillagerUuid);
+                    if (!(ejectedP instanceof net.minecraft.world.entity.monster.Pillager pil) || !pil.isAlive()
+                            || pil.isPassenger() || pil.isNoAi() || !pil.hasEffect(MobEffects.SLOW_FALLING)) {
+                        throw new AssertionError("Pillager pilot ejection failed: " + ejectedP);
+                    }
+                    if (!(ejectedV instanceof net.minecraft.world.entity.npc.Villager vil) || !vil.isAlive()
+                            || vil.isPassenger() || vil.isNoAi() || !vil.hasEffect(MobEffects.SLOW_FALLING)) {
+                        throw new AssertionError("Villager pilot ejection failed: " + ejectedV);
+                    }
+                    ObsoleteMod.LOGGER.info("[autotest] V190 ejection PASS (pillagerY={}, villagerY={})",
+                            String.format("%.2f", pil.getY()), String.format("%.2f", vil.getY()));
+                })),
+                new Step(110, mc -> shot(mc, "v190_npc_ejection")),
+                new Step(115, mc -> {
+                    ObsoleteMod.LOGGER.info("[autotest] V190_ALL_PASSED");
+                    mc.stop();
+                })
+        };
+    }
+
     private static void loadout(ExoframeEntity exo, net.minecraft.world.item.Item weapon) {
         var inv = exo.getModularInventory();
         inv.setStackInSlot(ExoframeArmorSlot.HEAD.getIndex(), new ItemStack(ModItems.ARMOR_SAND_HEAD.get()));
@@ -2296,6 +2440,8 @@ public final class ClientAutoTest {
             activeSteps = (gameplay != null ? gameplay : (gameplay = buildGameplaySteps()));
         } else if (NAME.equals("v180")) {
             activeSteps = (v180 != null ? v180 : (v180 = buildV180Steps()));
+        } else if (NAME.equals("v190")) {
+            activeSteps = (v190 != null ? v190 : (v190 = buildV190Steps()));
         } else {
             activeSteps = SHOWCASE;
         }

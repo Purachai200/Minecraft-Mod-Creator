@@ -117,6 +117,19 @@ public class ExoframeEntity extends PathfinderMob implements GeoEntity, MenuProv
     /** Server-decided, synced: heel roller pods are driving (C held + moving forward on ground with a charged unit). */
     public static final EntityDataAccessor<Boolean> DATA_ROLLER_DASH =
             SynchedEntityData.defineId(ExoframeEntity.class, EntityDataSerializers.BOOLEAN);
+    /** Autonomous NPC pilot role: 0 = PLAYER, 1 = PILLAGER_RAIDER, 2 = VILLAGER_DEFENDER. */
+    public static final EntityDataAccessor<Byte> DATA_NPC_ROLE =
+            SynchedEntityData.defineId(ExoframeEntity.class, EntityDataSerializers.BYTE);
+
+    public static final byte NPC_PLAYER = 0;
+    public static final byte NPC_PILLAGER_RAIDER = 1;
+    public static final byte NPC_VILLAGER_DEFENDER = 2;
+
+    @Nullable
+    private BlockPos npcGuardAnchor = null;
+    @Nullable
+    private LivingEntity npcTarget = null;
+    private int npcScanCooldown = 0;
     /** Server-decided, synced: submerged with a charged hydro-jet pack, so the pilot swims in 3D. */
     public static final EntityDataAccessor<Boolean> DATA_HYDRO_ACTIVE =
             SynchedEntityData.defineId(ExoframeEntity.class, EntityDataSerializers.BOOLEAN);
@@ -226,6 +239,103 @@ public class ExoframeEntity extends PathfinderMob implements GeoEntity, MenuProv
         this.entityData.define(DATA_IS_CLOAKED, false);
         this.entityData.define(DATA_CLOAK_TIMER, 0);
         this.entityData.define(DATA_CLOAK_COOLDOWN, 0);
+        this.entityData.define(DATA_NPC_ROLE, NPC_PLAYER);
+    }
+
+    public byte getNpcRole() {
+        return this.entityData.get(DATA_NPC_ROLE);
+    }
+
+    public void setNpcRole(byte role) {
+        byte clamped = (role == NPC_PILLAGER_RAIDER || role == NPC_VILLAGER_DEFENDER) ? role : NPC_PLAYER;
+        this.entityData.set(DATA_NPC_ROLE, clamped);
+        if (clamped == NPC_VILLAGER_DEFENDER && this.npcGuardAnchor == null) {
+            this.npcGuardAnchor = this.blockPosition();
+        }
+    }
+
+    public boolean isNpcExoframe() {
+        return getNpcRole() != NPC_PLAYER;
+    }
+
+    public boolean isPillagerRaider() {
+        return getNpcRole() == NPC_PILLAGER_RAIDER;
+    }
+
+    public boolean isVillagerDefender() {
+        return getNpcRole() == NPC_VILLAGER_DEFENDER;
+    }
+
+    /** Configures an Exoframe with an actual Pillager or Villager seated inside the open cockpit, armed and armored. */
+    public static void configureAsNpc(ExoframeEntity exo, ServerLevel level, byte role) {
+        exo.setNpcRole(role);
+        exo.setMechCrouching(false);
+        var inv = exo.getModularInventory();
+
+        if (role == NPC_PILLAGER_RAIDER) {
+            exo.setFrameTier(1);
+            exo.setHealth(exo.getMaxHealth());
+            exo.setPrimaryColor(0x55222A);
+            exo.setCustomName(Component.literal("Pillager Raider Exoframe"));
+            // Open-cockpit rebar cage so the seated Pillager pilot is clearly visible and snipeable
+            inv.setStackInSlot(ExoframeArmorSlot.CHEST.getIndex(), new ItemStack(ModItems.ARMOR_SALVAGE_CHEST.get()));
+            inv.setStackInSlot(ExoframeArmorSlot.ARMS.getIndex(), new ItemStack(ModItems.ARMOR_OUTLANDER_ARMS.get()));
+            inv.setStackInSlot(ExoframeArmorSlot.LEGS.getIndex(), new ItemStack(ModItems.ARMOR_OUTLANDER_LEGS.get()));
+            inv.setStackInSlot(ExoframeArmorSlot.MAIN_WEAPON.getIndex(), new ItemStack(ModItems.EXOFRAME_ASSAULT_RIFLE.get()));
+            exo.syncArmorMaskAndNotify();
+
+            var pillager = net.minecraft.world.entity.EntityType.PILLAGER.create(level);
+            if (pillager != null) {
+                pillager.moveTo(exo.getX(), exo.getY(), exo.getZ(), exo.getYRot(), 0.0F);
+                pillager.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new ItemStack(net.minecraft.world.item.Items.CROSSBOW));
+                pillager.setPersistenceRequired();
+                pillager.setNoAi(true); // Seated pilot AI is driven by the Exoframe; restored on dismount/eject
+                level.addFreshEntity(pillager);
+                pillager.startRiding(exo, true);
+            }
+        } else if (role == NPC_VILLAGER_DEFENDER) {
+            exo.setFrameTier(1);
+            exo.setHealth(exo.getMaxHealth());
+            exo.setPrimaryColor(0x2D649E);
+            exo.setCustomName(Component.literal("Village Defender Exoframe"));
+            exo.npcGuardAnchor = exo.blockPosition();
+            // Open safety roll-cage cockpit so the seated Villager pilot is clearly visible
+            inv.setStackInSlot(ExoframeArmorSlot.CHEST.getIndex(), new ItemStack(ModItems.ARMOR_ROLL_CAGE.get()));
+            inv.setStackInSlot(ExoframeArmorSlot.ARMS.getIndex(), new ItemStack(ModItems.ARMOR_USMC_ARMS.get()));
+            inv.setStackInSlot(ExoframeArmorSlot.LEGS.getIndex(), new ItemStack(ModItems.ARMOR_USMC_LEGS.get()));
+            inv.setStackInSlot(ExoframeArmorSlot.MAIN_WEAPON.getIndex(), new ItemStack(ModItems.EXOFRAME_ASSAULT_RIFLE.get()));
+            exo.syncArmorMaskAndNotify();
+
+            var villager = net.minecraft.world.entity.EntityType.VILLAGER.create(level);
+            if (villager != null) {
+                villager.moveTo(exo.getX(), exo.getY(), exo.getZ(), exo.getYRot(), 0.0F);
+                villager.setPersistenceRequired();
+                villager.setNoAi(true);
+                level.addFreshEntity(villager);
+                villager.startRiding(exo, true);
+            }
+        }
+    }
+
+    @Override
+    public boolean isAlliedTo(Entity other) {
+        if (other == this || this.hasPassenger(other)) return true;
+        byte role = getNpcRole();
+        if (role == NPC_PILLAGER_RAIDER) {
+            if (other instanceof net.minecraft.world.entity.raid.Raider) return true;
+            if (other instanceof ExoframeEntity otherExo) return otherExo.isPillagerRaider();
+            return false;
+        }
+        if (role == NPC_VILLAGER_DEFENDER) {
+            if (other instanceof Player || other instanceof net.minecraft.world.entity.npc.AbstractVillager
+                    || other instanceof net.minecraft.world.entity.animal.IronGolem) {
+                return true;
+            }
+            if (other instanceof ExoframeEntity otherExo) return !otherExo.isPillagerRaider();
+            return false;
+        }
+        if (other instanceof ExoframeEntity otherExo && otherExo.isPillagerRaider()) return false;
+        return super.isAlliedTo(other);
     }
 
     public boolean isWeaponReloading() {
@@ -599,7 +709,8 @@ public class ExoframeEntity extends PathfinderMob implements GeoEntity, MenuProv
             double yOffset;
             if (isFirstPassenger) {
                 forwardOffset = -4.3D * MODEL_SCALE / 16.0D;
-                yOffset = (isMechCrouching() ? seat - 6.0D * MODEL_SCALE / 16.0D : seat) + PILOT_CAMERA_LIFT;
+                double lift = (passenger instanceof Player) ? PILOT_CAMERA_LIFT : 0.0D;
+                yOffset = (isMechCrouching() ? seat - 6.0D * MODEL_SCALE / 16.0D : seat) + lift;
             } else {
                 // Secondary evacuee secured on rear winch cargo mount
                 forwardOffset = 18.0D * MODEL_SCALE / 16.0D;
@@ -639,6 +750,9 @@ public class ExoframeEntity extends PathfinderMob implements GeoEntity, MenuProv
         if (passenger != null) {
             passenger.resetFallDistance();
             passenger.fallDistance = 0.0F;
+            if (passenger instanceof net.minecraft.world.entity.Mob mob && mob.isNoAi()) {
+                mob.setNoAi(false);
+            }
             if (isCloaked()) {
                 passenger.setInvisible(false);
             }
@@ -689,7 +803,8 @@ public class ExoframeEntity extends PathfinderMob implements GeoEntity, MenuProv
     @Override
     public LivingEntity getControllingPassenger() {
         Entity passenger = this.getFirstPassenger();
-        return passenger instanceof LivingEntity living ? living : null;
+        // Only Players drive via WASD client input; NPC Pillager/Villager riders let Exoframe's own AI navigate
+        return passenger instanceof Player player ? player : null;
     }
 
     @Override
@@ -1106,6 +1221,7 @@ public class ExoframeEntity extends PathfinderMob implements GeoEntity, MenuProv
 
         // Floodlight handling (Rescue Head, Rescue Chest, Roll Cage)
         if (!this.level().isClientSide) {
+            tickNpcPilot();
             boolean hasFloodlights = hasItemEquipped(ModItems.ARMOR_RESCUE_HEAD.get())
                     || hasItemEquipped(ModItems.ARMOR_RESCUE_CHEST.get())
                     || hasItemEquipped(ModItems.ARMOR_ROLL_CAGE.get());
@@ -1269,6 +1385,16 @@ public class ExoframeEntity extends PathfinderMob implements GeoEntity, MenuProv
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (isDying()) return InteractionResult.FAIL;
+
+        // Block boarding/stealing an active NPC-piloted Exoframe while its Pillager/Villager pilot is still alive inside
+        if (isNpcExoframe() && !this.getPassengers().isEmpty()) {
+            if (!this.level().isClientSide) {
+                player.displayClientMessage(Component.translatable(
+                        isPillagerRaider() ? "message.obsolete.npc_raider_occupied" : "message.obsolete.npc_defender_occupied"), true);
+                this.level().playSound(null, this.blockPosition(), SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 1.0F, 0.7F);
+            }
+            return InteractionResult.FAIL;
+        }
 
         ItemStack held = player.getItemInHand(hand);
         // Kit Item chassis re-tiering
@@ -1868,15 +1994,164 @@ public class ExoframeEntity extends PathfinderMob implements GeoEntity, MenuProv
             this.entityData.set(DATA_IS_DYING, true);
             this.deathTimer = DEATH_ANIMATION_TICKS;
 
-            // Eject pilot safely
-            Entity passenger = this.getFirstPassenger();
-            if (passenger instanceof Player player) {
-                player.stopRiding();
-                Vec3 safePos = this.position().add(-1.2D, 0, 0);
-                player.teleportTo(safePos.x, safePos.y, safePos.z);
+            // Eject pilot safely (Player, Pillager, or Villager!)
+            List<Entity> riders = new java.util.ArrayList<>(this.getPassengers());
+            for (Entity passenger : riders) {
+                passenger.stopRiding();
+                if (passenger instanceof Player player) {
+                    Vec3 safePos = this.position().add(-1.2D, 0, 0);
+                    player.teleportTo(safePos.x, safePos.y, safePos.z);
+                } else if (passenger instanceof LivingEntity npcPilot) {
+                    npcPilot.moveTo(this.getX(), this.getY() + 2.2D, this.getZ(), this.getYRot(), 0.0F);
+                    double vx = (this.random.nextDouble() - 0.5D) * 0.3D;
+                    double vz = (this.random.nextDouble() - 0.5D) * 0.3D;
+                    npcPilot.setDeltaMovement(vx, 0.80D, vz);
+                    npcPilot.hasImpulse = true;
+                    npcPilot.fallDistance = 0.0F;
+                    npcPilot.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 120, 0, false, true));
+                    if (isVillagerDefender()) {
+                        npcPilot.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 100, 1, false, true));
+                    }
+                    if (this.level() instanceof ServerLevel sl) {
+                        sl.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, this.getX(), this.getY() + 2.2D, this.getZ(), 12, 0.4D, 0.3D, 0.4D, 0.06D);
+                    }
+                }
             }
 
             this.level().playSound(null, this.blockPosition(), ModSounds.EXOFRAME_DEATH.get(), SoundSource.PLAYERS, 2.5F, 0.9F);
+        }
+    }
+
+    /** Autonomous NPC Pilot AI: Pillager Raiders & Village Defenders visibly piloting the Exoframe (gun + melee). */
+    private void tickNpcPilot() {
+        if (!isNpcExoframe() || !this.isAlive() || isDying() || this.getControllingPassenger() != null) return;
+
+        // If the seated NPC pilot was sniped out of the open cockpit, the Exoframe becomes an empty capturable unit!
+        Entity firstRider = this.getFirstPassenger();
+        if (firstRider == null || !firstRider.isAlive()) {
+            setNpcRole(NPC_PLAYER);
+            this.npcTarget = null;
+            this.getNavigation().stop();
+            return;
+        }
+        // Keep seated NPC pilot facing forward with the chassis
+        firstRider.setYRot(this.getYRot());
+        firstRider.setYHeadRot(this.getYRot());
+        if (firstRider instanceof LivingEntity le) le.yBodyRot = this.yBodyRot;
+
+        if (this.npcTarget != null && !isValidNpcTarget(this.npcTarget)) {
+            this.npcTarget = null;
+        }
+        if (--this.npcScanCooldown <= 0) {
+            this.npcScanCooldown = 10;
+            if (this.npcTarget == null) {
+                AABB search = this.getBoundingBox().inflate(26.0D, 10.0D, 26.0D);
+                List<LivingEntity> candidates = this.level().getEntitiesOfClass(LivingEntity.class, search, this::isValidNpcTarget);
+                LivingEntity best = null;
+                double bestScore = Double.MAX_VALUE;
+                for (LivingEntity c : candidates) {
+                    double d2 = this.distanceToSqr(c);
+                    double score = this.hasLineOfSight(c) ? d2 : d2 + 300.0D;
+                    if (score < bestScore) {
+                        bestScore = score;
+                        best = c;
+                    }
+                }
+                this.npcTarget = best;
+            }
+        }
+
+        if (this.npcTarget != null) {
+            double dx = this.npcTarget.getX() - this.getX();
+            double dz = this.npcTarget.getZ() - this.getZ();
+            float targetYaw = (float) (Mth.atan2(dz, dx) * (180.0D / Math.PI)) - 90.0F;
+            float yaw = Mth.approachDegrees(this.getYRot(), targetYaw, 16.0F);
+            this.setYRot(yaw);
+            this.yBodyRot = yaw;
+            this.yHeadRot = yaw;
+
+            double distSq = this.distanceToSqr(this.npcTarget);
+            if (distSq <= 4.8D * 4.8D) {
+                this.getNavigation().stop();
+                performNpcMelee(this.npcTarget);
+            } else {
+                boolean hasRanged = modularInventory.getStackInSlot(ExoframeArmorSlot.MAIN_WEAPON.getIndex()).getItem() instanceof ExoframeWeaponItem;
+                if (hasRanged && distSq <= 24.0D * 24.0D && this.hasLineOfSight(this.npcTarget)) {
+                    // Raiders aggressively advance into melee brawling range while firing
+                    if (isPillagerRaider() || distSq > 12.0D * 12.0D) {
+                        if (this.tickCount % 6 == 0 || this.getNavigation().isDone()) {
+                            this.getNavigation().moveTo(this.npcTarget, 1.0D);
+                        }
+                    } else {
+                        this.getNavigation().stop();
+                    }
+                    fireNpcBullet(this.npcTarget);
+                } else if (this.tickCount % 6 == 0 || this.getNavigation().isDone()) {
+                    this.getNavigation().moveTo(this.npcTarget, 1.0D);
+                }
+            }
+            return;
+        }
+
+        // Village Defender returns to guard anchor when area is clear
+        if (isVillagerDefender() && this.npcGuardAnchor != null) {
+            Vec3 anchor = Vec3.atBottomCenterOf(this.npcGuardAnchor);
+            if (this.position().distanceToSqr(anchor) > 4.0D * 4.0D) {
+                if (this.tickCount % 10 == 0 || this.getNavigation().isDone()) {
+                    this.getNavigation().moveTo(anchor.x, anchor.y, anchor.z, 0.9D);
+                }
+            } else {
+                this.getNavigation().stop();
+            }
+        }
+    }
+
+    private boolean isValidNpcTarget(LivingEntity e) {
+        if (e == this || !e.isAlive() || e.isSpectator() || this.isAlliedTo(e) || this.hasPassenger(e)) return false;
+        if (this.distanceToSqr(e) > 30.0D * 30.0D) return false;
+        if (isPillagerRaider()) {
+            if (e instanceof Player p) return !p.isCreative() && !p.isSpectator();
+            if (e instanceof net.minecraft.world.entity.npc.AbstractVillager || e instanceof net.minecraft.world.entity.animal.IronGolem) return true;
+            return e instanceof ExoframeEntity otherExo && !otherExo.isPillagerRaider();
+        }
+        if (isVillagerDefender()) {
+            if (e instanceof Player) return false;
+            return (e instanceof ExoframeEntity otherExo && otherExo.isPillagerRaider())
+                    || e instanceof net.minecraft.world.entity.monster.Enemy;
+        }
+        return false;
+    }
+
+    private void fireNpcBullet(LivingEntity target) {
+        if (weaponCooldown > 0) return;
+        weaponCooldown = 14;
+        triggerRecoilAnim();
+        Vec3 muzzle = this.position().add(0.0D, 1.65D * MODEL_SCALE, 0.0D);
+        Vec3 aimPoint = target.position().add(0.0D, target.getBbHeight() * 0.55D, 0.0D);
+        Vec3 dir = aimPoint.subtract(muzzle).normalize();
+
+        ExoframeBulletEntity bullet = new ExoframeBulletEntity(this.level(), this, 12.0F);
+        bullet.setPos(muzzle.x + dir.x * 1.1D, muzzle.y + dir.y * 1.1D, muzzle.z + dir.z * 1.1D);
+        bullet.shoot(dir.x, dir.y, dir.z, 3.2F, 2.5F);
+        this.level().addFreshEntity(bullet);
+        this.level().playSound(null, this.blockPosition(), ModSounds.EXOFRAME_RIFLE_FIRE.get(), SoundSource.NEUTRAL, 2.0F, 1.0F);
+        if (this.level() instanceof ServerLevel sl) {
+            sl.sendParticles(ParticleTypes.SMOKE, bullet.getX(), bullet.getY(), bullet.getZ(), 3, 0.08D, 0.08D, 0.08D, 0.02D);
+        }
+    }
+
+    private void performNpcMelee(LivingEntity target) {
+        if (meleeCooldown > 0) return;
+        meleeCooldown = 18;
+        this.entityData.set(DATA_IS_MELEEING, true);
+        Vec3 forward = target.position().subtract(this.position()).normalize();
+        target.hurt(this.damageSources().mobAttack(this), 18.0F);
+        target.setDeltaMovement(forward.scale(0.85D).add(0.0D, 0.3D, 0.0D));
+        target.hurtMarked = true;
+        this.level().playSound(null, this.blockPosition(), ModSounds.EXOFRAME_MELEE.get(), SoundSource.NEUTRAL, 2.4F, 0.95F);
+        this.level().playSound(null, this.blockPosition(), ModSounds.WEAPON_MELEE_IMPACT.get(), SoundSource.NEUTRAL, 2.6F, 1.0F);
+        if (this.level() instanceof ServerLevel sl) {
+            sl.sendParticles(ParticleTypes.SWEEP_ATTACK, target.getX(), target.getY() + 1.0D, target.getZ(), 3, 0.2D, 0.2D, 0.2D, 0.05D);
         }
     }
 
@@ -1898,6 +2173,22 @@ public class ExoframeEntity extends PathfinderMob implements GeoEntity, MenuProv
     }
 
     private void dropInventoryAndDiscard() {
+        if (isPillagerRaider()) {
+            Containers.dropItemStack(this.level(), this.getX(), this.getY() + 0.5D, this.getZ(),
+                    new ItemStack(net.minecraft.world.item.Items.EMERALD, 3 + this.random.nextInt(4)));
+            Containers.dropItemStack(this.level(), this.getX(), this.getY() + 0.5D, this.getZ(),
+                    new ItemStack(ModItems.AMMO_20MM.get(), 8 + this.random.nextInt(9)));
+            if (this.random.nextFloat() < 0.5F) {
+                Containers.dropItemStack(this.level(), this.getX(), this.getY() + 0.5D, this.getZ(),
+                        new ItemStack(ModItems.HYDRAULIC_CYLINDER.get()));
+            }
+            this.discard();
+            return;
+        }
+        if (isVillagerDefender()) {
+            this.discard(); // Prevent farming village defenders for free gear
+            return;
+        }
         for (int i = 0; i < modularInventory.getSlots(); i++) {
             ItemStack stack = modularInventory.getStackInSlot(i);
             if (!stack.isEmpty()) {
@@ -1915,6 +2206,8 @@ public class ExoframeEntity extends PathfinderMob implements GeoEntity, MenuProv
         tag.putInt("PrimaryColor", getPrimaryColor());
         tag.putInt("CamoPattern", getCamoPattern());
         tag.putInt("FrameTier", getFrameTier());
+        tag.putByte("NpcRole", getNpcRole());
+        if (this.npcGuardAnchor != null) tag.putLong("NpcGuardAnchor", this.npcGuardAnchor.asLong());
         modularInventory.saveToNbt(tag);
     }
 
@@ -1926,6 +2219,8 @@ public class ExoframeEntity extends PathfinderMob implements GeoEntity, MenuProv
         if (tag.contains("PrimaryColor")) setPrimaryColor(tag.getInt("PrimaryColor"));
         if (tag.contains("CamoPattern")) setCamoPattern(tag.getInt("CamoPattern"));
         if (tag.contains("FrameTier")) setFrameTier(tag.getInt("FrameTier"));
+        if (tag.contains("NpcRole")) setNpcRole(tag.getByte("NpcRole"));
+        if (tag.contains("NpcGuardAnchor")) this.npcGuardAnchor = BlockPos.of(tag.getLong("NpcGuardAnchor"));
         modularInventory.loadFromNbt(tag);
         syncArmorMaskAndNotify();
     }

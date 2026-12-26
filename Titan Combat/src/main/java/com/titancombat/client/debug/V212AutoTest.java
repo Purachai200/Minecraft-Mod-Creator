@@ -270,7 +270,7 @@ final class V212AutoTest {
             check("villager_protected_by_defender", villagerSafe,
                     ve instanceof Villager v ? "villagerHp=" + v.getHealth() : "MISSING");
 
-            // NBT Save/Load Round-Trip for NpcRole
+            // NBT Save/Load Round-Trip for NpcRole + Ejection on death check
             if (de instanceof BaseTitanEntity d) {
                 CompoundTag saved = new CompoundTag();
                 d.saveWithoutId(saved);
@@ -280,6 +280,24 @@ final class V212AutoTest {
                 reloaded.discard();
             } else {
                 check("nbt_roundtrip_npc_role", false, "defender missing");
+            }
+
+            // Destroy Raider & Defender to verify Pillager + Villager skyward ejection!
+            if (re instanceof BaseTitanEntity r && r.isAlive()) {
+                r.hurt(l.damageSources().genericKill(), 9999.0F);
+                var ejectedPillagers = l.getEntitiesOfClass(net.minecraft.world.entity.monster.Pillager.class, r.getBoundingBox().inflate(6.0D));
+                check("raider_ejected_pillager_on_death", !ejectedPillagers.isEmpty(), "pillagers=" + ejectedPillagers.size());
+            } else {
+                check("raider_ejected_pillager_on_death", false, "raider already dead");
+            }
+            if (de instanceof BaseTitanEntity d && d.isAlive()) {
+                int beforeVillagers = l.getEntitiesOfClass(Villager.class, d.getBoundingBox().inflate(8.0D)).size();
+                d.hurt(l.damageSources().genericKill(), 9999.0F);
+                int afterVillagers = l.getEntitiesOfClass(Villager.class, d.getBoundingBox().inflate(8.0D)).size();
+                check("defender_ejected_villager_on_death", afterVillagers > beforeVillagers,
+                        "before=" + beforeVillagers + ",after=" + afterVillagers);
+            } else {
+                check("defender_ejected_villager_on_death", false, "defender already dead");
             }
 
             TitanCombatMod.LOGGER.info("[autotest] V212_SUMMARY passed={} failed={} status={}",

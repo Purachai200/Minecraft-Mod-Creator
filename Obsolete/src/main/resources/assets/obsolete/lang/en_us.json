@@ -179,5 +179,14 @@
   "message.obsolete.fp_armor_on": "§a[Cockpit View] §fFirst-Person Full Armor: ON",
   "message.obsolete.fp_armor_off": "§e[Cockpit View] §fFirst-Person Full Armor: OFF",
   "tooltip.obsolete.exoframe_tier": "Chassis Grade: %s",
-  "tooltip.obsolete.exoframe_tier_stats": "HP: %s | Armor: %s | Melee: %s | Speed: %s%% | Radar: %sm"
+  "tooltip.obsolete.exoframe_tier_stats": "HP: %s | Armor: %s | Melee: %s | Speed: %s%% | Radar: %sm",
+  "item.obsolete.pillager_exoframe_kit": "Pillager Raider Exoframe Kit",
+  "item.obsolete.villager_exoframe_kit": "Village Defender Exoframe Kit",
+  "tooltip.obsolete.pillager_exoframe_kit_desc": "Hostile Exoframe physically piloted by a Pillager Raider.",
+  "tooltip.obsolete.villager_exoframe_kit_desc": "Allied Exoframe physically piloted by a Village Defender guarding its post.",
+  "tooltip.obsolete.npc_exoframe_kit_deploy": "Right-click ground to deploy. Pilot ejects safely when the Exoframe is destroyed!",
+  "message.obsolete.npc_raider_occupied": "§c[HOSTILE COCKPIT] Eliminate the Pillager pilot before boarding!",
+  "message.obsolete.npc_defender_occupied": "§b[VILLAGE DEFENDER] Allied Villager pilot is operating this Exoframe.",
+  "message.obsolete.npc_raider_deployed": "§c[ALERT] Pillager Raider Exoframe deployed!",
+  "message.obsolete.npc_defender_deployed": "§b[DEFENSE] Village Defender Exoframe deployed!"
 }

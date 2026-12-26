@@ -58,6 +58,9 @@ public class ExoframeBulletEntity extends ThrowableProjectile {
             if (shooter.getVehicle() != null && (entity == shooter.getVehicle() || shooter.getVehicle().getPassengers().contains(entity))) {
                 return false;
             }
+            if (shooter instanceof ExoframeEntity exo && exo.isAlliedTo(entity)) {
+                return false;
+            }
         }
         return true;
     }
