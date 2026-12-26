@@ -11,6 +11,7 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
@@ -64,5 +65,13 @@ public class VehicleFleetMod {
         TABS.register(bus);
         com.vehiclefleet.sound.FleetSounds.register(bus);
         bus.addListener((FMLCommonSetupEvent e) -> e.enqueueWork(FleetNet::register));
+        bus.addListener(this::entityAttributes);
+    }
+
+    private void entityAttributes(EntityAttributeCreationEvent event) {
+        for (java.util.Map.Entry<String, RegistryObject<EntityType<FleetVehicleEntity>>> entry : TYPES.entrySet()) {
+            FleetVehicles.Spec spec = FleetVehicles.get(entry.getKey());
+            event.put(entry.getValue().get(), FleetVehicleEntity.createAttributesForSpec(spec).build());
+        }
     }
 }

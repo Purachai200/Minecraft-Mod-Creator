@@ -16,20 +16,16 @@ import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
-import software.bernie.geckolib.renderer.layer.AutoGlowingGeoLayer;
+import com.titancombat.client.renderer.layer.SafeVehicleGlowingGeoLayer;
 
 public class TransportVehicleRenderer<T extends BaseTransportVehicleEntity> extends GeoEntityRenderer<T> {
 
     public TransportVehicleRenderer(EntityRendererProvider.Context renderManager) {
         super(renderManager, new TransportVehicleModel<>());
         this.shadowRadius = 2.4F;
-        // Use base ResourceManager texture for glowmask lookup so dynamic CamoTextures never crash AutoGlowingTexture
-        this.addRenderLayer(new AutoGlowingGeoLayer<>(this) {
-            @Override
-            protected ResourceLocation getTextureResource(T animatable) {
-                return ((TransportVehicleModel<T>) getGeoModel()).getBaseTextureResource(animatable);
-            }
-        });
+        // Safe glowing layer: renders <texture>_glowmask.png with RenderType.eyes at full brightness only when present,
+        // safely handles dynamic camo textures, and skips cleanly with zero black veil artifacts when no glowmask exists.
+        this.addRenderLayer(new SafeVehicleGlowingGeoLayer<>(this));
     }
 
     // Vehicles are machines: no red hurt flash and no mob death tip-over

@@ -46,12 +46,27 @@ public class VehicleWrenchItem extends Item {
 
         // Check if target is a transport vehicle
         if (target instanceof BaseTransportVehicleEntity vehicle) {
-            // Require sneaking to prevent accidental disassembly while trying to mount or fuel
+            // Right-Click without Shift: Perform Vehicle Maintenance & Hull Repair
             if (!player.isShiftKeyDown()) {
-                if (level.isClientSide) {
-                    player.displayClientMessage(Component.literal("§e[WRENCH] Hold Shift + Right-Click to deconstruct vehicle back into an item."), true);
+                if (vehicle.getHealth() < vehicle.getMaxHealth() || vehicle.getPropulsionDamage() > 0.0F) {
+                    if (!level.isClientSide) {
+                        float repairAmount = 200.0F;
+                        vehicle.heal(repairAmount);
+                        vehicle.setPropulsionDamage(Math.max(0.0F, vehicle.getPropulsionDamage() - 0.25F));
+                        stack.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(hand));
+                        BlockPos pos = vehicle.blockPosition();
+                        level.playSound(null, pos, SoundEvents.ANVIL_USE, SoundSource.PLAYERS, 1.0F, 1.2F);
+                        level.playSound(null, pos, SoundEvents.SMITHING_TABLE_USE, SoundSource.PLAYERS, 1.2F, 1.0F);
+                        player.displayClientMessage(Component.literal(String.format("§a[MAINTENANCE] Hull Integrity Repaired: %d / %d HP (+%d HP)",
+                                (int) vehicle.getHealth(), (int) vehicle.getMaxHealth(), (int) repairAmount)), true);
+                    }
+                    return InteractionResult.sidedSuccess(level.isClientSide);
+                } else {
+                    if (level.isClientSide) {
+                        player.displayClientMessage(Component.literal("§a[MAINTENANCE] Hull integrity is at 100%! §e(Hold Shift + Right-Click to pack vehicle)"), true);
+                    }
+                    return InteractionResult.sidedSuccess(level.isClientSide);
                 }
-                return InteractionResult.sidedSuccess(level.isClientSide);
             }
 
             if (!level.isClientSide) {
@@ -86,6 +101,21 @@ public class VehicleWrenchItem extends Item {
                 player.sendSystemMessage(Component.literal("§a[LOGISTICS] Vehicle safely disassembled into: §f" + dropStack.getHoverName().getString()));
             }
 
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
+
+        // Support repairing any other vehicle/mech entity (Fleet vehicles, Titan mechs, etc.)
+        if (!player.isShiftKeyDown() && target.getHealth() < target.getMaxHealth()) {
+            if (!level.isClientSide) {
+                float repairAmount = 200.0F;
+                target.heal(repairAmount);
+                stack.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(hand));
+                BlockPos pos = target.blockPosition();
+                level.playSound(null, pos, SoundEvents.ANVIL_USE, SoundSource.PLAYERS, 1.0F, 1.2F);
+                level.playSound(null, pos, SoundEvents.SMITHING_TABLE_USE, SoundSource.PLAYERS, 1.2F, 1.0F);
+                player.displayClientMessage(Component.literal(String.format("§a[MAINTENANCE] Armor/Hull Integrity Repaired: %d / %d HP (+%d HP)",
+                        (int) target.getHealth(), (int) target.getMaxHealth(), (int) repairAmount)), true);
+            }
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
 
@@ -124,6 +154,14 @@ public class VehicleWrenchItem extends Item {
             stack = new ItemStack(ModItems.C130_HERCULES.get());
         } else if (vehicle instanceof com.titancombat.entity.transport.TitanRepairTruckEntity) {
             stack = new ItemStack(ModItems.REPAIR_TRUCK.get());
+        } else if (vehicle instanceof com.titancombat.entity.transport.TitanMi26HaloEntity) {
+            stack = new ItemStack(ModItems.MI26_HALO.get());
+        } else if (vehicle instanceof com.titancombat.entity.transport.TitanMi17HipEntity) {
+            stack = new ItemStack(ModItems.MI17_HIP.get());
+        } else if (vehicle instanceof com.titancombat.entity.transport.TitanMi24HindEntity) {
+            stack = new ItemStack(ModItems.MI24_HIND.get());
+        } else if (vehicle instanceof com.titancombat.entity.transport.TitanZ20EagleEntity) {
+            stack = new ItemStack(ModItems.Z20_EAGLE.get());
         } else {
             stack = new ItemStack(ModItems.HAULER_TRUCK.get());
         }
@@ -138,8 +176,9 @@ public class VehicleWrenchItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.literal("Industrial Logistics Deconstruction Tool").withStyle(ChatFormatting.GOLD));
-        tooltip.add(Component.literal("Shift + Right-Click any transport vehicle to fold it back into an item.").withStyle(ChatFormatting.AQUA));
+        tooltip.add(Component.literal("Industrial Logistics & Maintenance Wrench").withStyle(ChatFormatting.GOLD));
+        tooltip.add(Component.literal("Right-Click damaged vehicle: Welds and repairs hull integrity (+200 HP).").withStyle(ChatFormatting.GREEN));
+        tooltip.add(Component.literal("Shift + Right-Click: Safely disassembles vehicle into deploy item.").withStyle(ChatFormatting.AQUA));
         tooltip.add(Component.literal("Preserves fuel and disembarks cargo safely.").withStyle(ChatFormatting.GRAY));
         super.appendHoverText(stack, level, tooltip, flag);
     }

@@ -83,6 +83,10 @@ public class TitanCombatMod {
         event.put(ModEntities.SKY_CARRIER.get(), com.titancombat.entity.transport.TitanSkyCarrierEntity.createAttributes().build());
         event.put(ModEntities.C130_HERCULES.get(), com.titancombat.entity.transport.TitanC130HerculesEntity.createC130Attributes().build());
         event.put(ModEntities.REPAIR_TRUCK.get(), com.titancombat.entity.transport.TitanRepairTruckEntity.createRepairTruckAttributes().build());
+        event.put(ModEntities.MI26_HALO.get(), com.titancombat.entity.transport.TitanMi26HaloEntity.createMi26Attributes().build());
+        event.put(ModEntities.MI17_HIP.get(), com.titancombat.entity.transport.TitanMi17HipEntity.createMi17Attributes().build());
+        event.put(ModEntities.MI24_HIND.get(), com.titancombat.entity.transport.TitanMi24HindEntity.createMi24Attributes().build());
+        event.put(ModEntities.Z20_EAGLE.get(), com.titancombat.entity.transport.TitanZ20EagleEntity.createZ20Attributes().build());
         event.put(ModEntities.MOBILE_SUIT_TRAILER.get(), com.titancombat.entity.transport.TitanMobileSuitTrailerEntity.createMobileSuitTrailerAttributes().build());
     }
 

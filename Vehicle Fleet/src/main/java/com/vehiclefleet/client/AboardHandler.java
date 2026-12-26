@@ -20,6 +20,10 @@ public final class AboardHandler {
 
     private AboardHandler() {}
 
+    public static boolean isAboard(Entity vehicle) {
+        return aboard != null && aboard == vehicle;
+    }
+
     public static void tick(Minecraft mc, LocalPlayer p) {
         if (p.isPassenger() || p.isSpectator() || p.getAbilities().flying || p.isSleeping()) { aboard = null; return; }
         if (aboard != null && (aboard.isRemoved() || aboard.level() != p.level())) aboard = null;
@@ -29,14 +33,15 @@ public final class AboardHandler {
         Vec3 dWorld = p.position().subtract(prevWorld);
         if (p.isInWater()) dWorld = new Vec3(dWorld.x * 1.25D, dWorld.y, dWorld.z * 1.25D);          // cancel vanilla water drag below a ship's waterline
         Vec3 dLocal = aboard.worldDeltaToLocal(dWorld);
-        Vec3 now = col.resolveMove(prevLocal, dLocal, !aboard.isOpen());
+        Vec3 now = col.resolveMove(prevLocal, dLocal, !aboard.isOpen(), aboard.shipBlockBoxes());
         if (!aboard.inHull(now) || now.y < aboard.hull().minY - 1.5D) { aboard = null; return; }
 
         Vec3 w = aboard.toWorld(now);
         p.setPos(w.x, w.y, w.z);
         p.xo = p.xOld = prevWorld.x; p.yo = p.yOld = prevWorld.y; p.zo = p.zOld = prevWorld.z;
-        Double top = col.standY(now.x, now.z, now.y);
-        boolean grounded = top != null && Math.abs(top - now.y) < 0.03D;
+        Double top = aboard.getStandY(now.x, now.z, now.y);
+        if (top == null) top = col.standY(now.x, now.z, now.y, aboard.shipBlockBoxes());
+        boolean grounded = top != null && Math.abs(top - now.y) < 0.35D;
         p.setOnGround(grounded);
         p.fallDistance = 0.0F;
         p.setSwimming(false);
@@ -51,10 +56,11 @@ public final class AboardHandler {
             if (!(e instanceof FleetVehicleEntity v) || v.distanceToSqr(p) > 90000.0D) continue;
             Vec3 l = v.toLocal(p.position());
             if (!v.inHull(l)) continue;
-            Double top = v.collision().standY(l.x, l.z, l.y);
-            if (top == null || l.y - top > 0.1D || p.getDeltaMovement().y > 0.3D) continue;
+            Double top = v.getStandY(l.x, l.z, l.y);
+            if (top == null && v.inHull(l)) top = l.y;
+            if (top == null || l.y - top > 1.8D || l.y - top < -1.0D) continue;
             aboard = v;
-            prevLocal = new Vec3(l.x, top, l.z);
+            prevLocal = new Vec3(l.x, l.y, l.z);
             prevWorld = v.toWorld(prevLocal);
             return;
         }

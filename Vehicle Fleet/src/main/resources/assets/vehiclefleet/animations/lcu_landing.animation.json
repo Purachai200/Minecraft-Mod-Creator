@@ -1,0 +1,56 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.lcu_landing.idle": {
+   "loop": true,
+   "bones": {
+    "bow_ramp": {
+     "rotation": [
+      0,
+      0,
+      0
+     ]
+    },
+    "radar": {
+     "rotation": [
+      0,
+      0,
+      0
+     ]
+    }
+   }
+  },
+  "animation.lcu_landing.radar_spin": {
+   "loop": true,
+   "animation_length": 4.0,
+   "bones": {
+    "radar": {
+     "rotation": {
+      "0.0": [
+       0,
+       0,
+       0
+      ],
+      "4.0": [
+       0,
+       360,
+       0
+      ]
+     }
+    }
+   }
+  },
+  "animation.lcu_landing.ramp_open": {
+   "loop": true,
+   "bones": {
+    "bow_ramp": {
+     "rotation": [
+      100,
+      0,
+      0
+     ]
+    }
+   }
+  }
+ }
+}

@@ -128,7 +128,7 @@ def mi17():
     gnose = gear_strut(0, -72, None, 29) + [box(-6, 6.4, -73.2, 6, 8, -70.8, DARK), box(-5, 8, -73.4, -3.8, 12, -70.6, DARK), box(3.8, 8, -73.4, 5, 12, -70.6, DARK)]
     bones = [bone("root", None, [0, 0, 0], []),
              bone("fuselage", "root", [0, 0, 0], fus, locators={
-                 "seat_pilot": [8, 40, -70], "seat_copilot": [-8, 40, -70], "cabin_entry": [0, 34, 62],
+                 "seat_pilot": [-8, 50.4, -70], "seat_copilot": [8, 50.4, -70], "cabin_entry": [0, 34, 62],
                  **{f"troop_{sn}{i}": [s * 16, 38.6, z] for sn, s in (("l", 1), ("r", -1)) for i, z in enumerate((-22, -10, 8, 20, 38, 50))},
                  "sling_attach": [0, -28, 0], "titan_hang": [0, -60, 0], "exo_hang_front": [0, -52, -20], "exo_hang_rear": [0, -52, 20]}),
              bone("cargo_deck", "fuselage", [0, FL, 0], deck),
@@ -175,7 +175,7 @@ def mi17():
             "hull_rgb": (98, 112, 80), "belly_rgb": (66, 72, 56),
             "decks": {"cabin_deck": [[-18, 34, -37], [18, 34, 63]], "flight_deck": [[-13, 34, -96], [13, 34, -38]],
                       "sling_envelope_hang_zone": [[-24, -90, -40], [24, -30, 40]]},
-            "seats": {"pilot": [8, 40, -70], "copilot": [-8, 40, -70], "troop_row_left_x": 16, "troop_row_right_x": -16,
+            "seats": {"pilot": [-8, 50.4, -70], "copilot": [8, 50.4, -70], "troop_row_left_x": 16, "troop_row_right_x": -16,
                       "sling_attach": [0, -28, 0], "titan_hang_point": [0, -60, 0]},
             "extra": ["Sling rig is modelled deployed (bar at y=-30) but hidden (scale 0) in `idle`/`fly`/`cargo_open`; play `sling` only while a Titan/Exoframe is hooked, so an empty Mi-17 shows nothing below the belly.",
                       "Blades are modelled drooped; `fly` levels them (-3 / -5 deg on the droop bones) while `main_rotor` spins."],

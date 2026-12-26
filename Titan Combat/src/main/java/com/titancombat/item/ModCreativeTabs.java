@@ -74,6 +74,10 @@ public class ModCreativeTabs {
                         output.accept(ModItems.TACTICAL_TRUCK.get());
                         output.accept(ModItems.CHINOOK_TRANSPORTER.get());
                         output.accept(ModItems.V22_OSPREY.get());
+                        output.accept(ModItems.MI26_HALO.get());
+                        output.accept(ModItems.MI17_HIP.get());
+                        output.accept(ModItems.MI24_HIND.get());
+                        output.accept(ModItems.Z20_EAGLE.get());
                         output.accept(ModItems.ARMORED_APC.get());
                         output.accept(ModItems.LCAC_HOVERCRAFT.get());
                         output.accept(ModItems.C130_HERCULES.get());

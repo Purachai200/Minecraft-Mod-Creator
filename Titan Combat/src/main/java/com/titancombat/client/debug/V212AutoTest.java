@@ -231,6 +231,20 @@ final class V212AutoTest {
             check("cannot_hijack_npc_raider", interactRes == InteractionResult.FAIL && !p.isPassenger(),
                     "res=" + interactRes + ",riding=" + p.isPassenger());
 
+            // Verify all 4 merged Mac helicopters spawn & render cleanly with camo + SafeVehicleGlowingGeoLayer
+            var h1 = ModEntities.MI17_HIP.get().create(l);
+            var h2 = ModEntities.MI24_HIND.get().create(l);
+            var h3 = ModEntities.MI26_HALO.get().create(l);
+            var h4 = ModEntities.Z20_EAGLE.get().create(l);
+            boolean allHelis = h1 != null && h2 != null && h3 != null && h4 != null;
+            if (allHelis) {
+                h1.moveTo(bx - 16.0D, by, bz - 16.0D, 0.0F, 0.0F); h1.setCamo(1); l.addFreshEntity(h1);
+                h2.moveTo(bx - 4.0D, by, bz - 16.0D, 0.0F, 0.0F);  h2.setCamo(2); l.addFreshEntity(h2);
+                h3.moveTo(bx + 10.0D, by, bz - 16.0D, 0.0F, 0.0F); h3.setCamo(3); l.addFreshEntity(h3);
+                h4.moveTo(bx + 20.0D, by, bz - 14.0D, 0.0F, 0.0F); h4.setCamo(4); l.addFreshEntity(h4);
+            }
+            check("merged_mac_helicopters_spawned", allHelis, "mi17,mi24,mi26,z20");
+
             // Position observer camera for clean wide shot of Raider vs Defender battle
             p.teleportTo(l, bx + 1.5D, by + 6.0D, bz + 16.0D, 180.0F, 16.0F);
         }));

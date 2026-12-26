@@ -112,6 +112,19 @@ public class ModItems {
     public static final RegistryObject<Item> REPAIR_TRUCK = ITEMS.register("repair_truck",
             () -> new TransportVehicleDeployItem(com.titancombat.entity.ModEntities.REPAIR_TRUCK::get, "Mobile Field Repair Truck", new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
 
+    // --- Eastern Transport Fleet Package ---
+    public static final RegistryObject<Item> MI26_HALO = ITEMS.register("mi26_halo",
+            () -> new TransportVehicleDeployItem(com.titancombat.entity.ModEntities.MI26_HALO::get, "Mil Mi-26 Halo Strategic Transporter", new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
+
+    public static final RegistryObject<Item> MI17_HIP = ITEMS.register("mi17_hip",
+            () -> new TransportVehicleDeployItem(com.titancombat.entity.ModEntities.MI17_HIP::get, "Mil Mi-17 Hip Tactical Transporter", new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
+
+    public static final RegistryObject<Item> MI24_HIND = ITEMS.register("mi24_hind",
+            () -> new TransportVehicleDeployItem(com.titancombat.entity.ModEntities.MI24_HIND::get, "Mil Mi-24 Hind Assault Transporter", new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
+
+    public static final RegistryObject<Item> Z20_EAGLE = ITEMS.register("z20_eagle",
+            () -> new TransportVehicleDeployItem(com.titancombat.entity.ModEntities.Z20_EAGLE::get, "Harbin Z-20 Divine Eagle Tactical Transporter", new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
+
     public static final RegistryObject<Item> VEHICLE_WRENCH = ITEMS.register("vehicle_wrench",
             () -> new VehicleWrenchItem(new Item.Properties().stacksTo(1).durability(250).rarity(Rarity.RARE)));
 

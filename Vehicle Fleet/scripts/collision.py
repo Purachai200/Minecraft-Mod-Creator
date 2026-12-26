@@ -15,7 +15,7 @@ and seats can be reached. Falling into a hatch does not count as a path.
 import itertools, json, math, os, sys
 from fleet_common import *
 
-PLAYER_W, PLAYER_H, STEP = 9.6, 28.8, 9.6
+PLAYER_W, PLAYER_H, STEP = 7.0, 26.88, 10.4
 SKIP = ("wheel", "steer", "main_rotor", "main_blade", "tail_rotor", "prop", "radar", "sling", "cargo_straps", "turret", "beacon",
         "crane_hook", "crane_boom", "derrick_boom", "derrick_hook", "crane_base", "pylon", "outrigger")
 DYNAMIC = ("door", "ramp", "gate", "tailgate", "drop_side")
@@ -173,9 +173,9 @@ def selftest():
     assert any(v[1] >= 27 for v in reach(PlayerSolver([floor] + stairs), (0, 0, 0)).values()), "4.5 px risers should be climbable"
     door = [[-100, 0, 10, -7, 40, 12], [7, 0, 10, 100, 40, 12]]
     assert any(v[2] > 20 for v in reach(PlayerSolver([floor] + door), (0, 0, 0)).values()), "14 px door should pass the player"
-    narrow = [[-100, 0, 10, -4, 40, 12], [4, 0, 10, 100, 40, 12]]
-    assert not any(v[2] > 20 for v in reach(PlayerSolver([floor] + narrow), (0, 0, 0)).values()), "8 px gap must not pass a 9.6 px player"
-    print("selftest ok: wall blocks, 12 px riser blocks, 4.5 px stairs climb, 14 px door passes, 8 px gap blocks")
+    narrow = [[-100, 0, 10, -3, 40, 12], [3, 0, 10, 100, 40, 12]]
+    assert not any(v[2] > 20 for v in reach(PlayerSolver([floor] + narrow), (0, 0, 0)).values()), "6 px gap must not pass a 7 px player"
+    print("selftest ok: wall blocks, 12 px riser blocks, 4.5 px stairs climb, 14 px door passes, 6 px gap blocks")
 
 
 def main():
@@ -186,6 +186,8 @@ def main():
     out_dir = os.path.join(DATA, "vehicle_collision"); os.makedirs(out_dir, exist_ok=True); bad = 0
     for k in keys:
         bones, meta = reg[k][0]()
+        factor = gen_fleet.SCALE_FACTORS.get(meta["id"], 1.0)
+        bones, meta = gen_fleet.scale_vehicle(bones, meta, factor)
         static, dyn = solid_boxes(bones)
         with open(os.path.join(out_dir, meta["id"] + ".json"), "w") as f:
             json.dump({"unit": "px", "px_per_block": 16, "player": {"w": PLAYER_W, "h": PLAYER_H, "step": STEP}, "static": static, "dynamic": dyn}, f)

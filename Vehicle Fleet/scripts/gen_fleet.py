@@ -4,7 +4,7 @@
 Run:  python scripts/gen_fleet.py [technical hauler mi17 freighter] [--preview DIR]
 Needs ../Titan Combat/scripts (cube helpers, atlas painter, software renderer).
 """
-import copy, json, os, shutil, sys
+import copy, json, math, os, shutil, sys
 from fleet_common import *
 import fleet_ground as G
 import lights as L
@@ -14,7 +14,70 @@ PAINT = {"technical_4x4": dict(rust=0.5, seed=11), "ural_6x6": dict(rust=0.8, se
          "mi26_halo": dict(rust=0.5, seed=15), "recovery_6x6": dict(rust=0.6, seed=16),
          "fac_patrol": dict(rust=0.9, seed=19), "opv_cutter": dict(rust=0.8, seed=20), "corvette_stealth": dict(rust=0.6, seed=21),
          "lpd_assault": dict(rust=0.8, seed=22), "transport_sub": dict(rust=0.5, seed=23), "c17_airlifter": dict(rust=0.4, seed=24),
-         "humvee_m1165": dict(rust=0.4, seed=17), "uh60_blackhawk": dict(rust=0.35, seed=18)}
+         "humvee_m1165": dict(rust=0.4, seed=17), "uh60_blackhawk": dict(rust=0.35, seed=18),
+         "frigate_ffg": dict(rust=0.7, seed=25), "lcu_landing": dict(rust=1.1, seed=26), "apc_8x8": dict(rust=0.45, seed=27), "mrap_4x4": dict(rust=0.4, seed=28),
+         "mi24_hind": dict(rust=0.45, seed=29), "jas39_gripen": dict(rust=0.2, seed=30)}
+LIVERIES = {"thai": ((58, 74, 46), (40, 50, 34)), "desert": ((178, 152, 108), (120, 100, 70)), "arctic": ((208, 216, 224), (158, 168, 178)),
+            "blackops": ((36, 38, 42), (24, 25, 28)), "un": ((72, 128, 185), (215, 220, 225)), "redstar": ((132, 42, 42), (78, 28, 28))}   # = FleetVehicleEntity.LIVERY_SUFFIX
+
+# Scale factors for Minecraft player proportions (1.30x for naval fleet, 1.20x for heavy airlifters, 1.15x for APCs)
+SCALE_FACTORS = {
+    "coaster_freighter": 1.30,
+    "fac_patrol": 1.30,
+    "opv_cutter": 1.30,
+    "corvette_stealth": 1.30,
+    "frigate_ffg": 1.30,
+    "lcu_landing": 1.30,
+    "lpd_assault": 1.30,
+    "transport_sub": 1.30,
+    "c17_airlifter": 1.20,
+    "mi26_halo": 1.20,
+    "apc_8x8": 1.15,
+    "mrap_4x4": 1.15,
+}
+
+
+def scale_vehicle(bones, meta, factor):
+    """Scales vehicle model cubes, pivots, decks, seats, mounts, and swing definitions by factor."""
+    if abs(factor - 1.0) < 1e-4:
+        return bones, meta
+
+    for b in bones:
+        if "pivot" in b:
+            b["pivot"] = [round(v * factor, 3) for v in b["pivot"]]
+        for c in b.get("cubes", []):
+            c["origin"] = [round(v * factor, 3) for v in c["origin"]]
+            c["size"] = [round(v * factor, 3) for v in c["size"]]
+            if "pivot" in c:
+                c["pivot"] = [round(v * factor, 3) for v in c["pivot"]]
+
+    if "decks" in meta:
+        meta["decks"] = {k: [[round(v * factor, 3) for v in a], [round(v * factor, 3) for v in b]]
+                         for k, (a, b) in meta["decks"].items()}
+
+    if "seats" in meta:
+        meta["seats"] = {k: [round(v * factor, 3) for v in p] if isinstance(p, list) and len(p) == 3 else p
+                         for k, p in meta["seats"].items()}
+
+    if "mounts" in meta:
+        for m in meta["mounts"]:
+            if "pos" in m:
+                m["pos"] = [round(v * factor, 3) for v in m["pos"]]
+            if "size" in m:
+                m["size"] = round(m["size"] * factor, 3)
+
+    if "swings" in meta:
+        scaled_swings = []
+        for n, piv, pt, rot, ax, sg, dmin in meta["swings"]:
+            scaled_swings.append((n, [round(v * factor, 3) for v in piv], [round(v * factor, 3) for v in pt],
+                                  rot, ax, sg, dmin * factor))
+        meta["swings"] = scaled_swings
+
+    meta["bounds_w"] = round(meta.get("bounds_w", 12) * factor, 1)
+    meta["bounds_h"] = round(meta.get("bounds_h", 6) * factor, 1)
+    meta["bounds_off"] = [round(v * factor, 2) for v in meta.get("bounds_off", [0, 1.5, 0])]
+
+    return bones, meta
 
 
 def registry():
@@ -37,6 +100,11 @@ def registry():
             reg[k] = (fn, S.ships_anims({"fac": "fac_patrol", "opv": "opv_cutter", "corvette": "corvette_stealth"}[k]))
     except ImportError: pass
     try:
+        import fleet_navy as N; reg["frigate"] = (N.frigate, N.frigate_anims); reg["lcu"] = (N.lcu, N.lcu_anims)
+        import fleet_armor as Ar; reg["apc"] = (Ar.apc, Ar.apc_anims); reg["mrap"] = (Ar.mrap, Ar.mrap_anims)
+        import fleet_wings as Wg; reg["hind"] = (Wg.hind, Wg.hind_anims); reg["gripen"] = (Wg.gripen, Wg.gripen_anims)
+    except ImportError: pass
+    try:
         import fleet_big as Bg
         reg["lpd"] = (Bg.lpd, Bg.lpd_anims); reg["sub"] = (Bg.sub, Bg.sub_anims); reg["airlifter"] = (Bg.airlifter, Bg.airlifter_anims)
     except ImportError: pass
@@ -53,12 +121,14 @@ def self_test(meta, bones):
 def build(key, reg, preview):
     fn, anim_fn = reg[key]
     bones, meta = fn()
+    vid = meta["id"]
+    factor = SCALE_FACTORS.get(vid, 1.0)
+    bones, meta = scale_vehicle(bones, meta, factor)
     lamps = L.add_lamps(bones, meta)
     bones = O.assign_uv(bones)
     anims = anim_fn()
     cubes = check(bones, anims)
     self_test(meta, bones)
-    vid = meta["id"]
     tex = paint(meta["hull_rgb"], meta["belly_rgb"], **PAINT[vid])
     ext = extents(bones)
     if preview:
@@ -82,11 +152,12 @@ def build(key, reg, preview):
     os.makedirs(os.path.join(DATA, "vehicle_lights"), exist_ok=True)
     with open(os.path.join(DATA, "vehicle_lights", vid + ".json"), "w") as f: json.dump({"unit": "px", "px_per_block": 16, "level": 13, "lamps": [list(l) for l in lamps]}, f)
     base = os.path.join(OUT, "textures", "entity", vid)
-    for tag, (h, b) in meta.get("variants", {"thai": ((58, 74, 46), (40, 50, 34)), "desert": ((178, 152, 108), (120, 100, 70))}).items():
+    for tag, (h, b) in {**LIVERIES, **meta.get("variants", {})}.items():
         save_png(f"{base}_{tag}.png", upscale2(paint(h, b, **PAINT[vid])))      # same UVs, different livery
         shutil.copyfile(base + "_glowmask.png", f"{base}_{tag}_glowmask.png")   # AutoGlowingGeoLayer looks up <texture>_glowmask.png
     print(f"{vid}: lamps={len(lamps)} cubes={cubes} bones={len(bones)} extents(px)={ext}")
-    meta = dict(meta, _clips=[k.split('.', 2)[2] for k in anims['animations']])
+    import collision
+    meta = dict(meta, _clips=[k.split('.', 2)[2] for k in anims['animations']], _pads=deck_pads(meta, collision.solid_boxes(bones)[0]))
     return meta, ext
 
 
@@ -114,7 +185,9 @@ def specs(rows):
             L += ["", "Walkable interior:", ""] + [f"- {line}" for line in meta["interior"]]
         if "mounts" in meta:
             L += ["", "Gun hard-points (`mount_*` bones; `pos` = gun pivot in px, facing deg: 0 = bow, +90 = left/+X; arc = traverse; pitch = elevation limits):", ""]
-            for m in meta["mounts"]: L.append(f"- `{m['bone']}` pos {m['pos']} ({[round(v / 16, 2) for v in m['pos']]} blocks), {m['class']}, facing {m['facing']}, arc {m['arc']}, pitch {m['pitch']}")
+            for m in meta["mounts"]:
+                L.append(f"- `{m['bone']}` pos {m['pos']} ({[round(v / 16, 2) for v in m['pos']]} blocks), {m['class']}, facing {m['facing']}, arc {m['arc']}, pitch {m['pitch']}"
+                         + (f", ring {m['size']} blocks, fits SBW: {m['fits']}" if "fits" in m else ""))
         L += ["", "Seat / slot anchors (px):", ""]
         for n, p in meta["seats"].items(): L.append(f"- `{n}`: {p}")
         for k in ("extra",):
@@ -123,10 +196,29 @@ def specs(rows):
     return "\n".join(L)
 
 
-KIND = {"technical_4x4": "ground", "ural_6x6": "ground", "recovery_6x6": "ground", "humvee_m1165": "ground",
-        "mi17_hip": "air", "mi26_halo": "air", "uh60_blackhawk": "air", "c17_airlifter": "air"}   # everything else floats
-DRAFT = {"fac_patrol": 18, "opv_cutter": 18, "corvette_stealth": 18, "lpd_assault": 22, "coaster_freighter": 24, "transport_sub": 60}
+KIND = {"technical_4x4": "ground", "ural_6x6": "ground", "recovery_6x6": "ground", "humvee_m1165": "ground", "apc_8x8": "ground", "mrap_4x4": "ground",
+        "mi17_hip": "air", "mi26_halo": "air", "uh60_blackhawk": "air", "c17_airlifter": "air", "mi24_hind": "air", "jas39_gripen": "air"}   # everything else floats
+DRAFT = {"fac_patrol": 18, "opv_cutter": 18, "corvette_stealth": 18, "lpd_assault": 22, "coaster_freighter": 24, "transport_sub": 60, "frigate_ffg": 18, "lcu_landing": 10}
 NOT_SEAT = ("titan", "exo", "hang", "sling", "stand", "bunk", "winch", "crane", "troop", "zone", "envelope")
+
+
+def deck_pads(meta, static=None):
+    """Deck-collider tiles over every walkable deck, so blocks, containers and what comes out of them (SBW guns / vehicles) stand on the
+    vehicle and ride along. Tile = square, 1..6 blocks (decks narrower than 1 block get none), top flush with the deck. Tiles with no deck surface (static box top) under their centre are dropped."""
+    out = []
+    for n, (a, b) in meta.get("decks", {}).items():
+        if any(w in n for w in ("open", "envelope", "sling", "zone")) or abs(a[1] - b[1]) > 0.01: continue
+        dx, dz = b[0] - a[0], b[2] - a[2]; s = min(96.0, min(dx, dz))
+        if s < 16: continue                                              # walkways under 1 block: walkable (collision json) but too narrow to hold cargo
+        nx, nz = max(1, math.ceil(dx / s)), max(1, math.ceil(dz / s))
+        for i in range(nx):
+            for j in range(nz):
+                cx = (a[0] + b[0]) / 2 if nx == 1 else a[0] + s / 2 + i * (dx - s) / (nx - 1)
+                cz = (a[2] + b[2]) / 2 if nz == 1 else a[2] + s / 2 + j * (dz - s) / (nz - 1)
+                if static is not None and not any(q[0] <= cx <= q[3] and q[2] <= cz <= q[5] and abs(q[4] - a[1]) <= 1.0 for q in static):
+                    continue                                         # deck box overhangs the hull / spans a gap: a tile here would float
+                out.append({"name": f"{n}_{i}_{j}", "pos": [round(cx, 1), a[1], round(cz, 1)], "size": round(s / 16, 3)})
+    return out
 
 
 def vehicle_spec(meta, ext):
@@ -136,8 +228,12 @@ def vehicle_spec(meta, ext):
     cargo = [{"name": n, "pos": p, "type": "titan" if "titan" in n else "exo"} for n, p in meta.get("seats", {}).items()
              if isinstance(p, list) and len(p) == 3 and ("titan" in n or "exo" in n) and "zone" not in n and "envelope" not in n]
     kind = KIND.get(meta["id"], "ship")
-    return {"id": meta["id"], "name": meta["name"], "tier": meta["tier"], "kind": kind, "payload": meta["payload"], "seat_capacity": meta.get("seat_capacity", len(seats)),
-            "seats": seats, "cargo": cargo, "half_width": max(abs(ext[0][0]), abs(ext[0][1])), "length": [ext[2][0], ext[2][1]], "height": ext[1][1], "draft": DRAFT.get(meta["id"], 0),
+    factor = SCALE_FACTORS.get(meta["id"], 1.0)
+    draft_val = int(round(DRAFT.get(meta["id"], 0) * factor))
+    return {"id": meta["id"], "name": meta["name"], "tier": meta["tier"], "kind": kind, "payload": meta["payload"], "plane": meta.get("plane", meta["id"] == "c17_airlifter"), "seat_capacity": meta.get("seat_capacity", len(seats)),
+            "seats": seats, "cargo": cargo,
+            # deck-collider pads (top-centre px, size in blocks): SBW gun rings + tiles over every walkable deck
+            "pads": [{"name": m["bone"], "pos": m["pos"], "size": m["size"]} for m in meta.get("mounts", []) if "size" in m] + meta["_pads"], "half_width": max(abs(ext[0][0]), abs(ext[0][1])), "length": [ext[2][0], ext[2][1]], "height": ext[1][1], "draft": draft_val,
             "rgb": list(meta["hull_rgb"]), "clips": {"idle": pick(["idle"]), "move": pick(["fly", "drive", "taxi", "swim"]), "open": pick(["cargo_open", "ramp_open", "deck_open", "tailgate_open", "gate_open"]),
                                                       "sling": pick(["sling"]), "beacon": pick(["beacon"]), "radar": pick(["radar_spin"])},
             "speed": {"ground": 0.34 - 0.03 * (meta["tier"] - 1), "air": 0.9 - 0.15 * (meta["tier"] - 1), "ship": 0.42 - 0.09 * (meta["tier"] - 1)}[kind]}

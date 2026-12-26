@@ -11,9 +11,9 @@ import java.util.*;
  * Frame: +X vehicle left, +Y up, +Z vehicle forward (nose).
  */
 public class VehicleCollisionData {
-    public static final double PLAYER_W = 0.6D;   // 9.6 px
-    public static final double PLAYER_H = 1.8D;   // 28.8 px
-    public static final double STEP = 0.6D;       // 9.6 px
+    public static final double PLAYER_W = 0.44D;   // 7.0 px (compact human torso width for vehicle gangways and doorways)
+    public static final double PLAYER_H = 1.68D;   // 26.8 px (headroom clearance for ship bulkheads & stair lintels)
+    public static final double STEP = 0.65D;       // 10.4 px (smooth step-up & step-down on steep ship stairs)
     public static final double CELL = 1.0D;       // 16.0 px
 
     private final List<AABB> staticBoxes;
@@ -80,7 +80,13 @@ public class VehicleCollisionData {
     }
 
     public List<Double> standYs(double x, double z, double yFrom) {
+        return standYs(x, z, yFrom, List.of());
+    }
+
+    /** Same as standYs, plus per-vehicle boxes (blocks the players placed on the deck). */
+    public List<Double> standYs(double x, double z, double yFrom, List<AABB> extra) {
         List<AABB> nearBoxes = near(x, z, PLAYER_W / 2.0D + 0.1D);
+        if (!extra.isEmpty()) nearBoxes.addAll(extra);
         double h = PLAYER_W / 2.0D;
         Set<Double> topsSet = new HashSet<>();
         for (AABB b : nearBoxes) {
@@ -100,7 +106,11 @@ public class VehicleCollisionData {
     }
 
     public Double standY(double x, double z, double yFrom) {
-        List<Double> r = standYs(x, z, yFrom);
+        return standY(x, z, yFrom, List.of());
+    }
+
+    public Double standY(double x, double z, double yFrom, List<AABB> extra) {
+        List<Double> r = standYs(x, z, yFrom, extra);
         return r.isEmpty() ? null : r.get(0);
     }
 
@@ -135,6 +145,10 @@ public class VehicleCollisionData {
 
     /** Resolves requested local delta movement against static and active dynamic boxes in Y, X, Z axis order. */
     public Vec3 resolveMove(Vec3 pos, Vec3 delta, boolean includeDynamic) {
+        return resolveMove(pos, delta, includeDynamic, List.of());
+    }
+
+    public Vec3 resolveMove(Vec3 pos, Vec3 delta, boolean includeDynamic, List<AABB> extra) {
         List<AABB> candidates = near(pos.x + delta.x * 0.5D, pos.z + delta.z * 0.5D, Math.max(1.5D, delta.length() + 1.0D));
         if (includeDynamic) {
             for (List<AABB> dList : dynamicBoxes.values()) {
@@ -142,7 +156,10 @@ public class VehicleCollisionData {
             }
         }
 
-        AABB box = new AABB(pos.x - 0.3D, pos.y, pos.z - 0.3D, pos.x + 0.3D, pos.y + PLAYER_H, pos.z + 0.3D);
+        candidates.addAll(extra);
+
+        double hw = PLAYER_W / 2.0D;
+        AABB box = new AABB(pos.x - hw, pos.y, pos.z - hw, pos.x + hw, pos.y + PLAYER_H, pos.z + hw);
         Vec3 flatMove = sweepMove(box, delta, candidates);
 
         // Try step-up if horizontal movement was impeded
@@ -155,14 +172,15 @@ public class VehicleCollisionData {
 
             double flatDist = flatMove.x * flatMove.x + flatMove.z * flatMove.z;
             double stepDist = stepHoriz.x * stepHoriz.x + stepHoriz.z * stepHoriz.z;
-            if (stepDist > flatDist && free(stepBox.minX + 0.3D, stepBox.minY, stepBox.minZ + 0.3D, candidates)) {
-                return new Vec3(stepBox.minX + 0.3D, stepBox.minY, stepBox.minZ + 0.3D);
+            if (stepDist > flatDist && free(stepBox.minX + hw, stepBox.minY, stepBox.minZ + hw, candidates)) {
+                return new Vec3(stepBox.minX + hw, stepBox.minY, stepBox.minZ + hw);
             }
         }
 
         Vec3 res = pos.add(flatMove);
-        Double snap = standY(res.x, res.z, res.y);
-        if (snap != null && Math.abs(snap - res.y) <= 0.15D) {
+        // Snap to stairs or deck surface within step height (allows fluid descent and ascent)
+        Double snap = standY(res.x, res.z, res.y, extra);
+        if (snap != null && Math.abs(snap - res.y) <= STEP) {
             res = new Vec3(res.x, snap, res.z);
         }
         return res;
@@ -170,11 +188,26 @@ public class VehicleCollisionData {
 
     private static Vec3 sweepMove(AABB box, Vec3 delta, List<AABB> boxes) {
         double dy = sweepY(box, delta.y, boxes);
-        box = box.move(0.0D, dy, 0.0D);
-        double dx = sweepX(box, delta.x, boxes);
-        box = box.move(dx, 0.0D, 0.0D);
-        double dz = sweepZ(box, delta.z, boxes);
-        return new Vec3(dx, dy, dz);
+        AABB boxY = box.move(0.0D, dy, 0.0D);
+
+        // Path A: X first, then Z
+        double dxA = sweepX(boxY, delta.x, boxes);
+        AABB boxA = boxY.move(dxA, 0.0D, 0.0D);
+        double dzA = sweepZ(boxA, delta.z, boxes);
+
+        // Path B: Z first, then X (enables smooth sliding around corners and doorways)
+        double dzB = sweepZ(boxY, delta.z, boxes);
+        AABB boxB = boxY.move(0.0D, 0.0D, dzB);
+        double dxB = sweepX(boxB, delta.x, boxes);
+
+        double distA = dxA * dxA + dzA * dzA;
+        double distB = dzB * dzB + dxB * dxB;
+
+        if (distB > distA) {
+            return new Vec3(dxB, dy, dzB);
+        } else {
+            return new Vec3(dxA, dy, dzA);
+        }
     }
 
     private static Vec3 sweepHorizontal(AABB box, Vec3 delta, List<AABB> boxes) {

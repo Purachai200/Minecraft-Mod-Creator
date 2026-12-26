@@ -63,6 +63,10 @@ public class DeckColliderEntity extends Entity {
     private float pyaw;
     private boolean seen = false;
 
+    /** Tracks the game time when an entity was last carried, separating client and server so they never lock each other out. */
+    private static final java.util.Map<java.util.UUID, Long> LAST_CARRIED_TICK_SERVER = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final java.util.Map<java.util.UUID, Long> LAST_CARRIED_TICK_CLIENT = new java.util.concurrent.ConcurrentHashMap<>();
+
     public DeckColliderEntity(EntityType<?> type, Level level) {
         super(type, level);
         this.noPhysics = true;
@@ -157,9 +161,9 @@ public class DeckColliderEntity extends Entity {
 
     private List<Entity> ridersOnTop(Entity parent) {
         AABB top = this.getBoundingBox();
-        AABB zone = new AABB(top.minX - 0.25D, top.maxY - 0.6D, top.minZ - 0.25D, top.maxX + 0.25D, top.maxY + 2.5D, top.maxZ + 0.25D);
+        AABB zone = new AABB(top.minX - 0.25D, top.maxY - 1.8D, top.minZ - 0.25D, top.maxX + 0.25D, top.maxY + 2.5D, top.maxZ + 0.25D);
         return this.level().getEntities(this, zone, e -> !(e instanceof DeckColliderEntity) && e != parent && !e.isPassenger()
-                && e.getY() >= top.maxY - 0.6D && claims(parent, e));
+                && e.getY() >= top.maxY - 1.8D && e.getY() <= top.maxY + 2.5D && claims(parent, e));   // upper bound: decks are stacked, the one underfoot carries
     }
 
     private boolean claims(Entity parent, Entity e) {
@@ -167,11 +171,11 @@ public class DeckColliderEntity extends Entity {
         double rx = e.getX() - px, rz = e.getZ() - pz;
         double lx = rx * Math.cos(yaw) - rz * Math.sin(yaw), lz = rx * Math.sin(yaw) + rz * Math.cos(yaw);
         double mine = localDistSqr(lx, lz);
-        List<DeckColliderEntity> colliders = (!this.level().isClientSide && parent instanceof FleetVehicleEntity fve && !fve.getDeckColliders().isEmpty())
+        List<DeckColliderEntity> colliders = (parent instanceof FleetVehicleEntity fve && !fve.getDeckColliders().isEmpty())
                 ? fve.getDeckColliders()
-                : this.level().getEntitiesOfClass(DeckColliderEntity.class, e.getBoundingBox().inflate(6.0D));
+                : this.level().getEntitiesOfClass(DeckColliderEntity.class, e.getBoundingBox().inflate(16.0D));
         for (DeckColliderEntity t : colliders) {
-            if (t != this && t.getParent() == parent && Math.abs(t.top() - top()) < 0.01F) {
+            if (t != this && t.isAlive() && t.getParent() == parent && Math.abs(t.top() - top()) < 0.05F) {
                 double d = t.localDistSqr(lx, lz);
                 if (d < mine || (d == mine && t.getId() < this.getId())) return false;
             }
@@ -193,10 +197,19 @@ public class DeckColliderEntity extends Entity {
         double dy = parent.getY() - py;
         float dYaw = Mth.wrapDegrees(parent.getYRot() - pyaw);
         double deckTop = this.getBoundingBox().maxY;
+        long gameTime = this.level().getGameTime();
+        var carriedMap = this.level().isClientSide ? LAST_CARRIED_TICK_CLIENT : LAST_CARRIED_TICK_SERVER;
+
         for (Entity e : riders) {
             if (e == null || !e.isAlive() || e == parent || parent.hasPassenger(e)) continue;
-            // A player on foot on client side is resolved through AboardHandler
-            if (e instanceof Player && this.level().isClientSide && !e.isPassenger()) continue;
+
+            // If the parent FleetVehicleEntity has already anchored this entity (e.g. SBW cannon, container, helo), skip tile carry
+            if (parent instanceof FleetVehicleEntity fve && fve.isAnchored(e.getUUID())) continue;
+
+            // A player on foot on client side is resolved through AboardHandler if active
+            if (e instanceof Player && this.level().isClientSide && !e.isPassenger()) {
+                if (com.vehiclefleet.client.AboardHandler.isAboard(parent)) continue;
+            }
 
             Entity pilot = e instanceof Player ? e : e.getControllingPassenger();
             if (pilot == null && !e.getPassengers().isEmpty()) {
@@ -204,26 +217,53 @@ public class DeckColliderEntity extends Entity {
                     if (rider instanceof Player) { pilot = rider; break; }
                 }
             }
-            boolean owner = pilot instanceof Player p ? this.level().isClientSide && p.isLocalPlayer() : !this.level().isClientSide;
-            if (!owner) continue;
+
+            // Ownership rule:
+            // 1. Local player (walking or driving): update on local client only (no network rubberbanding).
+            // 2. Remote player: update on their own client.
+            // 3. Unmanned vehicle, helicopter, titan, or mob (pilot == null):
+            //    Update on BOTH server and client! (Updating on client makes it render 100% smooth without jitter!)
+            boolean isLocalPlayer = pilot instanceof Player p && this.level().isClientSide && p.isLocalPlayer();
+            boolean isRemotePlayer = pilot instanceof Player && (!this.level().isClientSide || !((Player) pilot).isLocalPlayer());
+            if (isRemotePlayer) continue;
+
+            // Enforce single-carry per tick across all tiles
+            Long lastTick = carriedMap.get(e.getUUID());
+            if (lastTick != null && lastTick == gameTime) continue;
+            carriedMap.put(e.getUUID(), gameTime);
 
             double rx = e.getX() - px, rz = e.getZ() - pz;
             float r = dYaw * Mth.DEG_TO_RAD;
             double nx = rx * Math.cos(r) - rz * Math.sin(r), nz = rx * Math.sin(r) + rz * Math.cos(r);
-            e.setPos(parent.getX() + nx, Math.max(e.getY() + dy, deckTop), parent.getZ() + nz);
+
+            // Ride the deck height: if entity is on/below deckTop, pin to deckTop.
+            // If jumping or airborne, preserve relative jump height (+dy).
+            double newY = Math.max(e.getY() + dy, deckTop);
+            e.setPos(parent.getX() + nx, newY, parent.getZ() + nz);
+
             if (dYaw != 0.0F) {
                 e.setYRot(e.getYRot() + dYaw);
+                e.yRotO += dYaw;
                 if (e instanceof LivingEntity living) {
                     living.setYHeadRot(living.getYHeadRot() + dYaw);
+                    living.yHeadRotO += dYaw;
                     living.setYBodyRot(living.yBodyRot + dYaw);
+                    living.yBodyRotO += dYaw;
                 }
             }
+
             e.fallDistance = 0.0F;
-            if (!this.level().isClientSide && pilot == null) {
-                Vec3 dm = e.getDeltaMovement();
-                if (dm.y < 0.0D) e.setDeltaMovement(dm.x * 0.5D, 0.0D, dm.z * 0.5D);
+
+            // Ground state: if feet are on or near the deck surface, set onGround true
+            if (Math.abs(newY - deckTop) < 0.25D) {
                 e.setOnGround(true);
-                e.hasImpulse = true;
+            }
+
+            // For unpiloted entities (parked helicopters, titans, mobs, etc.):
+            // Lock velocity so they don't slide, skate, or drift across the deck!
+            if (pilot == null) {
+                e.setDeltaMovement(Vec3.ZERO);
+                e.hasImpulse = false;
             }
         }
     }

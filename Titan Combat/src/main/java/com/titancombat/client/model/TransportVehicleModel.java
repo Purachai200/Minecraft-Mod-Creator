@@ -31,6 +31,10 @@ public class TransportVehicleModel<T extends BaseTransportVehicleEntity> extends
         if (animatable instanceof com.titancombat.entity.transport.TitanPatrolBoatEntity) return "patrol_boat";
         if (animatable instanceof com.titancombat.entity.transport.TitanPatrolFrigateEntity) return "patrol_frigate";
         if (animatable instanceof com.titancombat.entity.transport.TitanSkyCarrierEntity) return "sky_carrier";
+        if (animatable instanceof com.titancombat.entity.transport.TitanMi26HaloEntity) return "mi26_halo";
+        if (animatable instanceof com.titancombat.entity.transport.TitanMi17HipEntity) return "mi17_hip";
+        if (animatable instanceof com.titancombat.entity.transport.TitanMi24HindEntity) return "mi24_hind";
+        if (animatable instanceof com.titancombat.entity.transport.TitanZ20EagleEntity) return "z20_eagle";
         return "hauler_truck";
     }
 

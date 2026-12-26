@@ -2,7 +2,7 @@
 import math
 from fleet_common import *
 from fleet_interior import *
-from fleet_ships import make_hull, rail, mount, hpad, tier, lower, bollards, finish
+from fleet_ships import make_hull, rail, gun, hpad, tier, lower, bollards, finish
 
 
 # ============================================================ 1. LPD with a flooded-dock well deck under the flight deck
@@ -30,8 +30,10 @@ def lpd():
     ex += hpad(-40, 40, 20, 280, YF, cz=110) + hpad(-40, 40, 20, 280, YF, cz=206)
     ex += rail(B, lambda z: YF, 24, 270, 20) + rail(B, dk, -236, 16, 14)
     ex += [tube((0, YF + 36, -14), (0, YF + 80, -14), 3.4, DARK), tube((-18, YF + 64, -14), (18, YF + 64, -14), 1.4, DARK), box(-9, YF + 80, -20, 9, YF + 96, -8, WHITE)]
-    ex += bollards(B, dk, (-250, -200, -120, -60)) + [box(-40, D, -250, 40, D + 1, -90, DARK, up=WALK)]
-    mounts = [mount("mount_bow", 0, D, -190, True), mount("mount_island", 0, YF + 36, -34), mount("mount_aft_l", 40, YF, 262), mount("mount_aft_r", -40, YF, 262)]
+    ex += bollards(B, dk, (-250, -228, -120, -60)) + [box(-40, D, -250, 40, D + 1, -90, DARK, up=WALK)]
+    guns = [gun("mount_bow", 0, D + 1, -190, "large", 0, 290, [-8, 75]), gun("mount_island", 0, YF + 36, -32, "light", 0, 360, [-5, 85]),
+            gun("mount_aft_l", 28, YF, 262, "light", 90, 200, [-10, 70]), gun("mount_aft_r", -28, YF, 262, "light", -90, 200, [-10, 70])]
+    mounts = [g[0] for g in guns]
     radar = bone("radar", "hull", [0, YF + 96, -14], [box(-3, YF + 96, -17, 3, YF + 101, -11, DARK), box(-24, YF + 101, -15.2, 24, YF + 104.4, -12.8, HULL)])
     meta = {"id": "lpd_assault", "name": "LPD Amphibious Assault Ship", "tier": 3, "seat_capacity": 10,
             "payload": "well deck dock for 3+ Titans / 8 Exoframes (stern gate opens to a ramp); flight deck for 2 helicopters (Mi-26 fits)",
@@ -43,10 +45,7 @@ def lpd():
             "interior": ["lower deck (floor y=8): 2 bunk rooms -196..-100, stores -100..-52, stair hatch -52..-16 (x 8..22), engine room -16..20",
                          "island: tier 1 mess + stairs, tier 2 officers, tier 3 bridge (floor 124 = flight deck level, link bridge at z 8..20)",
                          "well deck: floor y=20, clear height ~100 px (Titans fit), open to the stern gate; bulkhead door at z 21 into the engine room"],
-            "mounts": [{"bone": "mount_bow", "pos": [0, D + 8, -190], "class": "large", "facing": 0, "arc": 290, "pitch": [-8, 75]},
-                       {"bone": "mount_island", "pos": [0, YF + 44, -34], "class": "pintle", "facing": 0, "arc": 360, "pitch": [-5, 85]},
-                       {"bone": "mount_aft_l", "pos": [40, YF + 8, 262], "class": "pintle", "facing": 90, "arc": 200, "pitch": [-10, 70]},
-                       {"bone": "mount_aft_r", "pos": [-40, YF + 8, 262], "class": "pintle", "facing": -90, "arc": 200, "pitch": [-10, 70]}],
+            "mounts": [g[1] for g in guns],
             "swings": [("stern_gate", [0, 20, 280], [0, 112, 280], [-90, 0, 0], 2, 1, 40)],
             "scale": 0.62, "bounds_w": 40, "bounds_h": 16, "bounds_off": [0, 6, 0], "view": (35, -25)}
     return finish(hull, ex, mounts, radar, meta, extra_bones=[bone("stern_gate", "hull", [0, 20, 280], gate)]), meta
@@ -105,17 +104,18 @@ def sub():
     ex += [box(s * 52 - 2, CY - 1, -200, s * 52 + 2, CY + 1, -176, DARK) for s in (-1, 1)] + [box(s * 28, CY - 1, -200, s * 52, CY + 1, -178, HULL) for s in (-1, 1)]   # bow planes
     ex += [box(-1.6, CY - 32, 236, 1.6, CY + 32, 262, HULL), box(-30, CY - 1.4, 238, 30, CY + 1.4, 262, HULL)]                       # rudders + stern planes
     prop = [box(-3, CY - 3, 262, 3, CY + 3, 270, DARK)] + [rbox(0, CY + 12, 266, 3, 22, 1.4, [0, 0, -72 * k], BLADE, pivot=[0, CY, 266]) for k in range(5)]
-    mounts = [mount("mount_deck", 0, 90.6, -130)]
-    meta = {"id": "transport_sub", "name": "Transport Submarine", "tier": 2, "seat_capacity": 14, "payload": "2 Exoframes in the stores bay (kneeling); 1 deck gun",
+    ex += [box(-12, 88, -142, 12, 90.6, -118, DARK, up=WALK)]                                   # gun platform: the casing alone is narrower than the ring
+    guns = [gun("mount_deck", 0, 90.6, -130, "light", 0, 300, [-8, 60])]; mounts = [guns[0][0]]
+    meta = {"id": "transport_sub", "name": "Transport Submarine", "tier": 2, "seat_capacity": 14, "payload": "2 Exoframes in the stores bay (kneeling); 1 light SBW gun ring on the casing",
             "hull_rgb": (52, 60, 70), "belly_rgb": (36, 40, 46), "seats": {"helm": [0, FLY, 30], "co_helm": [16, FLY, 30], "captain": [-16, FLY, 30], "bunks": [24, FLY, -150], "exo_a": [0, FLY, 90], "exo_b": [0, FLY, 140]},
             "decks": {"interior_floor": [[-31, FLY, -170], [31, FLY, 170]], "casing_deck_fore": [[-8, 90.6, -170], [8, 90.6, -58]]},
             "interior": ["pressure hull (floor y=16, clear ~70 px): bunks -170..-122, mess/galley -122..-60, stair hall -60..20 (45 deg stair rising to the crown hatch), control room 20..68, stores bay 68..170",
                          "topside: walkable casing deck over the hull crown (x +-8) and the sail's open bridge; stair top at y=90 meets the casing deck at z=16"],
-            "mounts": [{"bone": "mount_deck", "pos": [0, 98.6, -130], "class": "large", "facing": 0, "arc": 300, "pitch": [-8, 60]}],
+            "mounts": [guns[0][1]],
             "extra": ["Hull centre y=46 (radius 44 px); design waterline for surfacing ~ y=60. Submerged play needs a swim/air-pocket rule in Java: the hull interior is dry model volume only.",
                       "`prop` spins about Z."],
             "scale": 0.8, "bounds_w": 36, "bounds_h": 14, "bounds_off": [0, 5, 0], "view": (35, -22)}
-    bones = [bone("root", None, [0, 0, 0], []), bone("hull", "root", [0, 0, 0], hull + ex, locators={"mount_deck": [0, 98.6, -130]}), mounts[0], bone("prop", "hull", [0, CY, 266], prop)]
+    bones = [bone("root", None, [0, 0, 0], []), bone("hull", "root", [0, 0, 0], hull + ex, locators={"mount_deck": [0, 90.6, -130]}), mounts[0], bone("prop", "hull", [0, CY, 266], prop)]
     return bones, meta
 
 
@@ -180,7 +180,7 @@ def airlifter():
     for s in (-1, 1):
         fus += [box(s * 44, 14, 84, s * 64, 64, 224, HULL), box(s * 50, 10, 90, s * 62, 14, 218, DARK)]
     bones = [bone("root", None, [0, 0, 0], []),
-             bone("fuselage", "root", [0, 0, 0], fus + wing + eng, locators={"seat_pilot": [12, 46, -296], "seat_copilot": [-12, 46, -296], "loadmaster": [0, 40, -200],
+             bone("fuselage", "root", [0, 0, 0], fus + wing + eng, locators={"seat_pilot": [-12, 56.4, -296], "seat_copilot": [12, 56.4, -296], "loadmaster": [0, 40, -200],
                                                                           "titan_slot_a": [0, 40, -60], "titan_slot_b": [0, 40, 100], "exo_slot_a": [-18, 40, 20], "exo_slot_b": [18, 40, 20],
                                                                           **{f"jump_{sn}{i}": [s * 34, 47, z + 13] for sn, s in (("l", 1), ("r", -1)) for i, z in enumerate(range(-172, 230, 36))}}),
              bone("cargo_deck", "fuselage", [0, 40, 40], deck), bone("cargo_ramp", "fuselage", [0, 40, 270], ramp),
@@ -191,7 +191,7 @@ def airlifter():
             bones.append(bone(f"wheel_m{sn}{k}", "fuselage", [s * 56, 14, z], wheel12(s * 52, 14, z, 9, 14, False, False) + wheel12(s * 62, 14, z, 9, 14, False, False)))
     meta = {"id": "c17_airlifter", "name": "C-17 Style Strategic Airlifter", "tier": 3, "seat_capacity": 3 + 24,
             "payload": "2 Titans (standing) or up to 4 Exoframes on the cargo deck; 24 jump seats", "hull_rgb": (108, 116, 122), "belly_rgb": (76, 82, 88),
-            "seats": {"pilot": [12, 46, -296], "copilot": [-12, 46, -296], "loadmaster": [0, 40, -200], "titan_slot_a": [0, 40, -60], "titan_slot_b": [0, 40, 100]},
+            "seats": {"pilot": [-12, 56.4, -296], "copilot": [12, 56.4, -296], "loadmaster": [0, 40, -200], "titan_slot_a": [0, 40, -60], "titan_slot_b": [0, 40, 100]},
             "decks": {"flight_deck": [[-24, 40, -328], [24, 40, -252]], "crew_rest": [[-32, 40, -248], [32, 40, -192]], "cargo_deck": [[-40, 40, -188], [40, 40, 270]],
                       "ramp_open": [[-40, -2, 273], [40, 40, 330]]},
             "interior": ["flight deck (-328..-252): 2 pilot seats, consoles, windscreen; crew rest (-248..-190): bunks + head; door to the cargo bay at z=-190",

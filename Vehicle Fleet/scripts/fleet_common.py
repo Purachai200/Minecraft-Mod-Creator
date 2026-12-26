@@ -135,12 +135,15 @@ def paint(hull, belly, plate=(150, 152, 150), rust=0.6, seed=1):
     for y in range(64):
         for x in range(64):
             c = 255 - 0.12 * (abs(x - 32) + abs(y - 32)); put(a + x, b + y, (c, c * 0.95, c * 0.78))
-    ga, gb = cell(GLASS)                                         # alpha-0 glass with a few streaks
+    ga, gb = cell(GLASS)                                         # crystal-clear aviation glass with subtle tint & reflection glint
     for y in range(64):
         for x in range(64):
-            if x < 2 or y < 2 or x > 61 or y > 61: put(ga + x, gb + y, (70, 76, 84))
-            elif (x + y) % 16 in (0, 1): px[gb + y][ga + x] = (150, 200, 230, 170)
-            elif (x * 3 + y) % 11 == 0: px[gb + y][ga + x] = (110, 160, 190, 90)
+            if x in (0, 63) or y in (0, 63):
+                px[gb + y][ga + x] = (200, 230, 255, 45)
+            elif (x + y) in (20, 21):
+                px[gb + y][ga + x] = (230, 245, 255, 35)
+            else:
+                px[gb + y][ga + x] = (180, 215, 240, 18)
     return px
 
 
